@@ -13,16 +13,16 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 5. ✅🔴 Schnellstart aktualisiert nur den ersten Link `a[href="/app"]`; der „Viertel finden“-Knopf im Schluss-Abschnitt bekommt Stadt/Datum nicht mit. `querySelectorAll` nutzen.
 6. ✅🔴 Nach der ersten Eingabe hat der Hero-Link nicht mehr `href="/app"`, das Selektor-Muster ist zerbrechlich. Per `id` ansprechen.
 7. ✅🔴 „Für wen?“ hat 4 Karten in einem 3-Spalten-Raster: eine Karte steht allein in Zeile 2. Raster auf 2×2 oder 4 Spalten.
-8. ⏭️🔴 `staymatch-plugin.zip` ist nicht im Repo (wird per `scripts/build-plugin-zip.sh` gebaut). Prüfen, dass jeder Deploy die Datei enthält, sonst 404 auf dem Haupt-CTA. Am besten Test/Check im Deploy-Skript. _(Nicht umgesetzt: schon abgesichert: deploy.sh baut das ZIP, `npm run check:zip` prüft es)_
+8. ✅🔴 `staymatch-plugin.zip` ist nicht im Repo (wird per `scripts/build-plugin-zip.sh` gebaut). Prüfen, dass jeder Deploy die Datei enthält, sonst 404 auf dem Haupt-CTA. Am besten Test/Check im Deploy-Skript. [x] _(Schon auf main: scripts/deploy.sh baut über `npm run check` das ZIP, prüft es mit `check:zip` und lädt es im Smoke-Test von der Live-Seite)_ [dc-task:2305802917]
 9. ✅🔴 Hero-Chip „🤫 Ruhig“ wird im Panel nicht begründet (kein „✓ ruhig laut Bewertungen“). Begründung ergänzen, sonst wirkt das Beispiel unstimmig.
 10. ✅🔴 `twitter:description` („Der Kompromiss für eure Reisegruppe…“) passt nicht mehr zur heutigen Botschaft (Top 3 für dich). Angleichen.
 11. ✅🟠 FAQ-Link „Datenschutz“ führt auf GitHub `PRIVACY.md`, obwohl es `/datenschutz` auf der Seite gibt. Intern verlinken.
-12. ⏭️🟠 Schnellstart öffnet immer `airbnb.de`. Für die englische Seite `airbnb.com`, sonst nach `navigator.language`. _(Nicht umgesetzt: en.html nutzt bereits airbnb.com)_
+12. ✅🟠 Schnellstart öffnet immer `airbnb.de`. Für die englische Seite `airbnb.com`, sonst nach `navigator.language`. [x] _(Schon auf main: en.html öffnet airbnb.com, beide Seiten schlagen die Domain nach der Browser-Region vor und lassen sie wählen)_ [dc-task:1096649368]
 13. ✅🟠 `scroll-margin-top: 80px` reicht auf dem Handy nicht: die Navigation bricht dort zweizeilig um (~110 px), Überschriften rutschen unter die Leiste.
 14. ✅⚪ CSS für `.strip h3` ist ungenutzt (Leiste nutzt `<p><strong>`). Entweder echte `h3` verwenden (besser für Gliederung) oder CSS löschen.
 15. ✅⚪ Lumina-Hero-Platz (`#lumina`, `sm-lumina`, ca. 25 Zeilen) ist toter Code laut `LUMINA-PROMPTS.md` („bleibt aus“). Entfernen oder anders nutzen.
-16. 🟡⚪ CSS-Block `.cmp` steht mitten im Hero-Panel-Bereich. Aufräumen. _(Teilweise: `.cmp`-Block steht weiter an alter Stelle)_
-17. 🟡⚪ Viele Inline-Styles (`style="padding-top:0"` 7×, Bars-`h4`, Intro-Abstände). Durch Klassen ersetzen. _(Teilweise: neue Abschnitte nutzen `.tight`, einige `style=`-Attribute bleiben)_
+16. ✅⚪ CSS-Block `.cmp` steht mitten im Hero-Panel-Bereich. Aufräumen. [x] _(Status: PR; `.cmp`-Regeln aus dem Hero-Panel-Bereich vor den Fairness-Block verschoben, Darstellung unverändert)_ [dc-task:3720474013]
+17. ✅⚪ Viele Inline-Styles (`style="padding-top:0"` 7×, Bars-`h4`, Intro-Abstände). Durch Klassen ersetzen. [x] _(Schon im offenen PR #276: die style=-Attribute in index.html und en.html sind dort durch Klassen ersetzt)_ [dc-task:1170349776]
 18. ✅⚪ `theme-color` ändert sich beim Umschalten Hell/Dunkel nicht. Im Klick-Handler mitsetzen.
 
 ## B. Hero (erster Eindruck)
@@ -32,17 +32,17 @@ Grundlage: `web/index.html` auf `origin/main` (10.11.2026), dazu `sitemap.xml`, 
 22. ✅🟠 Datumsfelder zeigen nur „tt.mm.jjjj“. Sichtbare Mini-Labels „Anreise / Abreise / Gäste“ darüber.
 23. ✅🟠 Abreise automatisch auf Anreise + 3 Nächte vorschlagen, Nächte anzeigen („4 Nächte“).
 24. ✅🟠 Stadtfeld mit `<datalist>` der 9 Städte-Seiten (Lissabon, Paris, …) als Vorschläge.
-25. ⏭️🟠 Budget-Feld (€/Nacht) im Schnellstart ergänzen und als `price_max` mitgeben, passt zum Kernversprechen. _(Nicht umgesetzt: `price_max` ist kein bestätigter Airbnb-Parameter)_
+25. ✅🟠 Budget-Feld (€/Nacht) im Schnellstart ergänzen und als `price_max` mitgeben, passt zum Kernversprechen. [x] _(Schon auf main: Feld „Max. € pro Nacht“ im Schnellstart (DE, EN), wird als `price_max` mit `currency=EUR` mitgegeben)_ [dc-task:1533174129]
 26. ✅🟠 Bei leerer Stadt Hinweistext statt stillem `return`.
 27. ✅⚪ Panel-Zeile „⭐ 4,86 bei 212“ klarer: „⭐ 4,86 (212 Bewertungen)“.
-28. ⏭️⚪ Hero-Bild leicht animieren: Punktwerte zählen hoch, Top 3 sortieren sich einmal ein (mit `prefers-reduced-motion`-Aus). _(Nicht umgesetzt: bewusst weggelassen, Hero bleibt ruhig)_
+28. ⏭️⚪ Hero-Bild leicht animieren: Punktwerte zählen hoch, Top 3 sortieren sich einmal ein (mit `prefers-reduced-motion`-Aus). [rejected: der Hero bleibt bewusst ruhig; hochzählende Werte in einem erfundenen Beispiel erklären nichts zusätzlich] [dc-task:0845638909]
 29. ✅⚪ Hero-Bühne auf dem Handy ist 430–470 px hoch und schiebt alles nach unten. Auf ~360 px reduzieren oder unter den CTA-Bereich kompakter.
 30. ✅⚪ Pill-Text kürzen: „Plugin für die Airbnb-Suche · kostenlos“.
-31. ⏭️⚪ „In 2 Minuten“ ist eine Behauptung ohne Beleg. Entweder im „So geht's“ zeigen (Schritt-Zeiten) oder vorsichtiger formulieren. _(Nicht umgesetzt: Werbeaussage, Entscheidung des Betreibers)_
-32. ⏭️⚪ Rechtliches: „Das passende Airbnb“ nutzt die Marke als Gattungsbegriff. Prüfen lassen bzw. Alternative „Die passende Unterkunft auf Airbnb“ bereithalten. _(Nicht umgesetzt: rechtliche Prüfung nötig)_
+31. ⏭️⚪ „In 2 Minuten“ ist eine Behauptung ohne Beleg. Entweder im „So geht's“ zeigen (Schritt-Zeiten) oder vorsichtiger formulieren. [rejected: „In 2 Minuten“ ist eine Werbeaussage, ohne Messung wären auch Schritt-Zeiten unbelegt; der Betreiber entscheidet über eine Umformulierung] [dc-task:1843300127]
+32. ⏭️⚪ Rechtliches: „Das passende Airbnb“ nutzt die Marke als Gattungsbegriff. Prüfen lassen bzw. Alternative „Die passende Unterkunft auf Airbnb“ bereithalten. [rejected: keine Code-Aufgabe: die rechtliche Prüfung muss der Betreiber veranlassen; die Alternative „Die passende Unterkunft auf Airbnb“ steht in dieser Zeile bereit] [dc-task:0382596919]
 
 ## C. Vertrauen und Beweis
-33. ⏭️🟠 Echter Screenshot des Plugin-Panels auf einer Airbnb-Suchseite (mit „Beispiel“ markiert). Aktuell gibt es kein einziges Bild des echten Produkts. _(Nicht umgesetzt: braucht eine echte Aufnahme des Plugins)_
+33. ✅🟠 Echter Screenshot des Plugin-Panels auf einer Airbnb-Suchseite (mit „Beispiel“ markiert). Aktuell gibt es kein einziges Bild des echten Produkts. [x] _(Schon auf main: Aufnahmen des echten Plugin-Panels auf einer Beispielseite mit erfundenen Unterkünften (web/media/demo/, Video und Schritt 5), so beschriftet; eine echte Airbnb-Seite würde fremde Inhalte zeigen)_ [dc-task:2204902182]
 34. ✅🟠 Kurzes stummes Video/GIF (10–15 s): Suche öffnen → Panel → Top 3 erscheinen. [x] _(Status: PR; Aufnahme des echten Plugins auf einer selbst gebauten Beispielseite, web/media/demo/)_ [dc-task:1652622942]
 35. ✅🟠 GitHub-Sterne / letzte Version / Datum als kleine Leiste („v1.x · aktualisiert am …“), ohne Fremd-Badge-Server (CSP), beim Build einsetzen. [x] _(Status: PR; Datum setzt der Build schon ein (R7-395), die Version steht jetzt am Download-Knopf (Punkt 45); Sterne bewusst nicht, das Repo hat keine)_ [dc-task:1498426135]
 36. ✅🟠 „Datenschutz in einem Satz“-Kasten mit Schloss-Symbol: „Kein Konto, kein StayMatch-Server, alles im Browser.“

@@ -150,18 +150,18 @@ Ideen dazu:
 119. ✅ 🟠 Onboarding in 3 Schritten für Erstnutzer. (S) Status: bereits auf main; Karte „So funktioniert's“ mit drei Schritten vor der ersten Suche [dc-task:3386948205]
 120. ✅ 🟠 Ergebnis als PDF/Bild exportieren für den Gruppenchat. (S) Status: bereits auf main; je Viertel „Bild für den Gruppenchat“ (PNG teilen oder speichern), dazu „Drucken“ (PDF) [dc-task:0858753818]
 121. [x] 🟠 „In Google Maps öffnen“ pro Viertel. (S) Status: PR, Link „Google Maps ↗“ auf jeder Viertel-Karte [dc-task:3259392434]
-122. 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S)
-123. 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S)
-124. 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S)
-125. 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S)
-126. 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S)
-127. 🟠 Animierte Rangliste beim Ändern der Gruppe. (S)
+122. [x] 🟠 Zusätzliche Such-Links: Booking.com, Vrbo, Hostelworld (für Budget-Gruppen). (S) Status: PR (Links unter jeder Viertelkarte; Hostelworld nur unter 50 € pro Person und Nacht oder mit Typ Backpacker, ohne Kinder). [dc-task:3760433485]
+123. [x] 🟡 (Runde 4: Hinweis beim Hinzufügen der 17. Person) 🟠 Personenzahl > 16: Hinweis „zwei Unterkünfte nebeneinander suchen“. (S) Status: bereits auf main (`guestWarn` in web/app.js: Hinweis ab der 17. Person, Kinder zählen mit). [dc-task:1751780868]
+124. [x] 🟠 Kinder/Haustiere als Felder, an Such-Link übergeben. (S) Status: PR (Kinder waren schon auf main; neu: Feld „Haustiere“, geht als `pets` an die Airbnb-Suche). [dc-task:0497684615]
+125. [x] 🟠 Mindest-Schlafzimmer/Betten an Such-Link übergeben (Parameter prüfen). (S) Status: bereits auf main (Haken „Mindest-Schlafzimmer“ → `min_bedrooms`; `min_beds` bewusst nicht, da Paare ein Bett teilen). [dc-task:2762691264]
+126. [x] 🟠 Unterkunftstyp (ganze Unterkunft) an Such-Link übergeben. (S) Status: bereits auf main (Wunsch „Ganze Unterkunft“ → `room_types[]=Entire home/apt`). [dc-task:4075444430]
+127. [x] 🟠 Animierte Rangliste beim Ändern der Gruppe. (S) Status: bereits auf main (FLIP-Animation in `renderResults`, web/app.js; aus bei reduzierter Bewegung). [dc-task:1945350654]
 128. ✅ 🟠 Tastaturkürzel: Enter im Stadtfeld startet Suche. (S)
 129. ✅ 🟠 Ergebnisse ohne Neuladen neu berechnen, wenn Gruppe geändert wird (Daten sind ja schon da). (S)
-130. 🟡 (Runde 4: Karte einklappbar, größere Tippflächen; Formular nicht schrittweise) 🟠 Mobile: Karte oben einklappbar, Formular als Schritt-für-Schritt. (S)
-131. 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S)
-132. 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S)
-133. 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S)
+130. [x] 🟡 (Runde 4: Karte einklappbar, größere Tippflächen; Formular nicht schrittweise) 🟠 Mobile: Karte oben einklappbar, Formular als Schritt-für-Schritt. (S) Status: PR (Karte einklappbar war schon auf main; neu: unter 900 px Formular in drei Schritten Reise/Gruppe/Unterkunft, Suchen geht aus jedem Schritt). [dc-task:0407511531]
+131. [x] 🟠 Typografie/Branding: Logo, eigene Schrift, Farbsystem. (S) Status: bereits auf main (Haus-Logo, selbst gehostete Schrift Inter, Farbvariablen für Hell und Dunkel samt `--brand`). [dc-task:1437241848]
+132. [x] 🟠 Mehr Ergebnisse laden (Top 8 → 20). (S) Status: bereits auf main (Knopf „weitere Viertel anzeigen“ lädt je 8 nach, auch über 20 hinaus). [dc-task:2743639459]
+133. [x] 🟠 Filter „nur Viertel mit Strand“, „nur mit U-Bahn“. (S) Status: PR (zwei Haken unter „Weitere Einstellungen“: Strand bis 2 km, U-Bahn-Eingang bis 800 m). [dc-task:4108559837]
 134. ✅ 🟠 Hinweis auf Datenquellen und Grenzen direkt in der App (Info-Dialog). (S) Status: PR (Knopf „Datenquellen und Grenzen“ in web/app.html, DE und EN) [dc-task:3506405687]
 135. ✅ 🟠 Feedback-Knopf „Empfehlung passt nicht“ → verbessert Gewichte. (M) Status: PR („Passt nicht?“ an jeder Viertelkarte: „zu viel“ oder „zu wenig“ ändert die Gewichte, mit Rückgängig) [dc-task:2576797147]
 
@@ -185,22 +185,22 @@ Ideen dazu:
 148. ✅ 🟠 Cache in IndexedDB statt `localStorage` (größer, asynchron). (S) Status: PR (web/city-cache.js; ohne IndexedDB weiter localStorage, alte Einträge ziehen um) [dc-task:2699216369]
 149. ✅ 🟠 Cache komprimiert speichern (CompressionStream). (S) Status: PR (gzip in IndexedDB, etwa ein Viertel bis ein Sechstel der Größe; der localStorage-Rückfall bleibt Klartext) [dc-task:1846762597]
 150. 🟠 Serverseitiger Cache auf Vercel (Funktion + Blob/Runtime-Cache), dann fragt nicht jeder Nutzer Overpass ab. (M) [rejected: widerspricht „kein Server“ (CONTRIBUTING.md, PRIVACY.md), braucht Funktion, Blob-Speicher und Deploy-Einstellungen; alle Orts-Suchen liefen dann über uns und über wenige Vercel-IPs gegen die Overpass-Limits. Beliebte Städte sind schon vorab geladen.] [dc-task:3800900893]
-151. 🟠 Overpass-Abfrage aufteilen: erst Viertel, dann POIs nur um die Viertel. (S)
-152. 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S)
-153. 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S)
-154. 🟠 Content-Script nur aktiv auf relevanten Seiten, sonst sofort beenden. (S)
-155. 🟠 Popup: Liste virtualisieren ab 500 Einträgen. (S)
+151. 🟠 Overpass-Abfrage aufteilen: erst Viertel, dann POIs nur um die Viertel. (S) [rejected: Die Abfrage holt alles in einer Anfrage je Stadt. In 18 Vorab-Städten liegen nur 0–8 % der Orte weiter als 2 km von einem Viertel, die Ersparnis ist also klein; eine zweite Anfrage belastet die freiwilligen Overpass-Server zusätzlich, und dem Punkt-Check und der Heatmap würden Orte zwischen den Vierteln fehlen] [dc-task:3343047569]
+152. ✅ 🟠 Leaflet nur laden, wenn Ergebnisse da sind. (S) [x] Status: erledigt, bereits auf main (loadLeaflet in web/app.js lädt Skript und Stylesheet erst beim ersten Kartenbedarf, bei zugeklappter Karte gar nicht; während der Suche zeigt die offene Karte schon die Stadt) [dc-task:0208238782]
+153. ✅ 🟠 Cache-Header für statische Dateien in `vercel.ts`. (S) [x] Status: erledigt, bereits auf main (web/vercel.json setzt Cache-Control für Schriften, Bibliotheken, Bilder, Daten, Skripte und Stylesheets) [dc-task:3610583179]
+154. ✅ 🟠 Content-Script nur aktiv auf relevanten Seiten, sonst sofort beenden. (S) [x] Status: erledigt, bereits auf main (exclude_matches im Manifest; auf anderen Airbnb-Seiten als Suche, Wunschliste und Unterkunft hängt content-common.js den Beobachter ab. Ganz beenden geht nicht, Airbnb wechselt ohne Neuladen auf diese Seiten) [dc-task:2353870211]
+155. 🟠 Popup: Liste virtualisieren ab 500 Einträgen. (S) [rejected: Das Popup zeigt je Liste höchstens 100 Zeilen und darunter „{n} weitere, Suche verfeinern“; 500 Zeilen entstehen nie] [dc-task:3474653667]
 
 ## 6. Sicherheit und Datenschutz 🔒
 
-156. 🟠 Content-Security-Policy-Header auf Vercel (nur unpkg, OSM, Overpass erlauben). (S)
-157. 🟠 Weitere Header: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. (S)
+156. ✅ 🟠 Content-Security-Policy-Header auf Vercel (nur unpkg, OSM, Overpass erlauben). (S) [x] Status: erledigt, bereits auf main (CSP je Route in web/vercel.json; unpkg ist nicht mehr nötig, Leaflet liegt unter web/vendor) [dc-task:2425271906]
+157. ✅ 🟠 Weitere Header: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. (S) [x] Status: erledigt, bereits auf main (web/vercel.json setzt X-Content-Type-Options, Referrer-Policy und Permissions-Policy) [dc-task:0792047437]
 158. ✅ 🟠 Inline-Styles in der Erweiterung in eine CSS-Datei mit Shadow DOM verschieben (keine Konflikte mit Airbnb-CSS, kein Stil-Leck). (S)
-159. 🟠 Datenschutzerklärung (nötig für Chrome Web Store, auch wenn alles lokal ist). (S)
-160. 🟠 Impressum auf der Website (deutsches Recht, sobald öffentlich beworben). (S)
+159. ✅ 🟠 Datenschutzerklärung (nötig für Chrome Web Store, auch wenn alles lokal ist). (S) [x] Status: erledigt, bereits auf main (web/datenschutz.html, web/en/privacy.html und PRIVACY.md) [dc-task:3492299381]
+160. 🟠 Impressum auf der Website (deutsches Recht, sobald öffentlich beworben). (S) [rejected: Seite web/impressum.html und Footer-Links sind auf main. Es fehlen nur Name, Anschrift und Kontakt, die nur der Betreiber eintragen kann (#377); deploy.sh und Release brechen bis dahin ab] [dc-task:3254614002]
 161. ✅ 🟠 „Alle Daten löschen“-Knopf im Popup. (S)
 162. ✅ 🟠 Import der eigenen Daten (JSON) für Gerätewechsel. (S)
-163. 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S)
+163. ✅ 🟠 Keine Airbnb-Bilder im Popup laden, wenn Nutzer das nicht will (Tracking über Bild-CDN). (S) [x] Status: erledigt, bereits auf main (Schalter „Fotos im Panel und Popup“ im Popup; ist er aus oder die Blindverkostung an, wird kein Bild vom Airbnb-CDN geladen) [dc-task:3870963435]
 164. [x] 🟠 Hinweis „nicht mit Airbnb verbunden“ auch in der Web-App und im Store-Eintrag. (S) Status: erledigt, bereits auf main (Fußzeile von web/app.html und web/en/app.html, Startseite, Stadtseiten, STORE.md deutsch und englisch) [dc-task:2721356607]
 165. [x] 🟠 Markenrecht: Button-Text „auf Airbnb ansehen“ ist ok, aber kein Airbnb-Logo, keine Farbe nachahmen. (S) Status: erledigt, bereits auf main (eigenes violettes Zeichen, kein Airbnb-Logo, keine Airbnb-Farbe im Code; Regel für den Store in STORE.md) [dc-task:3136989420]
 166. [x] 🟠 Nominatim-Nutzungsrichtlinie einhalten: max. 1 Anfrage/s, kein Autocomplete im Sekundentakt. (S) Status: PR, Ortssuche höchstens 1 Anfrage pro Sekunde und Treffer im Arbeitsspeicher; keine Autovervollständigung [dc-task:3976443630]
@@ -214,7 +214,7 @@ Ideen dazu:
 171. [x] 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S) Status: erledigt, bereits auf main (geöffnete Wunschlisten /wishlists/<id> werden gelesen und bewertet, Herz-Zustand inklusive) [dc-task:1647126304]
 172. [rejected: Aufbau der Seite mit eigenen Bewertungen ist ohne Airbnb-Konto nicht prüfbar, und ohne sicheren Bezug zur Unterkunft wäre es kein Geschmackssignal; 👍/👎, 1–5 Sterne, Etiketten und Notizen liefern das schon. Mit einer gespeicherten Beispielseite neu prüfen] 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S) [dc-task:0992220180]
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
-174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
+174. ✅ 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M) Status: erledigt, bereits auf main (die Web-App rechnet die Viertel-Wertung mit scoring.js und gibt sie samt Gruppe über bridge.js ans Plugin; die Unterkunftsseite zeigt „Viertel X: N/100 für eure Gruppe“. scoring.js selbst muss nicht ins Plugin) [dc-task:2724138105]
 175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`bridge.js` liest auf der StayMatch-Seite deren `localStorage`; nicht über `externally_connectable`). (S)
 176. ✅ 🟠 Overlay minimieren, verschieben, Position merken. (S) Status: erledigt, bereits auf main (Panel einklappen wird je Fläche gemerkt, Kopfzeile ziehen und ⇆ andocken, Position in settings.panelPos) [dc-task:1884879042]
 177. ✅ 🟠 Overlay im Dark Mode. (S)
@@ -259,15 +259,15 @@ Ideen dazu:
 213. ✅ (Status: PR. Live-Link und Badges gab es schon; Screenshot neu) [dc-task:2016100385] 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
 214. ✅ (Status: schon auf main: `README.md` ist englisch, `README.de.md` deutsch) [dc-task:0746589565] 🟠 README auf Englisch zusätzlich (internationale Mitwirkende). (S)
 215. ✅ (Status: schon auf main: `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`) [dc-task:0305409632] 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
-216. 🟠 `CODE_OF_CONDUCT.md`. (S)
-217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S)
-218. 🟠 Releases mit fertigem Plugin-ZIP. (S)
-219. 🟠 `CHANGELOG.md`. (S)
-220. 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S)
-221. 🟠 TypeScript oder JSDoc-Typen. (M)
-222. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S)
-223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
-224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
+216. ✅ 🟠 `CODE_OF_CONDUCT.md`. (S) Status: erledigt, bereits auf main (CODE_OF_CONDUCT.md mit Meldeweg) [dc-task:3816234349]
+217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S) Offen: travel, chrome-extension und openstreetmap sind gesetzt, nur „group-travel“ fehlt. Aus der Cloud-Sitzung nicht setzbar (GitHub-Schreibzugriff auf Topics gesperrt); von Hand: Repo-Seite → Zahnrad neben „About“ → Topics. [dc-task:1539584091]
+218. ✅ 🟠 Releases mit fertigem Plugin-ZIP. (S) Status: erledigt, bereits auf main (.github/workflows/release.yml baut bei einem Tag v* das ZIP und legt einen Release-Entwurf an). Noch kein Release veröffentlicht: erst web/impressum.html ausfüllen (der Workflow bricht bei „TODO Nutzer“ ab), dann taggen und den Entwurf von Hand veröffentlichen [dc-task:0444747357]
+219. ✅ 🟠 `CHANGELOG.md`. (S) Status: erledigt, bereits auf main (CHANGELOG.md nach Keep a Changelog, daraus web/feed.xml) [dc-task:0657738436]
+220. ✅ 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S) Status: erledigt, bereits auf main (gemeinsamer Code liegt in shared/, scripts/sync-core.mjs kopiert ihn ins Plugin, die CI prüft die Kopien). scoring.js wird nicht kopiert: das Plugin bekommt die fertigen Wertungen aus der Web-App (siehe 174) [dc-task:3509514305]
+221. ✅ 🟠 TypeScript oder JSDoc-Typen. (M) Status: PR, JSDoc-Typen für Unterkunft, Such-Angaben, Viertel und Reise in types/staymatch.d.ts; parse.js, rank.js und bridge.js werden mit `npm run check:types` geprüft, auch in der CI [dc-task:0338123998]
+222. [rejected: erst sinnvoll mit einem zweiten Portal (siehe 527). Der Umzug von web/, extension/ und shared/ beträfe fast jede Datei, die Deploy-Skripte und alle offenen PRs; shared/ mit sync-core trennt den Kern bereits] 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S) [dc-task:1231646720]
+223. ✅ 🟠 `vercel.ts` mit Headers und Rewrites. (S) Status: erledigt, bereits auf main als web/vercel.json (Sicherheits- und Cache-Header, cleanUrls, Weiterleitungen; siehe 514). Ein Umbau auf vercel.ts brächte nichts Neues [dc-task:0766015232]
+224. ✅ 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S) Status: erledigt, bereits auf main: die Seite läuft unter staymatch.pro (canonical, Sitemap, Plugin-Brücke). staymatch.app wurde nicht geprüft, weil nicht mehr nötig [dc-task:2528513010]
 225. [x] 🟠 Lighthouse-Check in CI. (S) Status: erledigt, bereits auf main (.github/workflows/audit.yml fährt Lighthouse wöchentlich und von Hand gegen die Live-Seite, ohne PRs zu blockieren; siehe auch #518) [dc-task:3080862957]
 226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S) [x] Status: PR; Mermaid-Diagramm im Abschnitt „Architektur“. [dc-task:2081143010]
 227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S) [x] Status: PR; THIRD_PARTY.md, Abschnitt „Weitergabe von Daten“. [dc-task:2922946429]

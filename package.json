@@ -16,6 +16,7 @@
     "check:airbnb": "node scripts/check-airbnb-live.mjs",
     "e2e:search": "node scripts/e2e-saved-search.mjs",
     "check:js": "node scripts/check-syntax.mjs",
+    "check:types": "node tests/node_modules/typescript/bin/tsc -p tsconfig.json",
     "check:html": "node .github/scripts/check-html.mjs",
     "check:html-validate": "tests/node_modules/.bin/html-validate web/index.html web/app.html && tests/node_modules/.bin/html-validate --config .github/htmlvalidate-popup.json extension/popup.html",
     "check:domains": "node .github/scripts/check-domains.mjs",

@@ -766,7 +766,7 @@
     return c === 'at' ? 'www.airbnb.at' : c === 'ch' ? 'www.airbnb.ch' : c === 'gb' || c === 'uk' ? 'www.airbnb.co.uk' : 'www.airbnb.de';
   }
   // Deep-Link in die Airbnb-Suche (Kartenbereich rund ums Viertel)
-  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, minBedrooms, priceMaxNight, priceMinNight, currency, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights, instantBook, selfCheckin, box }) {
+  function airbnbUrl({ lang, cc, lat, lon, name, city, checkin, checkout, adults, children, infants, pets, minBedrooms, priceMaxNight, priceMinNight, currency, wholeOnly, superhost, wifi, radius = RADIUS.area, flexMonth, flexNights, instantBook, selfCheckin, box }) {
     const dLat = radius / 111320, dLon = radius / (111320 * Math.cos(lat * Math.PI / 180));
     const [s, w, n, e] = box || [lat - dLat, lon - dLon, lat + dLat, lon + dLon]; // box: eigener Ausschnitt [Süd, West, Nord, Ost]
     const q = new URLSearchParams();
@@ -783,6 +783,7 @@
     if (ad) q.set('adults', ad);
     if (ch) q.set('children', ch);
     if (cap(infants, 5)) q.set('infants', cap(infants, 5));
+    if (cap(pets, 5)) q.set('pets', cap(pets, 5));
     if (minBedrooms) q.set('min_bedrooms', minBedrooms);
     if (wholeOnly) q.append('room_types[]', 'Entire home/apt');
     if (superhost) q.set('superhost', 'true');
@@ -798,6 +799,26 @@
     q.set('sw_lat', s.toFixed(5)); q.set('sw_lng', w.toFixed(5));
     q.set('search_by_map', 'true');
     return `https://${airbnbHost(lang, cc)}/s/${encodeURIComponent([name, city].filter(Boolean).join(', '))}/homes?${q}`;
+  }
+
+  // Dieselbe Suche bei anderen Portalen (IDEEN 122): nur Ort, Daten und Gästezahl. Hostelworld nur für Budget-Gruppen ohne Kinder.
+  function otherSearches({ name, city, checkin, checkout, adults, children, infants, perPersonNight, backpacker }) {
+    const where = `${name}, ${city}`, dates = checkin && checkout && checkout > checkin, ad = Math.max(1, Math.floor(+adults) || 1), ch = Math.max(0, Math.floor(+children) || 0);
+    const url = (base, o) => base + '?' + new URLSearchParams(o);
+    const out = [['Booking.com', url('https://www.booking.com/searchresults.html', { ss: where, ...(dates && { checkin, checkout }), group_adults: ad, ...(ch && { group_children: ch }) })],
+      ['Vrbo', url('https://www.vrbo.com/search', { destination: where, ...(dates && { startDate: checkin, endDate: checkout }), adults: ad, ...(ch && { children: ch }) })]];
+    // Hostels kennen keine Viertel als Suchbegriff: Stadt
+    if (!ch && !(+infants > 0) && (backpacker || (perPersonNight > 0 && perPersonNight < HOSTEL_BELOW)))
+      out.push(['Hostelworld', url('https://www.hostelworld.com/pwa/s', { q: city, ...(dates && { from: checkin, to: checkout }), guests: ad })]);
+    return out;
+  }
+  const HOSTEL_BELOW = 50; // € pro Person und Nacht
+  function otherSearchesHtml(list, name) {
+    const link = ([site, href]) => {
+      const label = t('{site}: Unterkünfte bei {name} suchen (neuer Tab)', { site, name: escapeHtml(name) });
+      return `<a class="sub2" href="${escapeHtml(href)}" target="_blank" rel="noopener" aria-label="${label}">${site} ↗</a>`;
+    };
+    return `<span>${t('Auch suchen bei:')}</span> ` + list.map(link).join(' ');
   }
 
   // Beste Viertel, aber keine zwei Nachbarn im Umkreis von minDist (sonst 5× dieselbe Gegend)
@@ -996,8 +1017,8 @@
   const shortName = name => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...(w[0] || '?')].slice(0, 2).join('')).toUpperCase(); };
   const personBadge = (person, j) => `<span class="pbadge ${personColor(j)}" aria-hidden="true">${AVATARS.includes(person.av) ? person.av : escapeHtml(shortName(person.name))}</span>`;
   function shareEncode(st) {
-    const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, se, bd, fee, cur, m, mw, an } = st;
-    return b64.enc({ ver: LINK_VERSION, c, i, o, b, bm, r, mc, mt, mf, so, k, y, se: se || undefined, bd, g: getMode() || undefined, fee: fee || undefined, cur: cur && cur !== 'EUR' ? cur : undefined, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
+    const { c, i, o, b, bm, r, mc, mt, mf, so, k, y, pe, se, bd, bk, sb, fee, cur, m, mw, an } = st;
+    return b64.enc({ ver: LINK_VERSION, c, i, o, b, bm, r, mc, mt, mf, so, k, y, pe: pe || undefined, se: se || undefined, bd, bk: bk || undefined, sb: sb || undefined, g: getMode() || undefined, fee: fee || undefined, cur: cur && cur !== 'EUR' ? cur : undefined, m, mw, an: an ? String(an).slice(0, 80) : undefined, f: Math.round(st.fairness * 100),
       p: st.people.map((p, i) => [st.anon ? t('Person {n}', { n: i + 1 }) : st.initials ? (initialsOf(p.name) || t('Person {n}', { n: i + 1 })) : p.name, p.type, p.custom ? Object.keys(CATEGORIES).map(k => Math.round(p.custom[k] * 10)) : 0, p.veto || 0, p.type2 || 0, ...(p.kind || p.flex || p.nights || p.pair ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed ?? null, p.sea ? 1 : 0, { k: p.kind, f: p.flex, d: p.nights, p: p.pair ? 1 : undefined }] : p.sea ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed ?? null, 1] : p.bed != null ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av || 0, p.bed] : p.av ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0, p.av] : p.must || p.soft || p.mix ? [p.times || 0, p.must || 0, p.soft || 0, p.mix || 0] : p.times ? [p.times] : [])]), w: st.wishes,
       v: !st.anon && !st.initials && st.votes && Object.keys(st.votes).length ? st.votes : undefined, // v: Stimmen der Gruppen-Abstimmung
       fv: st.favs && st.favs.length ? st.favs.slice(0, 20) : undefined, // fv: gemerkte Viertel, ohne Namen (R6-210)
@@ -1030,7 +1051,7 @@
       const results = (Array.isArray(s.t8) ? s.t8.slice(0, 8) : []).filter(x => Array.isArray(x) && str(x[0], 80) && Number.isFinite(x[1]) && Number.isFinite(x[2]) && Math.abs(x[1]) <= 85 && Math.abs(x[2]) <= 180)
         .map(([name, lat, lon, total, scores]) => ({ name: str(name, 80), lat, lon, total: pct(total), scores: Array.isArray(scores) ? scores.slice(0, people.length).map(pct) : [] }));
       return { people, map, favs, results, mode: cleanMode(s.g), votes: s.v ? root.StayMatch.cleanVotes(s.v) : {}, wishes: Array.isArray(s.w) ? s.w.filter(x => typeof x === 'string' && x.length <= 30).slice(0, 30) : null, fairness: s.f != null ? cleanFairness(+s.f / 100) : null,
-        form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), se: Math.max(0, Math.min(10, Math.floor(+s.se) || 0)), bd: s.bd === true || s.bd === 1, fee: s.fee === true, cur: curCode(s.cur) } };
+        form: { c: str(s.c, 80), i: day(s.i), o: day(s.o), b: Math.max(0, Math.min(1e6, +s.b || 0)), bm: str(s.bm, 10), r: shortVal(s.r), mc: shortVal(s.mc), mt: shortVal(s.mt), mf: shortVal(s.mf), so: shortVal(s.so), an: str(s.an, 80), k: Math.max(0, Math.min(10, Math.floor(+s.k) || 0)), y: Math.max(0, Math.min(5, Math.floor(+s.y) || 0)), pe: Math.max(0, Math.min(5, Math.floor(+s.pe) || 0)), se: Math.max(0, Math.min(10, Math.floor(+s.se) || 0)), bd: s.bd === true || s.bd === 1, bk: s.bk === true, sb: s.sb === true, fee: s.fee === true, cur: curCode(s.cur) } };
     } catch { return null; }
   }
 
@@ -1342,6 +1363,7 @@
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
     const osmT = t('In OpenStreetMap öffnen: {name} (neuer Tab)', { name });
+    const others = o.others ? '<div class="others muted">' + otherSearchesHtml(o.others, a.name) + '</div>' : '';
     const app = mapsApp(a), appT = t('{name} in der Karten-App öffnen', { name });
     const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.lat.toFixed(5)},${a.lon.toFixed(5)}`)}`;
     const gmapsT = t('In Google Maps öffnen: {name} (neuer Tab)', { name });
@@ -1377,6 +1399,7 @@
       <a class="sub2" href="${app}"${app.startsWith('geo:') ? '' : ' target="_blank" rel="noopener"'} aria-label="${appT}">${t('Karten-App ↗')}</a>` : ''}
       <button type="button" class="link" data-link="${k}" aria-label="${t('Link zu {name} kopieren', { name })}">${t('🔗 Link')}</button>
       <label class="cmp"><input type="checkbox" data-k="${k}" aria-label="${t('{name} vergleichen', { name })}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
+      ${others}
     </article>`;
   }
 
@@ -1401,7 +1424,7 @@
     });
   }
 
-  root.StayMatch = { initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { placeFilter, otherSearches, otherSearchesHtml, initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
@@ -1702,6 +1725,12 @@
       if (d <= max && (best === null || d < best)) best = d;
     }
     return best;
+  }
+
+  // Ortsfilter (IDEEN 133): Strand bis 2 km, U-Bahn-Eingang bis 800 m (Luftlinie). Straßenbahn und S-Bahn zählen nicht.
+  function placeFilter(areas, pois, { beach, subway }) {
+    const ent = subway ? pois.filter(p => p.tags && p.tags.railway === 'subway_entrance') : [];
+    return areas.filter(a => (!beach || beachDistance(a, pois, 2000) !== null) && (!subway || ent.some(p => Math.abs(p.lat - a.lat) < 0.008 && distM(a, p) <= 800)));
   }
 
   // Wünsche aus einem Satz: „ruhige ganze Wohnung mit WLAN unter 120“ → Wunsch-Häkchen und Budget (ohne KI, nur Muster)
