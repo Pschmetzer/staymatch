@@ -120,7 +120,12 @@ test('R7: Suchseite: Zusammensetzung in Punkten, Budget im Kopf wie gerechnet, k
   assert.match(box.textContent, /Budget 1200 € für 4 Nächte/);
   assert.match(box.textContent, /Zusammensetzung \(Punkte\)Viertel\d+\/\d+/);
   assert.match(box.textContent, /Lena/, 'Warnung zu Mitreisenden fehlt im eigenen Panel');
-  for (const b of doc.querySelectorAll('[data-staymatch-badge]')) assert.ok(!/Lena/.test(b.title + b.textContent), b.title);
+  // R7-97: in title und aria-label nur Passt-Wert und Preis, keine Gründe (Namen, Budget, Viertel)
+  for (const b of doc.querySelectorAll('[data-staymatch-badge]')) {
+    const seen = `${b.title} ${b.getAttribute('aria-label')} ${b.textContent}`;
+    assert.ok(!/Lena|Budget|Viertel|Gràcia/.test(seen), seen);
+    assert.match(b.title, /^StayMatch Passt-Wert \d+ von 100 · /);
+  }
 });
 
 test('R7: Unterkunftsseite: Regeln/Storno-Zeile, Passt-Wert aus der Suche, Ort getrennt von Stadt, doppelte Bewertungen, Preisverlauf je Reise', { skip }, async () => {

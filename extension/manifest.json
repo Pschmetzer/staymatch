@@ -27,7 +27,7 @@
     "focus": { "description": "__MSG_cmdFocus__" }
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self'; connect-src https://staymatch.pro/version.json"
+    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self'; connect-src https://staymatch.pro/version.json"
   },
   "background": {
     "service_worker": "background.js"
