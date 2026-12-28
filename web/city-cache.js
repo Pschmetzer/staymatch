@@ -1,5 +1,5 @@
 // StayMatch: Zwischenspeicher der live geladenen Städte (I-148). IndexedDB statt localStorage: viel größer und blockiert die Seite nicht.
-// Ohne IndexedDB (alter oder privater Browser) wie früher localStorage, ist der voll, sessionStorage. Ein Eintrag: { t, n, fields, rows }.
+// Ohne IndexedDB (alter oder privater Browser) wie früher localStorage, ist der voll, sessionStorage. Ein Eintrag: { t, n, fields, text } (vor R7-165: rows).
 (function (root) {
   const PREFIX = 'sm_osm4_', DB = 'sm-cache', STORE = 'cities';
   let dbP = null;
@@ -96,7 +96,7 @@
     const expired = t => !(Date.now() - t < maxAge);
     for (const k of local()) {
       const v = k.startsWith(PREFIX) ? parse(localStorage.getItem(k)) : null;
-      if (!v || expired(v.t) || !Array.isArray(v.rows)) drop(k);
+      if (!v || expired(v.t) || !(Array.isArray(v.rows) || typeof v.text === 'string')) drop(k);
     }
     for (const k of local()) { // liegt in sessionStorage ein neuerer Stand (Speicher war voll), zieht der um
       let v; try { v = [parse(localStorage.getItem(k)), parse(sessionStorage.getItem(k))].filter(Boolean).sort((a, b) => b.t - a.t)[0]; } catch {}
