@@ -15,7 +15,7 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.
 
 test('Build: vollständig, minifiziert, Verweise mit ?v=, Daten-Index gehasht', { skip: !hasEsbuild && 'esbuild fehlt (npm ci --prefix tests)' }, () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-dist-'));
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-web.mjs'), '--check'], { env: { ...process.env, OUT: out }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-web.mjs'), '--check'], { env: { ...process.env, OUT: out, GITHUB_STARS: '0' }, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr + r.stdout);
   for (const p of walk(web)) assert.ok(fs.existsSync(path.join(out, path.relative(web, p))), `fehlt: ${path.relative(web, p)}`);
   for (const f of ['app.js', 'scoring.js', 'core.js', 'app-extra.js']) {
@@ -39,5 +39,11 @@ test('Build: vollständig, minifiziert, Verweise mit ?v=, Daten-Index gehasht', 
   new vm.Script(sw);
   for (const f of ['app.js', 'scoring.js', 'core.js', 'app-extra.js']) assert.match(sw, new RegExp(`/${f.replace('.', '\\.')}\\?v=[0-9a-f]{10}`), `Offline-Liste: ${f}`);
   for (const u of ['/app', '/data/index.json', '/vendor/leaflet/leaflet.js', '/manifest.webmanifest']) assert.ok(sw.includes(`"${u}"`), u);
+  // R7-395: Stand neben „Code auf GitHub“, nur wenn git ein Datum liefert
+  const day = (spawnSync('git', ['log', '-1', '--format=%cs'], { cwd: root, encoding: 'utf8' }).stdout || '').trim();
+  for (const f of ['index.html', 'en.html']) {
+    const html = fs.readFileSync(path.join(out, f), 'utf8');
+    if (day) assert.ok(html.includes(`<time datetime="${day}">`), `${f}: Commit-Datum fehlt`);
+  }
   fs.rmSync(out, { recursive: true, force: true });
 });

@@ -1,11 +1,11 @@
 // Setzt eine neue Versionsnummer an allen Stellen und legt den CHANGELOG-Kopf an.
 // Aufruf: node scripts/bump-version.mjs 0.5.1
-// Stellen: package.json, extension/manifest.json, web/index.html und web/en.html (softwareVersion, Download-Name),
+// Stellen: package.json, extension/manifest.json, web/version.json, web/index.html und web/en.html (softwareVersion, Download-Name),
 // CHANGELOG.md („[Unveröffentlicht]“ wird zur neuen Version) und daraus web/feed.xml.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderFeed } from './build-feed.mjs';
+import { renderFeed, renderNews } from './build-feed.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -27,13 +27,15 @@ export function bump(root, version, date) {
   if (!/^\d+\.\d+\.\d+$/.test(version || '')) throw new Error('Aufruf: node scripts/bump-version.mjs <x.y.z>');
   const read = (f) => readFileSync(path.join(root, f), 'utf8');
   const out = {};
-  for (const f of ['package.json', 'extension/manifest.json']) out[f] = swap(read(f), f, /^(\s*"version":\s*")[^"]*(")/m, version);
+  for (const f of ['package.json', 'extension/manifest.json', 'web/version.json']) out[f] = swap(read(f), f, /^(\s*"version":\s*")[^"]*(")/m, version);
   for (const f of ['web/index.html', 'web/en.html']) {
     const html = swap(read(f), f, /("softwareVersion"\s*:\s*")[^"]*(")/g, version);
-    out[f] = swap(html, f, /(download="staymatch-)\d+\.\d+\.\d+(\.zip")/g, version);
+    out[f] = swap(html, f, /(download="staymatch-)\d+\.\d+\.\d+(\.zip")/g, version)
+      .replace(/(\(ZIP, v)\d+\.\d+\.\d+/g, (_, before) => before + version); // Beschriftung der Download-Knöpfe
   }
   out['CHANGELOG.md'] = bumpChangelog(read('CHANGELOG.md'), version, date);
   out['web/feed.xml'] = renderFeed(out['CHANGELOG.md']);
+  out['web/neu.html'] = renderNews(out['CHANGELOG.md']);
   for (const [f, text] of Object.entries(out)) writeFileSync(path.join(root, f), text);
   return Object.keys(out);
 }
