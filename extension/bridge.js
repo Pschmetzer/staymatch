@@ -19,6 +19,7 @@
     const own = list(p.own, 10, point);
     return Object.fromEntries(Object.entries({ strip, radius, around, wants, cats, own }).filter(([, v]) => v !== undefined));
   }
+  /** @returns {Trip | null} */
   function clean(t) {
     if (!t || typeof t !== 'object' || !num(t.savedAt, 1, 1e14)) return null;
     const out = {
@@ -42,7 +43,7 @@
         scores: Array.isArray(a.scores) && a.scores.length <= 30 && a.scores.every(x => num(x, 0, 100) !== undefined) ? a.scores.map(Number) : undefined,
       }).filter(([, v]) => v !== undefined)) : undefined),
     };
-    return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+    return /** @type {Trip} */ (Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)));
   }
   let lastJson = '';
   // R6-148: „tripFrom“ merkt, welche Website-Adresse die Reise geschrieben hat. Nur sie darf sie auch wieder löschen,

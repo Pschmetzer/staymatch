@@ -214,7 +214,7 @@ Ideen dazu:
 171. [x] 🟠 Wunschlisten auslesen, wenn du sie öffnest. (S) Status: erledigt, bereits auf main (geöffnete Wunschlisten /wishlists/<id> werden gelesen und bewertet, Herz-Zustand inklusive) [dc-task:1647126304]
 172. [rejected: Aufbau der Seite mit eigenen Bewertungen ist ohne Airbnb-Konto nicht prüfbar, und ohne sicheren Bezug zur Unterkunft wäre es kein Geschmackssignal; 👍/👎, 1–5 Sterne, Etiketten und Notizen liefern das schon. Mit einer gespeicherten Beispielseite neu prüfen] 🟠 Eigene geschriebene Bewertungen auslesen → stärkstes Geschmackssignal. (S) [dc-task:0992220180]
 173. ✅ 🟠 Suchseiten bewerten (siehe Abschnitt 0). (M)
-174. 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M)
+174. ✅ 🟠 Viertel-Score direkt auf der Unterkunftsseite (scoring.js einbinden, Gruppe aus der Web-App übernehmen). (M) Status: erledigt, bereits auf main (die Web-App rechnet die Viertel-Wertung mit scoring.js und gibt sie samt Gruppe über bridge.js ans Plugin; die Unterkunftsseite zeigt „Viertel X: N/100 für eure Gruppe“. scoring.js selbst muss nicht ins Plugin) [dc-task:2724138105]
 175. ✅ 🟠 Gruppe zwischen Web-App und Plugin synchronisieren (`bridge.js` liest auf der StayMatch-Seite deren `localStorage`; nicht über `externally_connectable`). (S)
 176. ✅ 🟠 Overlay minimieren, verschieben, Position merken. (S) Status: erledigt, bereits auf main (Panel einklappen wird je Fläche gemerkt, Kopfzeile ziehen und ⇆ andocken, Position in settings.panelPos) [dc-task:1884879042]
 177. ✅ 🟠 Overlay im Dark Mode. (S)
@@ -259,15 +259,15 @@ Ideen dazu:
 213. ✅ (Status: PR. Live-Link und Badges gab es schon; Screenshot neu) [dc-task:2016100385] 🟠 README: Live-Link, Screenshot/GIF, Badges. (S)
 214. ✅ (Status: schon auf main: `README.md` ist englisch, `README.de.md` deutsch) [dc-task:0746589565] 🟠 README auf Englisch zusätzlich (internationale Mitwirkende). (S)
 215. ✅ (Status: schon auf main: `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`) [dc-task:0305409632] 🟠 `CONTRIBUTING.md`, Issue- und PR-Vorlagen. (S)
-216. 🟠 `CODE_OF_CONDUCT.md`. (S)
-217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S)
-218. 🟠 Releases mit fertigem Plugin-ZIP. (S)
-219. 🟠 `CHANGELOG.md`. (S)
-220. 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S)
-221. 🟠 TypeScript oder JSDoc-Typen. (M)
-222. 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S)
-223. 🟠 `vercel.ts` mit Headers und Rewrites. (S)
-224. 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S)
+216. ✅ 🟠 `CODE_OF_CONDUCT.md`. (S) Status: erledigt, bereits auf main (CODE_OF_CONDUCT.md mit Meldeweg) [dc-task:3816234349]
+217. 🟠 GitHub-Topics setzen (travel, osm, chrome-extension, group-travel). (S) Offen: travel, chrome-extension und openstreetmap sind gesetzt, nur „group-travel“ fehlt. Aus der Cloud-Sitzung nicht setzbar (GitHub-Schreibzugriff auf Topics gesperrt); von Hand: Repo-Seite → Zahnrad neben „About“ → Topics. [dc-task:1539584091]
+218. ✅ 🟠 Releases mit fertigem Plugin-ZIP. (S) Status: erledigt, bereits auf main (.github/workflows/release.yml baut bei einem Tag v* das ZIP und legt einen Release-Entwurf an). Noch kein Release veröffentlicht: erst web/impressum.html ausfüllen (der Workflow bricht bei „TODO Nutzer“ ab), dann taggen und den Entwurf von Hand veröffentlichen [dc-task:0444747357]
+219. ✅ 🟠 `CHANGELOG.md`. (S) Status: erledigt, bereits auf main (CHANGELOG.md nach Keep a Changelog, daraus web/feed.xml) [dc-task:0657738436]
+220. ✅ 🟠 Gemeinsamen Code (scoring.js) einmal pflegen, per Build-Schritt ins Plugin kopieren. (S) Status: erledigt, bereits auf main (gemeinsamer Code liegt in shared/, scripts/sync-core.mjs kopiert ihn ins Plugin, die CI prüft die Kopien). scoring.js wird nicht kopiert: das Plugin bekommt die fertigen Wertungen aus der Web-App (siehe 174) [dc-task:3509514305]
+221. ✅ 🟠 TypeScript oder JSDoc-Typen. (M) Status: PR, JSDoc-Typen für Unterkunft, Such-Angaben, Viertel und Reise in types/staymatch.d.ts; parse.js, rank.js und bridge.js werden mit `npm run check:types` geprüft, auch in der CI [dc-task:0338123998]
+222. [rejected: erst sinnvoll mit einem zweiten Portal (siehe 527). Der Umzug von web/, extension/ und shared/ beträfe fast jede Datei, die Deploy-Skripte und alle offenen PRs; shared/ mit sync-core trennt den Kern bereits] 🟠 Ordnerstruktur `packages/core`, `apps/web`, `apps/extension`. (S) [dc-task:1231646720]
+223. ✅ 🟠 `vercel.ts` mit Headers und Rewrites. (S) Status: erledigt, bereits auf main als web/vercel.json (Sicherheits- und Cache-Header, cleanUrls, Weiterleitungen; siehe 514). Ein Umbau auf vercel.ts brächte nichts Neues [dc-task:0766015232]
+224. ✅ 🟠 Eigene Domain (z. B. staymatch.app – Verfügbarkeit prüfen). (S) Status: erledigt, bereits auf main: die Seite läuft unter staymatch.pro (canonical, Sitemap, Plugin-Brücke). staymatch.app wurde nicht geprüft, weil nicht mehr nötig [dc-task:2528513010]
 225. [x] 🟠 Lighthouse-Check in CI. (S) Status: erledigt, bereits auf main (.github/workflows/audit.yml fährt Lighthouse wöchentlich und von Hand gegen die Live-Seite, ohne PRs zu blockieren; siehe auch #518) [dc-task:3080862957]
 226. 🟠 KONZEPT.md um Architekturdiagramm ergänzen. (S) [x] Status: PR; Mermaid-Diagramm im Abschnitt „Architektur“. [dc-task:2081143010]
 227. 🟠 Datenquellen-Lizenzen dokumentieren (ODbL-Pflichten bei Weitergabe von Daten). (S) [x] Status: PR; THIRD_PARTY.md, Abschnitt „Weitergabe von Daten“. [dc-task:2922946429]

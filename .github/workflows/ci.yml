@@ -40,6 +40,8 @@ jobs:
         run: npm ci --prefix tests --no-audit --no-fund --ignore-scripts
       - name: jsdom ist wirklich da (sonst würden DOM-Tests still übersprungen)
         run: node -e "require('./tests/node_modules/jsdom')"
+      - name: Typen (JSDoc in parse.js, rank.js, bridge.js)
+        run: npm run check:types
       - name: ESLint und Syntax (npm run lint)
         if: matrix.node == 24
         run: npm run lint
