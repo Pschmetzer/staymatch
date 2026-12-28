@@ -671,15 +671,24 @@ async function prefetched(city, signal) {
 }
 
 // Ergebnis pro Stadt einen Tag lang im Browser merken (spart die langsame Abfrage)
-const CACHE = 'sm_osm4_'; // v4: Zeilen als Arrays (halb so groß)
+const CACHE = 'sm_osm4_'; // Version 4: Zeilen als Text (R7-165); ältere Einträge mit Arrays bleiben lesbar
+// Die Zeilen liegen als Text (R7-165): je Wert nur ein Trennzeichen, leere Spalten am Ende fallen weg. So ist der Eintrag
+// etwa halb so groß wie Arrays oder Objekte. Die Trennzeichen (Private-Use) schreibt JSON ohne Zusatzzeichen.
+const COL = '\uE000', ROW = '\uE001';
 const CACHE_FRESH = 864e5, CACHE_KEEP = 30 * 864e5; // frisch: ein Tag; als Rückfall bei Serverausfall: 30 Tage
 async function cacheGet(k, maxAge = CACHE_FRESH) {
   try {
     const c = await SMCache.get(k); // IndexedDB, siehe city-cache.js
-    return c && Date.now() - c.t < maxAge && Array.isArray(c.rows) ? { t: c.t, b: c.b, rows: C.rowsToTags(c.fields, c.rows) } : null;
+    if (!c || !(Date.now() - c.t < maxAge)) return null;
+    const rows = typeof c.text === 'string' ? (c.text ? c.text.split(ROW).map(l => l.split(COL)) : []) : c.rows; // rows: vor R7-165 gespeichert
+    return Array.isArray(rows) ? { t: c.t, b: c.b, rows: C.rowsToTags(c.fields, rows) } : null;
   } catch { return null; }
 }
-const cacheSet = (k, rows, n, b) => SMCache.set(k, { t: Date.now(), n, b, fields: C.FIELDS, rows: rows.map(r => C.FIELDS.map(f => r[f] || '')) }).catch(e => console.debug(e));
+// Speichert die Zeilen als Text (R7-165) in IndexedDB; Platz wie bisher nicht mehr über localStorage begrenzt
+const cacheSet = (k, rows, n, b) => {
+  const line = r => C.FIELDS.map(f => String(r[f] ?? '').replace(/[\uE000\uE001]/g, '')).join(COL).replace(/\uE000+$/, '');
+  return SMCache.set(k, { t: Date.now(), n, b, fields: C.FIELDS, text: rows.map(line).join(ROW) }).catch(e => console.debug(e));
+};
 
 // alte Versionen und abgelaufene Städte entfernen (sonst bleiben sie liegen, bis der Speicher voll ist)
 SMCache.prune(CACHE_KEEP).catch(e => console.debug(e));
@@ -1489,7 +1498,7 @@ function renderMap(ranked, geo, r = C.RADIUS.area, pois = []) {
     : t('Kreise für {name}: grün ab 70, orange unter 40, grau dazwischen. Kleine Punkte = weitere Viertel (grün gut, rot schwach).', { name: lastView.ppl[pi].name });
   if (L.Browser.mobile) $('mapLegend').textContent = t('Mit zwei Fingern bewegen.') + ' ' + $('mapLegend').textContent;
   $('mapLegend').textContent += ' ' + t('Raute = Zentrum (Annahme): von dort sind Entfernung und Preislage gerechnet.');
-  $('mapLegend').textContent += ' ' + t('Kreis = {r} m Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { r, min: SM.walkMin(r) });
+  $('mapLegend').textContent += ' ' + t('Kreis = {d} Luftlinie, etwa {min} Min. zu Fuß (Luftlinie × 1,3).', { d: window.StayMatchI18n.dist(r), min: SM.walkMin(r) });
   if (pi >= 0) $('mapLegend').insertAdjacentHTML('afterbegin', SM.personBadge(lastView.ppl[pi], pi)); // R6-297: Pins in der Farbe der Person
   // Weitere bewertete Viertel als kleine Punkte (grün gut, rot schwach)
   const rest = (lastView ? lastView.okAreas : []).filter(a => !ranked.includes(a)).sort((x, y) => score(y) - score(x)).slice(0, 150);
