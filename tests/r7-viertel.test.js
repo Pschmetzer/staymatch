@@ -376,7 +376,7 @@ test('sm_trip nur mit Plugin; Teilen-Link trägt den Kartenzustand und bleibt bi
   await search(w, 'Wien');
   assert.equal(w.localStorage.getItem('sm_trip'), null, 'ohne Plugin keine Namen im Speicher');
   w.document.documentElement.dataset.staymatchExtension = '1';
-  await tick(20);
+  await until(() => w.localStorage.getItem('sm_trip'));
   assert.ok(JSON.parse(w.localStorage.getItem('sm_trip')).areas.length > 0, 'Plugin erkannt: nachgeholt');
   const st = { c: 'Wien', b: 500, bm: 'total', r: '800', mc: '0', k: 0, y: 0, fairness: 0.6, people: [{ name: 'Gast', type: 'chill' }], wishes: [], m: ['party'], mw: 'g' };
   const w2 = bootApp({ url: 'http://localhost/app#t=' + SM.shareEncode(st) });

@@ -1189,6 +1189,13 @@
     grpCache.set(a, { pois, key, groups });
     return groups;
   }
+  // R6-248: auf dem Handy zusätzlich die gewohnte Karten-App (Android: geo:, iPhone/iPad: Apple Karten; iPadOS gibt sich als Mac aus)
+  function mapsApp(a, nav = root.navigator) {
+    const ua = (nav && nav.userAgent) || '', ll = `${a.lat.toFixed(5)},${a.lon.toFixed(5)}`;
+    const q = encodeURIComponent(a.name).replace(/[()']/g, c => `%${c.charCodeAt(0).toString(16)}`);
+    if (/Android/.test(ua)) return `geo:${ll}?q=${ll}(${q})`;
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1) ? `https://maps.apple.com/?ll=${ll}&amp;q=${q}` : '';
+  }
   function highlightHtml(groups) {
     if (!groups.length) return '';
     const link = (href, txt, label) => `<a class="sub2" href="${href}" target="_blank" rel="noopener" aria-label="${label}">${txt}</a>`;
@@ -1286,6 +1293,7 @@
       .map(x => { const lab = t('{name} ({n}) auf der Karte zeigen', { name: escapeHtml(x.name), n: x.group.total }); return `<button type="button" class="link" data-ll="${x.lat},${x.lon}" aria-label="${lab}">${escapeHtml(x.name)} (${x.group.total})</button>`; });
     const osm = `https://www.openstreetmap.org/?mlat=${a.lat.toFixed(5)}&mlon=${a.lon.toFixed(5)}#map=16/${a.lat.toFixed(5)}/${a.lon.toFixed(5)}`;
     const osmT = t('In OpenStreetMap öffnen: {name} (neuer Tab)', { name });
+    const app = mapsApp(a), appT = t('{name} in der Karten-App öffnen', { name });
     const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.lat.toFixed(5)},${a.lon.toFixed(5)}`)}`;
     const gmapsT = t('In Google Maps öffnen: {name} (neuer Tab)', { name });
     const missA = t('Empfehlung {name} passt nicht', { name }), missT = t('Passt nicht?');
@@ -1316,7 +1324,8 @@
       <button type="button" class="link" data-map="${i}" aria-label="${t('Auf Karte ansehen: {name}', { name })}">${t('Auf Karte ansehen')}</button>
       <button type="button" class="link" data-miss="${i}" aria-expanded="false" aria-label="${missA}">${missT}</button>
       <a class="sub2" href="${osm}" target="_blank" rel="noopener" aria-label="${osmT}">OSM ↗</a>
-      <a class="sub2" href="${gmaps}" target="_blank" rel="noopener" aria-label="${gmapsT}">Google Maps ↗</a>
+      <a class="sub2" href="${gmaps}" target="_blank" rel="noopener" aria-label="${gmapsT}">Google Maps ↗</a>${app ? `
+      <a class="sub2" href="${app}"${app.startsWith('geo:') ? '' : ' target="_blank" rel="noopener"'} aria-label="${appT}">${t('Karten-App ↗')}</a>` : ''}
       <button type="button" class="link" data-link="${k}" aria-label="${t('Link zu {name} kopieren', { name })}">${t('🔗 Link')}</button>
       <label class="cmp"><input type="checkbox" data-k="${k}" aria-label="${t('{name} vergleichen', { name })}" ${o.cmp ? 'checked' : ''}> ${t('Vergleichen')}</label></div>
     </article>`;
