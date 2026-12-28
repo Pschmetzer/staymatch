@@ -116,9 +116,9 @@ test('R6-222: Typwechsel und ⚙️ behalten den Fokus', { skip }, async () => {
   const gear = () => row().querySelector('.tunebtn');
   gear().focus(); gear().click();
   assert.ok(at() === gear() && gear().getAttribute('aria-expanded') === 'true');
-  const sel = () => row().querySelector('select');
-  sel().focus(); sel().value = 'party'; fire(sel(), 'change');
-  assert.ok(at() === sel());
+  const type = k => row().parentElement.querySelector(`.types [data-type="${k}"]`); // Emoji-Knöpfe statt Auswahlliste (IDEEN 655)
+  type('party').focus(); type('party').click();
+  assert.ok(at() === type('party'));
   const mix = () => w.document.getElementById('mix-1');
   mix().focus(); mix().value = 'food'; fire(mix(), 'change');
   assert.ok(at() === mix());

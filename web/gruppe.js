@@ -14,7 +14,7 @@
   // Eine Person → kurzer Text für den Link (nur Name, Typ(en), eigene Regler, „Nie“ und „Muss“; keine Reisedaten, keine Stadt)
   function encodePerson(p) {
     const q = SM.cleanPerson(p); if (!q) return '';
-    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0, m: q.must, s: q.soft });
+    return b64.enc({ n: q.name, t: q.type, t2: q.type2 || 0, x: q.mix, c: q.custom ? KEYS.map(k => Math.round(q.custom[k] * 10)) : 0, v: q.veto || 0, m: q.must, s: q.soft, k: q.kind, f: q.flex, d: q.nights, e: q.sea ? 1 : undefined });
   }
   // Nie dem Link trauen: Länge begrenzen, alles prüfen (cleanPerson). null = kaputt.
   function decodePerson(tok) {
@@ -23,7 +23,7 @@
       const s = b64.dec(tok);
       if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.n !== 'string') return null;
       const c = Array.isArray(s.c) && s.c.length >= 8 && s.c.length <= KEYS.length ? Object.fromEntries(KEYS.slice(0, s.c.length).map((k, i) => [k, (+s.c[i] || 0) / 10])) : undefined;
-      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, must: s.m, soft: s.s });
+      return SM.cleanPerson({ name: s.n, type: s.t, type2: s.t2 || undefined, mix: s.x, custom: c, veto: Array.isArray(s.v) ? s.v : undefined, must: s.m, soft: s.s, kind: s.k, flex: s.f, nights: s.d, sea: s.e === 1 });
     } catch { return null; }
   }
   // Alle Wunsch-Texte aus eingefügtem Text finden: ganze Links (…#p=abc), mehrere in einem Link (#p=abc.def) oder nackte Texte
@@ -82,14 +82,15 @@
   // geht mit; die Gruppe (Basis für die einen, Ziel für die anderen) muss gegenüber dem besten Viertel mindestens 10 gewinnen.
   function baseAndTrip(areas, ppl, fairness = 0.6) {
     if (ppl.length < 2 || !areas.length || !SM.groupConflicts(ppl).length) return null;
-    const top = [...areas].sort((a, b) => b.group.total - a.group.total).slice(0, 20), f = SM.cleanFairness(fairness);
+    const top = [...areas].sort(SM.byFair).slice(0, 20), f = SM.cleanFairness(fairness);
     let best = null;
     for (const base of top) for (const x of areas) {
       if (x === base || SM.distM(base, x) < APART) continue;
       const bs = base.group.scores, out = bs.map((v, i) => x.group.scores[i] - v >= GAIN ? i : -1).filter(i => i >= 0);
       if (!out.length || out.length === ppl.length) continue;
-      const s = bs.map((v, i) => out.includes(i) ? x.group.scores[i] : v);
-      const total = Math.round(f * SM.lowScore(s) + (1 - f) * s.reduce((a, b, i) => a + b * (ppl[i].times || 1), 0) / ppl.reduce((n, p) => n + (p.times || 1), 0)); // Gewicht je Person wie groupScore
+      // ungerundet wie groupScore, sonst weicht die Summe vom Gesamtwert der Viertel ab
+      const raw = a => a.group.exact?.scores || a.group.scores, s = raw(base).map((v, i) => out.includes(i) ? raw(x)[i] : v);
+      const { total } = SM.combine(s, ppl, f); // Rechnung wie groupScore
       if (total < top[0].group.total + BETTER || (best && total <= best.total)) continue;
       const time = tripTime(base, x);
       if (time) best = { base, trip: x, total, ...time, who: out.map(i => ({ name: ppl[i].name, at: bs[i], there: x.group.scores[i] })) };
@@ -115,7 +116,7 @@
   if (typeof document === 'undefined' || !root.SMApp || !document.getElementById('paste')) return;
   const A = root.SMApp, $ = id => document.getElementById(id), esc = SM.escapeHtml;
   const grp = document.createElement('details');
-  grp.id = 'grp';
+  grp.id = 'grp'; grp.dataset.step = '2';
   const L = {
     sum: t('Gruppe per Link abstimmen'), hint: t('Jede Person öffnet die App, wählt ihre Wünsche und schickt dir ihren Wunsch-Link. Die Wünsche stehen im Link hinter dem „#“, sie verlassen deinen Browser nicht. So geht es: Link kopieren, im Chat verteilen, die Links der anderen unten einfügen.'),
     whoLbl: t('Wessen Wünsche teilen?'), copy: t('Wunsch-Link kopieren'), urlAria: esc(t('Wunsch-Link zum Kopieren')), inLbl: t('Links der anderen einfügen'), go: t('Gruppe importieren'),
@@ -173,7 +174,7 @@
     const rows = v ? giveUp(v.okAreas, v.ppl, v.ranked[0]) : [];
     box.hidden = !rows.length;
     if (!rows.length) { box.innerHTML = ''; return; }
-    const head = t('Wer steckt zurück?'), note = t('Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person. Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.');
+    const head = t('Wer steckt zurück?'), note = t('Verglichen wird Platz 1 mit dem besten Viertel dieser Stadt für die jeweilige Person.') + (SM.getMode() === 'nash' ? '' : ' ' + t('Der Schieber „Fairness“ verschiebt, wie stark die Unzufriedensten zählen.'))
     const items = rows.map(r => {
       const line = t('{name}: <b>{at}</b> von {best} möglichen Punkten', { name: esc(r.name), at: r.at, best: r.best });
       return `<li>${line}${r.loss > SMALL ? ` <span class="muted">(−${r.loss})</span>` : ''}</li>`;
