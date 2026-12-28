@@ -1,0 +1,9 @@
+{
+  "extends": ["html-validate:standard"],
+  "root": true,
+  "rules": {
+    "attr-spacing": "off",
+    "aria-label-misuse": "off",
+    "attribute-misuse": "off"
+  }
+}

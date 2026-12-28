@@ -46,8 +46,10 @@ test('Unterkunftsseite auf Englisch: Panel mit Notiz-Feld ohne Deutsch', { skip 
 test('Speicher voll auf Englisch', { skip }, async () => {
   const chrome = D.chromeMock(); const real = chrome.storage.local.set;
   chrome.storage.local.set = async o => { if (Object.keys(o).some(k => k.startsWith('l:'))) throw new Error('QUOTA_BYTES quota exceeded'); return real(o); };
-  const { doc } = D.makePage({ body: `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', aggregateRating: { ratingValue: '4.8', ratingCount: 5 } })}</script>`, url: 'https://www.airbnb.com/rooms/4242', lang: '', chrome });
+  const { doc, w } = D.makePage({ body: `<script type="application/ld+json">${JSON.stringify({ name: 'Loft', aggregateRating: { ratingValue: '4.8', ratingCount: 5 } })}</script>`, url: 'https://www.airbnb.com/rooms/4242', lang: '', chrome });
+  const logged = []; w.console.debug = (...a) => { logged.push(a.map(String).join(' ')); }; // erwartete Meldung abfangen, nicht ausgeben
   const root = await D.until(() => D.shadow(doc, 'sm-storage'));
+  assert.ok(logged.some(m => /QUOTA_BYTES/.test(m)), 'Fehler wird protokolliert');
   assert.ok(root); noGerman(textOf(root), 'Speicher-voll');
 });
 
@@ -65,7 +67,7 @@ test('Popup auf Englisch (Browsersprache en): kein Deutsch, lang en', { skip }, 
 });
 test('Optionen auf Englisch: kein Deutsch; Sprachwahl speichert settings.lang', { skip }, async () => {
   const chrome = D.chromeMock(); chrome.i18n.getUILanguage = () => 'en-US';
-  const w = await extPage('options.html', ['core.js', 'reminders.js', 'import.js', 'options.js'], chrome);
+  const w = await extPage('options.html', ['core.js', 'reminders.js', 'retention.js', 'import.js', 'options.js'], chrome);
   assert.equal(w.document.documentElement.lang, 'en'); noGerman(textOf(w.document.body), 'Optionen');
   const sel = w.document.getElementById('lang'); assert.ok(sel, 'Sprachwahl (#lang)');
   sel.value = 'de'; sel.dispatchEvent(new w.Event('change')); await D.until(() => chrome.data.settings?.lang === 'de'); assert.equal(chrome.data.settings.lang, 'de');

@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { INFO_PAGES } from './info-pages.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,6 +59,7 @@ export function rankCity(d) {
   // Viertel mit zu wenig Orten oder zu weit vom Zentrum fallen heraus, Empfehlungen mit Mindestabstand (pickDiverse)
   const { areas, raw } = C.splitRows(C.fileTags(d), SM.categoriesOf);
   const pois = SM.dedupePois(raw);
+  const rows = C.fileTags(d).length, duplicates = raw.length - pois.length;
   SM.scoreAreas(areas, pois, RADIUS);
   SM.annotateCentre(areas, SM.fromFile(d).geo);
   const out = {};
@@ -73,7 +75,7 @@ export function rankCity(d) {
   }
   const cats = {};
   for (const p of pois) cats[p.cat] = (cats[p.cat] || 0) + 1;
-  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out };
+  return { areas: areas.length, eligible, pois: pois.filter(p => p.cat !== 'lux').length, cats, radius: RADIUS, top: out, rows, duplicates };
 }
 
 
@@ -119,9 +121,12 @@ function weightsTable(lang) {
   const cats = Object.keys(C.CATEGORIES).filter(k => types.some(([ty]) => C.PRESETS[ty].w[k])); // „Alltag“ gehört zu keinem der gezeigten Typen
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
-  return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
+  const cap = lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)';
+  // fokussierbar, damit sich die breite Tabelle am Handy auch mit der Tastatur scrollen lässt
+  return `<div class="tw" tabindex="0" role="region" aria-label="${cap}"><table><caption>${cap}</caption>${head}${body}</table></div>`;
 }
-// Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ in robots.txt gesperrt ist; Lizenz und Quelle stehen drin
+const TABLE_CSS = '.tw{overflow-x:auto;margin:10px 0}.tw table{border-collapse:collapse;font-size:14px}.tw caption{text-align:left;color:var(--muted);padding-bottom:4px}.tw th,.tw td{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--text)}.tw td{text-align:right}';
+// Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ nicht in den Index soll (X-Robots-Tag in vercel.json); Lizenz und Quelle stehen drin
 function datasetLd(d, name, url, lang, r) {
   return { '@type': 'Dataset', '@id': url + '#daten', name: lang === 'de' ? `Viertel-Wertungen ${name}` : `Neighborhood scores ${name}`,
     description: lang === 'de' ? `${r.areas} Viertel in ${name} mit Orten je Kategorie, bewertet für fünf Reisetypen. Grundlage: OpenStreetMap, Stand ${fmtDate(d.t)}.` : `${r.areas} neighborhoods in ${name} with places per category, scored for five trip types. Based on OpenStreetMap, as of ${fmtDate(d.t)}.`,
@@ -137,16 +142,29 @@ const LEVEL_NOTES = {
   budapest: 'Ein großer Teil der Einträge sind Wohnsiedlungen (Lakótelep) und Stadtteile am Rand, die kaum Orte für Reisende haben.',
   lissabon: 'Lissabon ist in OpenStreetMap sehr fein in kleine Freguesias unterteilt; eine Gegend kann daher mehrfach auftauchen.',
 };
-// Englische Seiten: Name und Adresse je Stadt (die Daten selbst sind sprachneutral). Schlüssel = Dateiname in web/data.
+// Anzeigenamen je Stadt aus scripts/cities.json (R6-475). Schlüssel = Dateiname in web/data.
+export const CITIES = JSON.parse(readFileSync(path.join(root, 'scripts', 'cities.json'), 'utf8'));
+// Städte, die noch nicht in scripts/cities.json stehen: Name und Adresse von Hand (Schlüssel = Dateiname in web/data)
+const EN_EXTRA = {
+  munchen: ['Munich', 'munich'], koln: ['Cologne', 'cologne'], sevilla: ['Seville', 'seville'], florenz: ['Florence', 'florence'], venedig: ['Venice', 'venice'],
+  mailand: ['Milan', 'milan'], neapel: ['Naples', 'naples'], nizza: ['Nice', 'nice'], kopenhagen: ['Copenhagen', 'copenhagen'], krakau: ['Krakow', 'krakow'], athen: ['Athens', 'athens'], marrakesch: ['Marrakesh', 'marrakesh'],
+};
+// Englische Seiten: Name und Adresse, nur wo sie abweichen (die Daten selbst sind sprachneutral)
+const fileName = n => n.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, '-');
 export const EN = {
-  lissabon: ['Lisbon', 'lisbon'], prag: ['Prague', 'prague'], rom: ['Rome', 'rome'], wien: ['Vienna', 'vienna'],
-  warschau: ['Warsaw', 'warsaw'], brussel: ['Brussels', 'brussels'], zurich: ['Zurich', 'zurich'], antwerpen: ['Antwerp', 'antwerp'], malaga: ['Málaga', 'malaga'],
+  ...EN_EXTRA,
+  ...Object.fromEntries(Object.entries(CITIES)
+    .filter(([key, c]) => c.name.en !== c.name.de || fileName(c.name.en) !== key)
+    .map(([key, c]) => [key, [c.name.en, fileName(c.name.en)]])),
 };
 export const enName = (key, d) => (EN[key] ? EN[key][0] : d.city);
 export const enSlug = key => (EN[key] ? EN[key][1] : key);
 const enUrl = key => `${BASE}/en/cities/${enSlug(key)}`;
 // Stadtbild für Vorschauen (og:image), falls vorhanden
 const hasImage = key => existsSync(path.join(web, 'media', 'staedte', `${key}.webp`));
+// R5-182: Vorschaukarte je Stadt und Sprache (scripts/og/build-city-og.mjs), sonst das Stadtbild, sonst das allgemeine Bild
+const ogImage = (key, suffix = '') => existsSync(path.join(web, 'media', 'og', `${key}${suffix}.jpg`)) ? `${BASE}/media/og/${key}${suffix}.jpg`
+  : hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og${suffix}.jpg`;
 
 
 // Steckbrief: nur Zahlen und Rangplätze aus rankCity
@@ -173,6 +191,22 @@ function nbHtml(key, ctx, lang) {
 <p>${de ? '<a href="/vergleich">Städte vergleichen</a>: welche Stadt passt zu deiner Gruppe?' : '<a href="/en/compare">Compare cities</a>: which city fits your group?'}</p></section>`;
 }
 
+// B10: Daten-Transparenz je Stadt. Verworfene Zeilen stehen erst in Dateien, die nach Einführung des Felds „dropped“ geholt wurden.
+export function transparency(d, r, lang) {
+  const de = lang === 'de', x = d.dropped;
+  const lost = x ? (de ? `${nf(x.columns, lang)} mit falscher Spaltenzahl, ${nf(x.empty, lang)} ohne Viertel oder Kategorie, ${nf(x.outside, lang)} außerhalb des Suchgebiets`
+    : `${nf(x.columns, lang)} with the wrong number of columns, ${nf(x.empty, lang)} without a neighborhood or category, ${nf(x.outside, lang)} outside the search area`)
+    : (de ? 'beim Abruf dieser Datei nicht festgehalten' : 'not recorded when this file was downloaded');
+  const rows = [
+    [de ? 'Quelle' : 'Source', `OpenStreetMap${d.source ? ` (Overpass-API, ${d.source})` : ''}`],
+    [de ? 'Abrufdatum' : 'Retrieved', de ? fmtDateDe(d.t) : fmtDate(d.t)],
+    [de ? 'Zeilen in der Datendatei' : 'Rows in the data file', nf(r.rows, lang)],
+    [de ? 'Beim Abruf verworfene Zeilen' : 'Rows discarded on download', lost],
+    [de ? 'Doppelte Orts-Einträge, beim Werten entfernt' : 'Duplicate place entries removed for scoring', nf(r.duplicates, lang)],
+  ];
+  return `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+}
+
 // Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.
 // Für Paare gibt es keine eigene Gewichtung; die Antwort sagt das und nennt die Wertung, auf die sie sich stützt.
 export function faqList(name, r, lang) {
@@ -194,16 +228,43 @@ ${list.map(({ q, a }) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
 const faqLd = (list, url) => ({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: list.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const appLd = lang => ({ '@type': 'WebApplication', name: lang === 'de' ? 'StayMatch Viertel-Finder' : 'StayMatch neighborhood finder', url: `${BASE}${lang === 'de' ? '' : '/en'}/app`, inLanguage: lang, applicationCategory: 'TravelApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } });
 
+// Suchmaschinen schneiden Beschreibungen nach etwa 160 Zeichen ab (R6-490): erst die Frage weglassen (steht im Titel), dann Viertel von hinten
+function fitDesc(question, picks, tail) {
+  const make = (q, n) => `${q}${picks.slice(0, n).join(', ')}. ${tail}`;
+  const tries = [make(question, picks.length), ...picks.map((_, i) => make('', picks.length - i))];
+  return tries.find(t => t.length <= 160) || tail;
+}
+
+// Kopf wie auf der Startseite: Skip-Link, Kopfzeile mit Logo, Hauptnavigation
+const siteHead = lang => {
+  const de = lang === 'de';
+  return `<a class="skip" href="#inhalt">${de ? 'Zum Inhalt springen' : 'Skip to content'}</a>
+<header class="site"><nav aria-label="${de ? 'Hauptnavigation' : 'Main navigation'}"><a class="logo" href="${de ? '/' : '/en'}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></li><li><a href="${de ? '/staedte' : '/en/cities'}">${de ? 'Städte' : 'Cities'}</a></li></ul></nav></header>`;
+};
+
+// Stadt-Patenschaften (R7-733): scripts/city-patrons.json, { "<stadt>": { "name": "…", "since": "JJJJ-MM" } }.
+// Eintragen nur mit Einverständnis aus dem Issue „Stadt-Patenschaft“.
+const PATRONS = JSON.parse(readFileSync(path.join(root, 'scripts', 'city-patrons.json'), 'utf8'));
+const PATRON_URL = 'https://github.com/Pschmetzer/staymatch/issues/new?template=stadt-pate.yml';
+function patronHtml(key, name, ctx, lang) {
+  const p = (ctx.patrons || PATRONS)[key], de = lang === 'de';
+  if (p) {
+    const [y, m] = p.since.split('-');
+    return `<p id="pate">${de ? `Die Daten zu ${esc(name)} prüft ehrenamtlich <b>${esc(p.name)}</b> (Patenschaft seit ${m}.${y}).` : `<b>${esc(p.name)}</b> volunteers to check the data for ${esc(name)} (since ${y}-${m}).`}</p>`;
+  }
+  return `<p id="pate">${de ? `Du kennst ${esc(name)} gut? <a href="${PATRON_URL}" rel="noopener">Stadt-Patenschaft übernehmen</a>: Daten prüfen und mit Namen auf dieser Seite stehen.` : `Know ${esc(name)} well? <a href="${PATRON_URL}" rel="noopener" hreflang="de">Become its city patron (form in German)</a>: check the data and have your name on this page.`}</p>`;
+}
+
 // ctx.cities: alle Stadtseiten [{ slug, name }] für die Querverlinkung
 export function renderPage(file, d, ctx = {}) {
   const key = slug(file), name = d.city, url = `${BASE}/staedte/${key}`;
   const r = rankCity(d);
   const date = fmtDate(d.t), dateDe = fmtDateDe(d.t);
-  const title = `Wo übernachten in ${name}? Beste Viertel (Stand ${dateDe}) · StayMatch`;
+  const title = `Wo übernachten in ${name}? Beste Viertel · StayMatch`;
   const picks = [['party', 'Party'], ['family', 'Familien'], ['chill', 'Ruhe']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
-  const desc = `Wo übernachten in ${name}? ${picks.join(', ')}. ${r.eligible} Viertel aus OpenStreetMap-Daten verglichen, Stand ${dateDe}.`;
+  const desc = fitDesc(`Wo übernachten in ${name}? `, picks, `${r.eligible} Viertel aus OpenStreetMap-Daten verglichen, Stand ${dateDe}.`);
   const appUrl = `/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og.jpg`;
+  const img = ogImage(key);
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -248,7 +309,9 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} v
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="stadt"><main>
+</head><body class="stadt">
+${siteHead('de')}
+<main id="inhalt">
 <nav class="crumbs" aria-label="Brotkrümel"><a href="/">StayMatch</a> › <a href="/staedte">Städte</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Wo übernachten in ${esc(name)}? Beste Viertel</h1>
 <p class="stand">Stand der Daten: ${dateDe}. Bewertet werden Bars, Restaurants, Sehenswürdigkeiten, Bahnhöfe, Parks und mehr im Umkreis von ${r.radius} m um jedes Viertel (${r.areas} Viertel in den Daten, ${r.eligible} davon mit genug Orten und höchstens ${MAX_CENTER_M / 1000} km vom Zentrum; ${r.pois} Orte).</p>
@@ -260,6 +323,7 @@ ${ctaTop}
 ${simpleSection(name, r)}
 ${sections}
 ${faqHtml(faq, 'de')}
+<p><a href="/reisezeit#${key}">Beste Reisezeit und Feiertage für ${esc(name)}</a></p>
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Eigene Gruppe in ${esc(name)} vergleichen</a><a class="cta alt" href="/#plugin">Unterkünfte dort bewerten: Plugin holen</a></p>
 <section id="gerechnet"><h2>So wurde gerechnet</h2>
 <ol>
@@ -270,20 +334,22 @@ ${faqHtml(faq, 'de')}
 <li>Filtern: Viertel mit zu wenig Orten und Viertel weiter als ${MAX_CENTER_M / 1000} km vom Zentrum fallen heraus (${r.eligible} bleiben). Zwei Empfehlungen liegen mindestens ${fmtKm(MIN_DIST)} km auseinander.</li>
 </ol>
 ${weightsTable('de')}
-<p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
+<p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>. Alle Regeln und Gewichte: <a href="/methodik">Methodik</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
-<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p></section>
+<p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p>
+${transparency(d, r, 'de')}
+${patronHtml(key, name, ctx, 'de')}</section>
 ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
 <ul class="jump">${others.map(c => `<li><a href="/staedte/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul></nav>
+</main>
 <footer>
 <p>Daten: © OpenStreetMap-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">Quelle</a>.</p>
-<p>Die Werte sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc.</p>
-<ul class="nav"><li><a href="/">Startseite</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/impressum">Impressum</a></li></ul>
+<p>Die Werte sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC.</p>
+<ul class="nav"><li><a href="/">Startseite</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/impressum">Impressum</a></li><li><a href="/barrierefreiheit">Barrierefreiheit</a></li></ul>
 </footer>
-</main>
-<div class="sticky"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></div>
+<aside class="sticky" aria-label="Gruppe vergleichen"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></aside>
 </body></html>
 `;
 }
@@ -301,11 +367,11 @@ export function renderPageEn(file, d, ctx = {}) {
   const key = slug(file), name = enName(key, d), url = enUrl(key), deUrl = `${BASE}/staedte/${key}`;
   const r = rankCity(d);
   const date = fmtDate(d.t);
-  const title = `Where to stay in ${name}? Best neighborhoods (data from ${date}) · StayMatch`;
+  const title = `Where to stay in ${name}? Best neighborhoods · StayMatch`;
   const picks = [['party', 'Party'], ['family', 'Families'], ['chill', 'Quiet']].filter(([k]) => r.top[k][0]).map(([k, l]) => `${l}: ${r.top[k][0].a.name}`);
-  const desc = `Where to stay in ${name}? ${picks.join(', ')}. ${r.eligible} neighborhoods compared from OpenStreetMap data, as of ${date}.`;
+  const desc = fitDesc(`Where to stay in ${name}? `, picks, `${r.eligible} neighborhoods compared from OpenStreetMap data, as of ${date}.`);
   const appUrl = `/en/app?c=${encodeURIComponent(name)}`;
-  const img = hasImage(key) ? `${BASE}/media/staedte/${key}.webp` : `${BASE}/og-en.jpg`;
+  const img = ogImage(key, '-en');
   const others = (ctx.cities || []).filter(c => c.slug !== key);
   const sections = TYPES_EN.map(([k, label, text]) => `<section id="${k}">
 <h2>${esc(label)}</h2>
@@ -351,7 +417,9 @@ ${r.top[k].map(({ a, s }) => `<li><b>${esc(a.name)}</b> <span class="pts">${s} o
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="stadt"><main>
+</head><body class="stadt">
+${siteHead('en')}
+<main id="inhalt">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">StayMatch</a> › <a href="/en/cities">Cities</a> › <span aria-current="page">${esc(name)}</span></nav>
 <h1>Where to stay in ${esc(name)}? Best neighborhoods</h1>
 <p class="stand">Data from ${date}. We score bars, restaurants, sights, stations, parks and more within ${r.radius} m of each neighborhood (${r.areas} neighborhoods in the data, ${r.eligible} of them with enough places and at most ${MAX_CENTER_M / 1000} km from the center; ${r.pois} places).</p>
@@ -369,6 +437,7 @@ ${simple}
 </section>
 ${sections}
 ${faqHtml(faq, 'en')}
+<p><a href="/en/when-to-go#${key}">Best time to visit ${esc(name)} and public holidays</a></p>
 <p class="ctas"><a class="cta" href="${esc(appUrl)}">Compare your own group in ${esc(name)}</a><a class="cta alt" href="/en#plugin">Rate listings there: get the plugin</a></p>
 <section id="gerechnet"><h2>How this was calculated</h2>
 <ol>
@@ -379,20 +448,22 @@ ${faqHtml(faq, 'en')}
 <li>Filtering: neighborhoods with too few places and those further than ${MAX_CENTER_M / 1000} km from the center drop out (${r.eligible} remain). Two recommendations are at least ${fmtKmEn(MIN_DIST)} km apart.</li>
 </ol>
 ${weightsTable('en')}
-<p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>.</p></section>
+<p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>. All rules and weights: <a href="/en/methodology">Methodology</a>.</p></section>
 <section id="daten"><h2>Data source and limits</h2>
-<p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p></section>
+<p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p>
+${transparency(d, r, 'en')}
+${patronHtml(key, name, ctx, 'en')}</section>
 ${nbHtml(key, ctx, 'en')}
 <nav id="staedte" aria-label="More cities"><h2>More cities</h2>
 <p><a href="/en/cities">All cities at a glance</a></p>
 <ul class="jump">${others.map(c => `<li><a href="/en/cities/${c.enSlug}">${esc(c.enName)}</a></li>`).join('')}</ul></nav>
+</main>
 <footer>
 <p>Data: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">source</a>.</p>
-<p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.</p>
-<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
+<p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</p>
+<ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li><li><a href="/en/accessibility">Accessibility</a></li></ul>
 </footer>
-</main>
-<div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
+<aside class="sticky" aria-label="Compare a group"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></aside>
 </body></html>
 `;
 }
@@ -436,7 +507,9 @@ export function renderOverview(lang, items) {
 <link rel="stylesheet" href="/legal.css?v=${CSS_V}">
 <script src="/theme-legal.js"></script>
 <script type="application/ld+json">${ld}</script>
-</head><body class="staedte"><main>
+</head><body class="staedte">
+${siteHead(lang)}
+<main id="inhalt">
 <nav class="crumbs" aria-label="${de ? 'Brotkrümel' : 'Breadcrumb'}"><a href="${de ? '/' : '/en'}">StayMatch</a> › <span aria-current="page">${de ? 'Städte' : 'Cities'}</span></nav>
 <h1>${de ? 'Städte im Überblick' : 'Cities at a glance'}</h1>
 <p class="stand">${de ? `${items.length} Städte, je Reisetyp das bestplatzierte Viertel. Alles aus OpenStreetMap-Daten berechnet; die Punkte (0 bis 100) sind eine Schätzung, keine Preise und keine Bewertungen. Wähle einen Reisetyp, um die Städte danach zu ordnen.` : `${items.length} cities, the top neighborhood for each trip type. Everything is calculated from OpenStreetMap data; the points (0 to 100) are an estimate, not prices and not reviews. Pick a trip type to sort the cities by it. The city pages are available in English and German.`}</p>
@@ -445,12 +518,133 @@ export function renderOverview(lang, items) {
 ${cards}
 </div>
 <p><a href="${de ? '/vergleich' : '/en/compare'}">${de ? 'Mehrere Städte nach deinen Wünschen vergleichen' : 'Compare cities by your own wishes'}</a> · <a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
+</main>
 <footer>
 <p>${de ? 'Daten: © OpenStreetMap-Mitwirkende' : 'Data: © OpenStreetMap contributors'}, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>, <a href="https://www.openstreetmap.org/copyright" rel="noopener">${de ? 'Quelle' : 'source'}</a>.</p>
-<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li><li><a href="${de ? '/barrierefreiheit' : '/en/accessibility'}">${de ? 'Barrierefreiheit' : 'Accessibility'}</a></li></ul>
+</footer>
+<script src="/staedte-filter.js" defer></script>
+</body></html>
+`;
+}
+
+// Methodik-Seite /methodik und /en/methodology (R6-376): Gewichte, Umkreise und Datenstand, alles aus Code und Daten
+export const PRESET_EN = { daily: 'Everyday', party: 'Party', chill: 'Chill', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort' };
+export const methodUrl = lang => (lang === 'de' ? `${BASE}/methodik` : `${BASE}/en/methodology`);
+export function renderMethod(lang, items) {
+  const de = lang === 'de', url = methodUrl(lang);
+  const title = de ? 'Methodik: wie StayMatch Viertel bewertet · StayMatch' : 'Methodology: how StayMatch scores neighborhoods · StayMatch';
+  const desc = de ? `So entstehen die Viertel-Punkte: Gewichte der Reisetypen, Umkreis von ${RADIUS} m, Daten aus OpenStreetMap und ihr Stand je Stadt.`
+    : `How neighborhood points are calculated: weights per trip type, ${RADIUS} m radius, OpenStreetMap data and its date for each city.`;
+  const newest = items.map(i => i.c.date).sort().pop();
+  const day = iso => (de ? iso.split('-').reverse().join('.') : iso);
+  const cats = Object.keys(C.CATEGORIES);
+  const catLabel = k => (de ? C.CATEGORIES[k].label : EN_CAT[k] || 'Luxury places');
+  const presets = Object.entries(C.PRESETS);
+  const weights = `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Gewichte je Reisetyp' : 'Weights per trip type'}"><table><caption>${de ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption><tr><th scope="col">${de ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(catLabel(k))}</th>`).join('')}</tr>${presets.map(([k, p]) => `<tr><th scope="row">${esc(de ? p.label.replace(/^\P{L}+/u, '') : PRESET_EN[k] || k)}</th>${cats.map(c => `<td>${p.w[c] ?? 0}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const radii = (de ? [['Umkreis eines Viertels (Orte zählen)', C.RADIUS.area], ['Umkreis für Störendes (negative Gewichte)', C.RADIUS.disturb], ['Mindestabstand zweier Empfehlungen auf den Stadtseiten', MIN_DIST]]
+    : [['Radius of a neighborhood (places counted)', C.RADIUS.area], ['Radius for drawbacks (negative weights)', C.RADIUS.disturb], ['Minimum distance between two recommendations on the city pages', MIN_DIST]])
+    .map(([l, m]) => `<li>${l}: <b>${nf(m, lang)} m</b></li>`).join('\n');
+  const rows = items.map(({ c, r }) => `<tr><th scope="row"><a href="${de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`}">${esc(de ? c.name : c.enName)}</a></th><td><time datetime="${c.date}">${day(c.date)}</time></td><td>${nf(r.areas, lang)}</td><td>${nf(r.pois, lang)}</td></tr>`).join('\n');
+  const state = `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Datenstand je Stadt' : 'Data date per city'}"><table><caption>${de ? 'Datenstand je Stadt' : 'Data date per city'}</caption><tr><th scope="col">${de ? 'Stadt' : 'City'}</th><th scope="col">${de ? 'Stand' : 'Date'}</th><th scope="col">${de ? 'Viertel' : 'Neighborhoods'}</th><th scope="col">${de ? 'Orte' : 'Places'}</th></tr>\n${rows}</table></div>`;
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'StayMatch', item: de ? `${BASE}/` : `${BASE}/en` }, { '@type': 'ListItem', position: 2, name: de ? 'Methodik' : 'Methodology', item: url }] },
+    { '@type': 'WebPage', '@id': url, url, name: title, inLanguage: lang, dateModified: newest },
+  ] }).replace(/</g, '\\u003c');
+  const text = de ? {
+    h1: 'Methodik: wie StayMatch Viertel bewertet',
+    lead: 'Diese Seite beschreibt die Punkte im Viertel-Finder und auf den Stadtseiten. Sie sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen.',
+    data: ['daten', 'Daten', `<p>Alle Orte und Viertel stammen aus OpenStreetMap (© OpenStreetMap-Mitwirkende, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>), abgerufen über die Overpass-API. Als Viertel zählt, was dort als Stadtteil, Quartier oder Nachbarschaft eingetragen ist. Fast Food zählt nur zu einem Drittel wie ein Restaurant.</p>`],
+    calc: ['rechnung', 'Rechnung', [`Je Viertel zählen die Orte jeder Kategorie im Umkreis. Ein Ort direkt am Viertelpunkt zählt 1, am Rand des Umkreises 0,5.`,
+      `Bezugswert je Kategorie ist das 95. Perzentil der Viertel einer Stadt (bei Clubs mindestens 6, damit ein einzelner Club nicht schon als voll zählt). Bis dahin ist der Wert 0,9 × Wurzel(Summe / Bezugswert), darüber steigt er bis 1 beim höchsten Viertel.`,
+      `ÖPNV zählt als Weg zur nächsten Station: voll bis 300 m, null ab 1200 m.`,
+      `Ein Reisetyp bekommt den gewichteten Anteil seiner erfüllten Wünsche. Negative Gewichte ziehen davon etwas ab. Ergebnis: 0 bis 100.`,
+      `Die Stadtseiten zeigen nur Viertel mit mindestens 10 Orten (und mindestens 2 aus den gesuchten Kategorien), höchstens ${MAX_CENTER_M / 1000} km vom Zentrum.`,
+      `Im Viertel-Finder zählt für Gruppen zu 60 % die am wenigsten zufriedene Person und zu 40 % der Schnitt (änderbar; ab 10 Personen das Mittel der zwei niedrigsten Werte). Wünsche wie Ruhe oder ein Ankerpunkt können die Werte zusätzlich verschieben.`]],
+    radii: ['radius', 'Umkreise'], weights: ['gewichte', 'Gewichte der Reisetypen'], state: ['stand', 'Datenstand'],
+    plugin: ['plugin', 'Unterkünfte im Plugin', `<p>Die Punkte für einzelne Unterkünfte rechnet das Plugin anders, siehe <a href="/#rechnen">Wie wir rechnen</a>.</p>`],
+  } : {
+    h1: 'Methodology: how StayMatch scores neighborhoods',
+    lead: 'This page describes the points in the neighborhood finder and on the city pages. They are an estimate from map data, not prices and not reviews.',
+    data: ['daten', 'Data', `<p>All places and neighborhoods come from OpenStreetMap (© OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">ODbL 1.0</a>), fetched through the Overpass API. A neighborhood is whatever is mapped there as a suburb, quarter or neighborhood. Fast food counts as one third of a restaurant.</p>`],
+    calc: ['rechnung', 'Calculation', [`For each neighborhood we count the places of every category within its radius. A place right at the neighborhood point counts 1, one at the edge 0.5.`,
+      `The reference per category is the 95th percentile of a city’s neighborhoods (at least 6 for clubs, so that a single club does not count as full). Up to it the value is 0.9 × square root(sum / reference); above it rises to 1 at the highest neighborhood.`,
+      `Public transport counts as the distance to the nearest station: full up to 300 m, zero from 1,200 m.`,
+      `A trip type gets the weighted share of its wishes that are met. Negative weights take something off. Result: 0 to 100.`,
+      `City pages only show neighborhoods with at least 10 places (and at least 2 from the wanted categories), at most ${MAX_CENTER_M / 1000} km from the center.`,
+      `In the neighborhood finder a group score is 60% the least satisfied person and 40% the average (adjustable; from 10 people, the mean of the two lowest). Wishes such as quiet or an anchor point can shift the values further.`]],
+    radii: ['radius', 'Radii'], weights: ['gewichte', 'Weights per trip type'], state: ['stand', 'Data date'],
+    plugin: ['plugin', 'Stays in the extension', `<p>The extension scores individual stays differently, see <a href="/en#rechnen">How we score</a>.</p>`],
+  };
+  const sec = ([id, head, body]) => `<section id="${id}"><h2>${head}</h2>\n${body}</section>`;
+  return `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="de" href="${methodUrl('de')}">
+<link rel="alternate" hreflang="en" href="${methodUrl('en')}">
+<link rel="alternate" hreflang="x-default" href="${methodUrl('de')}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="${de ? 'de_DE' : 'en_US'}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${BASE}/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=${CSS_V}">
+<script src="/theme-legal.js"></script>
+<style>${TABLE_CSS}ol{padding-left:22px}.tw:focus-visible{outline:2px solid var(--accent)}time{white-space:nowrap}</style>
+<script type="application/ld+json">${ld}</script>
+</head><body><main>
+<nav class="crumbs" aria-label="${de ? 'Brotkrümel' : 'Breadcrumb'}"><a href="${de ? '/' : '/en'}">StayMatch</a> › <span aria-current="page">${de ? 'Methodik' : 'Methodology'}</span></nav>
+<h1>${text.h1}</h1>
+<p>${text.lead}</p>
+${sec(text.data)}
+${sec([text.calc[0], text.calc[1], `<ol>\n${text.calc[2].map(x => `<li>${x}</li>`).join('\n')}\n</ol>`])}
+${sec([...text.radii, `<ul>\n${radii}\n</ul>`])}
+${sec([...text.weights, weights])}
+${sec([...text.state, state])}
+${sec(text.plugin)}
+<footer>
+<p><a href="${de ? '/staedte' : '/en/cities'}">${de ? 'Alle Städte im Überblick' : 'All cities at a glance'}</a> · <a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></p>
+<ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/en/methodology' : '/methodik'}" hreflang="${de ? 'en' : 'de'}">${de ? 'English' : 'Deutsch'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
 </footer>
 </main>
-<script src="/staedte-filter.js" defer></script>
+</body></html>
+`;
+}
+
+// Statische Info-Seite /<slug> und /en/<slug> (Inhalt aus info-pages.mjs)
+export function renderInfo(lang, page, ctx = {}) {
+  const de = lang === 'de', p = page[lang];
+  const deUrl = `${BASE}/${page.de.slug}`, enUrlInfo = `${BASE}/en/${page.en.slug}`, url = de ? deUrl : enUrlInfo;
+  const ld = page.ld ? `\n<script type="application/ld+json">${JSON.stringify(page.ld(lang, url)).replace(/</g, '\\u003c')}</script>` : '';
+  return `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="de" href="${deUrl}">
+<link rel="alternate" hreflang="en" href="${enUrlInfo}">
+<link rel="alternate" hreflang="x-default" href="${deUrl}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="${de ? 'de_DE' : 'en_US'}">
+<meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${BASE}/og${de ? '' : '-en'}.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/legal.css?v=${CSS_V}">
+<script src="/theme-legal.js"></script>${ld}
+</head><body class="info">
+${siteHead(lang)}
+<main id="inhalt">
+<h1>${esc(p.h1)}</h1>
+${p.intro || ''}${typeof p.body === 'function' ? p.body(ctx) : p.body}
+</main>
+<footer><ul class="nav"><li><a href="${de ? '/' : '/en'}">${de ? 'Startseite' : 'Home'}</a></li><li><a href="${de ? '/hilfe' : '/en/help'}">${de ? 'Hilfe' : 'Help'}</a></li><li><a href="${de ? '/datenschutz' : '/en/privacy'}">${de ? 'Datenschutz' : 'Privacy'}</a></li><li><a href="/impressum"${de ? '' : ' hreflang="de"'}>Impressum</a></li></ul>
+<p>${de ? 'Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc.' : 'Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc.'}</p></footer>
 </body></html>
 `;
 }
@@ -468,6 +662,22 @@ export function renderSitemap(cities) {
   // Städtevergleich (von Hand gepflegte Seiten DE/EN), gegenseitig per hreflang verbunden
   const cmpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/vergleich"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/compare"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/vergleich"/>\n  `;
   for (const p of ['vergleich', 'en/compare']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${cmpAlt}</url>`);
+  const methodAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${methodUrl('de')}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${methodUrl('en')}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${methodUrl('de')}"/>\n  `;
+  for (const l of ['de', 'en']) fixed.push(`  <url><loc>${methodUrl(l)}</loc><lastmod>${newest}</lastmod>${methodAlt}</url>`);
+  // Hilfe-Seiten DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
+  const helpAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/hilfe"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/help"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/hilfe"/>\n  `;
+  for (const p of ['hilfe', 'en/help']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${helpAlt}</url>`);
+  // Barrierefreiheit DE/EN (von Hand gepflegt), gegenseitig per hreflang verbunden
+  const a11yAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/barrierefreiheit"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/accessibility"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/barrierefreiheit"/>\n  `;
+  for (const p of ['barrierefreiheit', 'en/accessibility']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${a11yAlt}</url>`);
+  // Pressekit DE/EN (von Hand gepflegt)
+  const pressAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/presse"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/press"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/presse"/>\n  `;
+  for (const p of ['presse', 'en/press']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${pressAlt}</url>`);
+  fixed.push(`  <url><loc>${BASE}/neu</loc></url>`); // „Was ist neu“, nur deutsch
+  for (const { de, en } of INFO_PAGES) {
+    const a = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/${de.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/${en.slug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/${de.slug}"/>\n  `;
+    for (const p of [de.slug, `en/${en.slug}`]) fixed.push(`  <url><loc>${BASE}/${p}</loc>${a}</url>`);
+  }
   // Je Stadt deutsche und englische Seite, gegenseitig per hreflang verbunden (Sitemap-Form der Alternativen)
   const alt = c => `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/staedte/${c.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/cities/${c.enSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/staedte/${c.slug}"/>\n  `;
   const pages = cities.flatMap(c => [
@@ -482,22 +692,68 @@ export function renderLlms(cities) {
 
 > Findet Stadtviertel, die zu einer Reisegruppe passen, aus OpenStreetMap-Daten (ODbL). Die Werte sind Schätzungen aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden.
 
+StayMatch ist kostenlos, Open Source (MIT) und ohne Konto: eine Chrome-Erweiterung, die Unterkünfte auf der Airbnb-Suchseite bewertet, und ein Viertel-Finder im Browser.
+
+## Zahlen
+- Städte mit vorberechneten Daten: ${cities.length}
+- Reisetypen auf den Stadtseiten: ${TYPES.length}; im Viertel-Finder wählbar: ${Object.keys(C.PRESETS).length}
+- Umkreis je Viertel: ${RADIUS} m
+
 ## Seiten
 - [Viertel-Finder](${BASE}/app): eigene Gruppe und Wünsche, im Browser gerechnet
+- [Methodik](${methodUrl('de')}) ([English](${methodUrl('en')})): Gewichte, Umkreise, Datenstand
+- [Chrome-Erweiterung als ZIP](${BASE}/staymatch-plugin.zip)
 - [Städteübersicht](${BASE}/staedte)
 - [Städtevergleich](${BASE}/vergleich)
 - [Datenschutz](${BASE}/datenschutz)
+${INFO_PAGES.map(({ de, en }) => `- [${de.h1}](${BASE}/${de.slug}) ([English](${BASE}/en/${en.slug}))`).join('\n')}
 
 ## Städte (beste Viertel je Reisetyp)
 ${cities.map(c => `- [${c.name}](${BASE}/staedte/${c.slug}) ([English](${BASE}/en/cities/${c.enSlug})), Datenstand ${c.date}`).join('\n')}
 `;
 }
 
+// ---- R6-471: Stellen in handgepflegten Dateien, die die Städte aufzählen. Nur der markierte Ausschnitt wird ersetzt ----
+const byName = lang => (a, b) => a[lang].localeCompare(b[lang], lang);
+// Ersetzt die Gruppe zwischen `before` und `after`; fehlt die Stelle, bricht der Lauf ab (statt still zu veralten)
+function splice(text, re, inner, label) {
+  if (!re.test(text)) throw new Error(`Städteliste nicht gefunden: ${label}`);
+  return text.replace(re, (m, before, old, after) => before + inner + after);
+}
+function cityTile(c, lang) {
+  const de = lang === 'de', name = de ? c.name : c.enName;
+  const alt = `${esc(name)}, ${de ? 'Stadtstimmung (KI-Bild)' : 'city mood (AI image)'}`;
+  const img = hasImage(c.slug) ? `<img src="media/staedte/${c.slug}.webp" width="680" height="512" alt="${alt}" title="${alt}" loading="lazy" decoding="async">` : '';
+  return `      <a class="city" href="${de ? `/staedte/${c.slug}` : `/en/cities/${c.enSlug}`}">${img}<span${img ? ' aria-hidden="true"' : ''}>${esc(name)}</span></a>`;
+}
+export function renderHome(html, cities, lang) {
+  const de = lang === 'de', names = cities.map(c => ({ de: c.name, en: c.enName })).sort(byName(lang));
+  html = splice(html, /(<datalist id="cities">)(.*?)(<\/datalist>)/, names.map(n => `<option value="${esc(n[lang])}">`).join(''), `datalist ${lang}`);
+  return splice(html, /(<div class="cities">\n)([\s\S]*?)(\n    <\/div>)/, cities.map(c => cityTile(c, lang)).join('\n'), `Kacheln ${lang}`);
+}
+export function render404(js, cities) {
+  const q = s => `'${String(s).replace(/['\\]/g, '\\$&')}'`;
+  js = splice(js, /(const cities = \{ )(.*?)( \};)/, cities.map(c => `${c.slug}: ${q(c.name)}`).join(', '), '404 cities');
+  const en = cities.filter(c => c.enSlug !== c.slug || c.enName !== c.name).map(c => `${c.slug}: [${q(c.enSlug)}, ${q(c.enName)}]`);
+  return splice(js, /(const english = \{ )(.*?)( \};)/, en.join(', '), '404 english');
+}
+
+// Zähler auf den Startseiten: Städte und Viertel aus den Daten, zwischen den Markern <!--zaehler--> (nie von Hand ändern)
+export function renderCounter(lang, items) {
+  const areas = items.reduce((n, x) => n + x.r.areas, 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
+  return lang === 'de' ? `${items.length} Städte, ${areas} Viertel bewertet.` : `${items.length} cities, ${areas} neighborhoods scored.`;
+}
+export function setCounter(html, text) {
+  const re = /(<!--zaehler-->)[^<]*(<!--\/zaehler-->)/;
+  if (!re.test(html)) throw new Error('Marker <!--zaehler--> fehlt');
+  return html.replace(re, (_, a, b) => a + text + b);
+}
+
 export function build({ check = false } = {}) {
   const dir = path.join(web, 'data'), outDir = path.join(web, 'staedte');
   const files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json').sort();
   const data = files.map(f => [f, JSON.parse(readFileSync(path.join(dir, f), 'utf8'))]);
-  const cities = data.map(([f, d]) => ({ slug: slug(f), center: d.center, name: d.city, enName: enName(slug(f), d), enSlug: enSlug(slug(f)), date: fmtDate(d.t) }));
+  const cities = data.map(([f, d]) => ({ slug: slug(f), center: d.center, name: CITIES[slug(f)]?.name.de ?? d.city, enName: enName(slug(f), d), enSlug: enSlug(slug(f)), date: fmtDate(d.t) }));
   const stale = [];
   const put = (target, text, label) => {
     if (check) { if (!existsSync(target) || readFileSync(target, 'utf8') !== text) stale.push(label); }
@@ -510,8 +766,26 @@ export function build({ check = false } = {}) {
   const items = data.map(([f, d], i) => ({ c: cities[i], r: rankCity(d), date: cities[i].date }));
   put(path.join(web, 'staedte.html'), renderOverview('de', items), 'staedte.html');
   put(path.join(web, 'en', 'cities.html'), renderOverview('en', items.slice().sort((a, b) => a.c.enName.localeCompare(b.c.enName))), 'en/cities.html');
+  put(path.join(web, 'methodik.html'), renderMethod('de', items), 'methodik.html');
+  put(path.join(web, 'en', 'methodology.html'), renderMethod('en', items), 'en/methodology.html');
+  for (const page of INFO_PAGES) {
+    put(path.join(web, page.de.slug + '.html'), renderInfo('de', page, { cities }), page.de.slug);
+    put(path.join(web, 'en', page.en.slug + '.html'), renderInfo('en', page, { cities }), 'en/' + page.en.slug);
+  }
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
   put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');
+  const patch = (file, label, fn) => put(file, fn(readFileSync(file, 'utf8')), label);
+  patch(path.join(web, 'index.html'), 'index.html', h => renderHome(h, cities, 'de'));
+  patch(path.join(web, 'en.html'), 'en.html', h => renderHome(h, cities, 'en'));
+  patch(path.join(web, 'page404.js'), 'page404.js', js => render404(js, cities));
+  const list = cities.map(c => c.name).sort((a, b) => a.localeCompare(b, 'de')).join(', ');
+  patch(path.join(web, 'datenschutz.html'), 'datenschutz.html', h => splice(h, /(<li>Für )(\d+ Städte \([^)]*\))( sind)/, `${cities.length} Städte (${esc(list)})`, 'Datenschutz DE'));
+  patch(path.join(web, 'en', 'privacy.html'), 'en/privacy.html', h => splice(h, /(<li>)(\d+)( cities are preloaded)/, cities.length, 'Datenschutz EN'));
+  patch(path.join(root, 'PRIVACY.md'), 'PRIVACY.md', h => splice(h, /(prefetch-cities\.mjs`, derzeit )(\d+)(\))/, cities.length, 'PRIVACY.md'));
+  for (const [page, lang] of [['index.html', 'de'], ['en.html', 'en']]) {
+    const target = path.join(web, page);
+    put(target, setCounter(readFileSync(target, 'utf8'), renderCounter(lang, items)), page);
+  }
   return { files: files.length, stale };
 }
 

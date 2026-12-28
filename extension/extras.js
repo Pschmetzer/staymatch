@@ -9,6 +9,7 @@
   const jn = a => a.join(', ');
   const R = () => root.StayMatchRank || globalThis.StayMatchRank;
   const S = v => String(v || '');
+  const C = root.StayMatchCore || (typeof require === 'function' ? (require('./core.js'), globalThis.StayMatchCore) : null);
   const sep = (n, d = 1) => I18n.dec(String(Math.round(n * 10 ** d) / 10 ** d));
   const fmt = v => Math.round(v).toLocaleString(I18n.locale());
   const money = (v, c) => (c ? `${fmt(v)} ${c}` : fmt(v));
@@ -89,13 +90,16 @@
 
   // Parkplatz gegen Gebühr
   const PARK_FEE = /(?:parkplatz|stellplatz|garage|parkhaus|tiefgarage|parking)[^.\n]{0,40}(?:gegen gebühr|kostenpflichtig|pro tag|per day|par jour|al día|for a fee|paid)/i;
+  // R7-624: Betrag gilt je Tag (nur dann lässt er sich auf die Reise hochrechnen)
+  const PARK_DAY = /(?:parkplatz|stellplatz|garage|parkhaus|parking)[^\n]{0,60}?(?:(?:pro|je) (?:tag|nacht)|\/ ?(?:tag|nacht|day|night)|per (?:day|night)|a day|daily|par (?:jour|nuit)|al (?:día|giorno)|por (?:día|noche))/i;
   function parkingInfo(t) {
     const s = S(t);
     const paid = PARK_FEE.test(s);
     const a = paid ? amountAfter(s, /parkplatz|stellplatz|garage|parkhaus|tiefgarage|parking/i, 60) : null;
     return {
       paid, amount: a?.amount ?? null, currency: a?.currency ?? null,
-      garage: /\bgarage\b|tiefgarage|parkhaus|garaje|garage privé/i.test(s),
+      perDay: !!a && PARK_DAY.test(s),
+      garage: present(s, /\bgarage\b|tiefgarage|parkhaus|garaje|garage privé/i), // „keine Garage“ zählt nicht
       street: /straßenparkplatz|parken an der straße|street parking|on-street|stationnement dans la rue/i.test(s),
     };
   }
@@ -105,6 +109,9 @@
   const HOST_NEAR = /wir wohnen (?:im|in der|nebenan|oben|unten)|gastgeber wohnt (?:im|nebenan|vor ort|im selben)|einliegerwohnung|gemeinsamer eingang|geteilter eingang|host lives (?:on site|on the property|next door|upstairs|downstairs)|we live (?:upstairs|downstairs|next door|on site|on the property)|shared entrance/i;
   const FLOORS = /(?:schlafzimmer|zimmer) (?:auf|über) (?:zwei|2|drei|3|verschiedenen) (?:etagen|stockwerken|ebenen)|nebengebäude|separate[ns]? (?:gäste)?haus|(?:bedrooms? (?:on|across) (?:two|2|different) (?:floors|levels))|annex|separate (?:building|cottage)/i;
   const LOFT = /hochbett|galerie mit leiter|leiter zum|mezzanin\w*|loft bed|sleeping loft|ladder to|lit mezzanine/i;
+  // R7-577: ausdrücklich genannte Gefahren für Kleinkinder (Gastgeber-Text oder Airbnbs Sicherheitsangaben)
+  const OPEN_POOL = /pool(?:\/whirlpool)?[^.\n]{0,30}(?:ohne (?:zaun|tor|absperrung|sicherung)|nicht (?:eingezäunt|umzäunt|abgesichert|gesichert))|(?:ungesicherte[rnm]?|nicht eingezäunte[rnm]?|unfenced|unsecured) pool|pool(?:\/hot tub)?[^.\n]{0,30}(?:without a (?:gate|fence|lock)|not fenced|unfenced)|piscine (?:non clôturée|sans clôture)/i;
+  const OPEN_BALCONY = /(?:balkon|dachterrasse|terrasse|galerie|balcony|terrace)[^.\n]{0,30}(?:ohne (?:gitter|geländer|brüstung|absturzsicherung)|without (?:a )?(?:railings?|rails|guard))|(?:ungesicherte[rnm]?|unguarded|unsecured) (?:balkon|dachterrasse|terrasse|balcony|terrace)|höhe[n]? ohne (?:geländer|schutz)|heights? without (?:rails|protection)/i;
   function diningSeats(t) { const m = S(t).match(/(?:esstisch|tisch|dining table|table)\s+(?:für|for|pour)\s+(\d{1,2})|(\d{1,2})\s*(?:sitzplätze|sitzplätzen|seats?|places assises)(?:\s+am (?:ess)?tisch)?/i); return m ? +(m[1] || m[2]) : null; }
   function dishesFor(t) { const m = S(t).match(/(?:geschirr|besteck|tableware|dishes)\s+(?:für|for)\s+(\d{1,2})/i); return m ? +m[1] : null; }
   function bedWidth(t) { const m = S(t).match(/(\d{2,3})\s*(?:x\s*\d{3}\s*)?cm(?:[^.\n]{0,20}(?:bett|bed|matratze|lit|cama))|(?:bett|bed|matratze)[^.\n]{0,20}?(\d{2,3})\s*(?:x\s*\d{3}\s*)?cm/i); const w = m ? +(m[1] || m[2]) : null; return w && w >= 70 && w <= 220 ? w : null; }
@@ -126,13 +133,15 @@
     // Zahl zuerst („3. Stock, Fahrräder im Erdgeschoss“), sonst Erdgeschoss
     const m = s.match(/(\d{1,2})\.\s*(?:stock|etage|og|obergeschoss)|(\d{1,2})(?:st|nd|rd|th)\s+floor|(\d{1,2})(?:er|e|ème)\s+étage|(\d{1,2})[ºª°]\s*piso/i);
     if (m) return { ground: false, floor: +(m[1] || m[2] || m[3] || m[4]) };
-    return /erdgeschoss|parterre|ground floor|planta baja|rez-de-chaussée|piano terra/i.test(s) ? { ground: true, floor: 0 } : null;
+    // „Café im Erdgeschoss“, „bakery on the ground floor“ beschreibt das Haus, nicht die Wohnung
+    const g = s.replace(/(?:caf[eé]|restaurant|bar|bäckerei|bakery|supermarkt|supermarket|laden|geschäft|shop|store|fahrräder|bikes?)(?![a-z])[^.\n]{0,15}?(?:im erdgeschoss|(?:on|in) the ground floor|en la planta baja)/gi, '');
+    return /erdgeschoss|parterre|ground floor|planta baja|rez-de-chaussée|piano terra/i.test(g) ? { ground: true, floor: 0 } : null;
   }
 
   // ---------- Ausstattung (Wunsch-Merkmale; true nur bei Treffer, sonst unbekannt) ----------
   // „Nicht verfügbar: Rauchmelder“ oder „Kein Rauchmelder“ ist kein Treffer
   const NOT_AVAIL = /(?:nicht verfügbar|nicht vorhanden|unavailable|not included|non disponible|no disponible)\s*:?\s*$/i;
-  const NO_WORD = /(?:kein\w*|ohne|no|sans|sin|senza)\s+$/i;
+  const NO_WORD = /(?:kein\w*|ohne|no|sans|sin|senza)\s+(?:(?:exterior|outdoor|indoor|security|zusätzlichen?)\s+)*$/i;
   function present(t, re) {
     const s = S(t);
     const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
@@ -144,7 +153,7 @@
   }
   const FEATURES = {
     bathtub: /badewanne|bathtub|baignoire|bañera|vasca da bagno/i,
-    view: /meerblick|seeblick|bergblick|stadtblick|aussicht|blick (?:über|auf)|panoramablick|sea view|ocean view|city view|mountain view|lake view|skyline view|vue sur|vista al mar|vista sul/i,
+    view: /meerblick|seeblick|bergblick|stadtblick|aussicht|blick (?:über|auf)|panoramablick|dachterrasse|roof[- ]?(?:top )?terrace|toit[- ]terrasse|sea view|ocean view|city view|mountain view|lake view|skyline view|vue sur|vista al mar|vista sul/i,
     workspace: /arbeitsplatz|schreibtisch|arbeitsbereich|dedicated workspace|workspace|(?<!front )(?<!reception )(?<!help )(?<!service )(?<!information )desk\b|espace de travail|escritorio|scrivania/i,
     monitor: /\bmonitor\b|zweiter bildschirm|external (?:monitor|screen)|écran externe/i,
     selfCheckin: /self[- ]check[- ]?in|selbst einchecken|schlüsselbox|schlüsselsafe|smart ?lock|keypad|lockbox|key ?safe|boîte à clés|caja de seguridad/i,
@@ -156,7 +165,8 @@
     beach: /strandtücher|sonnenschirm|strandstühle|strandliegen|beach towels|beach umbrella|beach chairs|serviettes de plage/i,
     ski: /skiraum|skikeller|skiaufbewahrung|skibus|ski[- ]in|ski storage|ski room|local à skis/i,
     garden: /garten|innenhof|hinterhof|garden|backyard|patio|jardin|jardín|giardino/i,
-    fencedGarden: /eingezäunt\w*|umzäunt\w*|fenced|clôturé/i,
+    // „nicht eingezäunt“, „not fully fenced“, „unfenced“ sind kein Zaun
+    fencedGarden: /(?<!(?:\bnicht|\bnot|n't|\bnon|\bpas|\bun)[ -]?(?:(?:komplett|vollständig|ganz|fully|completely|entièrement) )?)(?:eingezäunt\w*|umzäunt\w*|\bfenced|clôturé)/i,
     balcony: /balkon|terrasse|balcony|terrace|balcon|terraza|balcone|terrazza/i,
     crib: /kinderbett|babybett|reisebett|\bcrib\b|baby cot|travel cot|lit bébé|cuna/i,
     highchair: /hochstuhl|high ?chair|chaise haute|trona|seggiolone/i,
@@ -169,11 +179,11 @@
     extinguisher: /feuerlöscher|fire extinguisher|extincteur|extintor/i,
     firstAid: /erste[- ]hilfe|first aid|premiers secours|botiquín/i,
     camera: /(?:außen|überwachungs|sicherheits)kamera\w*|(?:security|exterior|outdoor) cameras?|caméras? de surveillance/i,
-    noiseSensor: /lärmmess\w*|lärmsensor\w*|geräuschmess\w*|schallpegel\w*|noise (?:decibel )?monitor\w*|noise sensor|décibelmètre|sonomètre/i,
+    noiseSensor: /lärmmess\w*|lärmsensor\w*|geräuschmess\w*|schallpegel\w*|noise (?:decibel )?monitor\w*|noise sensor|dezibel[\w-]*mess\w*|decibel meter|décibelmètre|sonomètre/i,
     washer: /waschmaschine|washing machine|(?<!dish)washer|lave-linge|lavadora|lavatrice/i,
     dryer: /trockner|dryer|sèche-linge|secadora|asciugatrice/i,
-    ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata/i,
-    heating: /heizung|heating|chauffage|calefacción|riscaldamento/i,
+    ac: /klimaanlage|air conditioning|climatisation|aire acondicionado|aria condizionata|\bairco/i,
+    heating: /heizung|heating|chauffage|calefacción|riscaldamento|verwarming/i,
     elevator: /aufzug|fahrstuhl|elevator|(?<![\p{L}])(?<!ski[\s-])lift(?![\p{L}])|ascenseur|ascensor|ascensore/iu,
     pool: /\bpool\b(?!\s*(?:table|tisch|billard))|schwimmbad|piscine|piscina/i,
     fireplace: /kamin|fireplace|cheminée|chimenea|caminetto/i,
@@ -205,6 +215,7 @@
   function features(t) {
     const out = {};
     for (const [k, re] of Object.entries(FEATURES)) if (present(t, re)) out[k] = true;
+    if (present(t, /(?<![\p{L}\p{N}])A\/?C(?![\p{L}\p{N}])/u)) out.ac = true; // „AC“ nur großgeschrieben, wie in parse.js
     return out;
   }
   const coffee = t => { const s = S(t); const hit = COFFEE.find(([re]) => re.test(s)); return hit ? tr(hit[1]) : null; };
@@ -220,29 +231,75 @@
   const NOT_FOR_KIDS = /nicht (?:für|geeignet für) (?:kinder|kleinkinder|babys)|(?:kinder|kleinkinder)[^.\n]{0,20}nicht (?:geeignet|erlaubt|gestattet)|keine kinder|not suitable for (?:children|infants|kids)|no (?:children|kids)\b|children not allowed|ne convient pas aux enfants|no apto para niños|non adatto ai bambini/i;
   const NO_VISITORS = /keine (?:besucher|gäste von außen|externen gäste|zusätzlichen gäste)|besuch (?:ist )?nicht (?:erlaubt|gestattet)|no (?:visitors|outside guests|unregistered guests)|visiteurs (?:non autorisés|interdits)|no se permiten visitas/i;
   function minAge(t) { const m = S(t).match(/(?:mindestalter|gäste (?:ab|über)|nur (?:gäste )?(?:ab|über)|minimum age(?: of)?|guests (?:must be )?(?:over|at least|aged)|âge minimum(?: de)?|edad mínima(?: de)?)\s*:?\s*(\d{2})/i); const v = m ? +m[1] : null; return v && v >= 16 && v <= 35 ? v : null; }
-  const SMOKING_OK = /rauchen (?:ist )?(?:erlaubt|gestattet)|raucher willkommen|smoking (?:is )?allowed|smoking permitted|fumeurs autorisés|se permite fumar|è consentito fumare/i;
+  // R7-615: „no smoking allowed“, „kein Rauchen erlaubt“, „non-fumeurs“ sind Verbote
+  const SMOKING_OK = /(?<!\b(?:no|non|not|kein|keine|nicht)[ -])(?:rauchen (?:ist )?(?:erlaubt|gestattet)|raucher willkommen|smoking (?:is )?(?:allowed|permitted)|fumeurs autorisés|se permite fumar|è consentito fumare)/i;
+  const SMOKING_OUTSIDE = /(?:rauchen (?:ist )?(?:nur )?(?:erlaubt|gestattet)|smoking (?:is )?(?:only )?(?:allowed|permitted)) (?:only |nur )?(?:outside|outdoors|on the (?:balcony|terrace)|draußen|im freien|auf (?:dem balkon|der terrasse))/i;
+  // Höchstzahl Tiere laut Regeln („max. 1 Haustier“), sonst null
+  const PET_MAX = /(?:max(?:imal|\.)?|höchstens|up to|maximum(?: of)?)\s*(\d)\s*(?:haustier\w*|hund\w*|tier\w*|pets?|dogs?|animaux)/i;
+  const petMax = t => { const m = S(t).match(PET_MAX); return m ? +m[1] : null; };
   function petLimits(t) {
     const s = S(t), out = [];
     if (/nur kleine? (?:hunde|haustiere|tiere)|small (?:dogs|pets) only|only small (?:dogs|pets)|petits chiens uniquement/i.test(s)) out.push(tr('extras.pet.small'));
-    const m = s.match(/(?:max(?:imal|\.)?|höchstens|up to|maximum(?: of)?)\s*(\d)\s*(?:haustier\w*|hund\w*|tier\w*|pets?|dogs?|animaux)/i);
-    if (m) out.push(tr('extras.pet.max', { n: +m[1] }));
+    const max = petMax(s);
+    if (max != null) out.push(tr('extras.pet.max', { n: max }));
     if (/keine katzen|no cats|pas de chats/i.test(s)) out.push(tr('extras.pet.nocats'));
     if (/keine hunde|no dogs|pas de chiens/i.test(s)) out.push(tr('extras.pet.nodogs'));
     return out;
   }
-  const petFee = t => amountAfter(t, /haustiergebühr|gebühr für (?:haus)?tiere|tierpauschale|pet fee|pet cleaning fee|frais (?:pour )?animaux|tarifa (?:por )?mascota/i, 40);
+  const PET_FEE = /haustiergebühr|gebühr für (?:haus)?tiere|tierpauschale|pet fee|pet cleaning fee|frais (?:pour )?animaux|tarifa (?:por )?mascota/i;
+  // Zeitraum und „pro Tier“ nur aus dem eigenen Satzteil, sonst zählt z. B. die Kurtaxe mit; „, pro Nacht“ gehört noch dazu
+  const CLAUSE_END = /[\n;]|\.(?!\d)|(?:,(?!\d)|\+|\b(?:und|and|plus|sowie|zzgl\.?)\b)(?!\s*(?:pro|je|per)\b)/i;
+  // R7-610: erst die Preisaufschlüsselung (dort steht der Betrag oft in der nächsten Zeile und ist im Gesamtpreis schon drin), sonst die Texte
+  function petFee(text, book) {
+    const lines = S(book).replace(/\n(?=\s*(?:\p{Sc}|(?:US|CA|AU|NZ|MX|HK|NT|[RACS])\$|Rs\.?|Rp|CHF|zł|Kč|Ft|kr|lei|лв\.?|[A-Z]{3})?\s*\d)/gu, ' ');
+    const inBook = amountAfter(lines, PET_FEE, 40);
+    if (inBook) return { ...inBook, included: true };
+    const fee = amountAfter(text, PET_FEE, 40);
+    if (!fee) return null;
+    const m = S(text).match(PET_FEE), rest = S(text).slice(m.index + m[0].length, m.index + m[0].length + 60).split(CLAUSE_END)[0];
+    return {
+      ...fee,
+      ...(/pro nacht|je nacht|\/\s*nacht|per night|\/\s*night|a night|par nuit|por noche/i.test(rest) ? { perNight: true } : {}),
+      ...(/(?:pro|je) (?:haus)?(?:tier|hund|katze)|per (?:pet|dog|cat)|par animal|por mascota/i.test(rest) ? { perPet: true } : {}),
+    };
+  }
   // Allergie: Tiere leben in der Unterkunft, Teppich, Federbetten
+  // „Gastgeber hat Hund“, „we have two cats“ („keinen Hund“ passt nicht, „Hundebett“ auch nicht)
+  const OWNS_CAT = /(?:(?:gastgeber(?:in)?|host) (?:hat|has)|(?:wir haben|ich habe|we have|i have)) (?:(?:auch|also) )?(?:(?:einen?|zwei|drei|a|an|two|three|\d) )?(?:katzen?|kater|cats?)\b(?![ -](?:bed|bowl|flap))/i;
+  const OWNS_DOG = /(?:(?:gastgeber(?:in)?|host) (?:hat|has)|(?:wir haben|ich habe|we have|i have)) (?:(?:auch|also) )?(?:(?:einen?|zwei|drei|a|an|two|three|\d) )?(?:hunde?|hündin|dogs?)\b(?![ -](?:bed|bowl|friendly))/i;
   const ALLERGY = [
     [/(?:katze|kater)\s+(?:lebt|wohnt)|(?:unsere?|meine?)\s+katzen?\b|cat lives|resident cat|(?:our|my) cats?\b|chat vit/i, 'extras.allergy.cat'],
     [/(?:hund)\s+(?:lebt|wohnt)|(?:unser|mein)\s+hund\b|dog lives|resident dog|(?:our|my) dogs?\b|chien vit/i, 'extras.allergy.dog'],
     [/teppichboden|teppiche\b|carpet(?:ed|ing)?\b|moquette/i, 'extras.allergy.carpet'],
     [/federbett\w*|daunen\w*|feather (?:duvet|pillows?)|down (?:duvet|comforter|pillows?)|couette en plumes/i, 'extras.allergy.feather'],
   ];
-  const allergy = t => ALLERGY.filter(([re]) => re.test(S(t))).map(([, k]) => tr(k));
+  const OWNED = { 'extras.allergy.cat': OWNS_CAT, 'extras.allergy.dog': OWNS_DOG };
+  const allergy = t => ALLERGY.filter(([re, k]) => re.test(S(t)) || OWNED[k]?.test(S(t))).map(([, k]) => tr(k));
   // Regel-Dichte: Zeilen bzw. Sätze der Hausregeln
   const ruleCount = t => S(t).split(/\n|(?<=[.!])\s+/).map(x => x.trim()).filter(x => x.length >= 6).length;
 
   // ---------- Gastgeber ----------
+  // R7-671: Sprachnamen (wie Airbnb sie je Seitensprache schreibt) → Kennung, aus Intl statt eigener Liste
+  const LANG_CODES = 'de en fr es it pt nl pl ru uk tr ar zh ja ko da sv no fi cs sk hu el he hi ro bg hr sr sl ca'.split(' ');
+  const baseLang = c => S(c).toLowerCase().split('-')[0].replace(/^n[bn]$/, 'no');
+  let langNames;
+  function langCode(name) {
+    if (!langNames) {
+      langNames = new Map([['mandarin', 'zh'], ['kantonesisch', 'zh'], ['cantonese', 'zh']]);
+      for (const loc of ['de', 'en', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'da', 'sv', 'nb', 'fi', 'cs', 'el', 'tr']) {
+        const dn = new Intl.DisplayNames([loc], { type: 'language' });
+        for (const c of LANG_CODES) langNames.set(dn.of(c).toLowerCase(), c);
+      }
+    }
+    return langNames.get(S(name).trim().toLowerCase()) || null;
+  }
+  // Nur wenn JEDE Gastgeber-Sprache erkannt ist und keine zu deinen passt (Unbekanntes könnte passen). null = keine Aussage
+  function hostLangGap(host, mine) {
+    const codes = (host || []).map(langCode), own = [...new Set((mine || []).map(baseLang).filter(Boolean))];
+    if (!codes.length || !own.length || codes.some(c => !c || own.includes(c))) return null;
+    const dn = new Intl.DisplayNames([I18n.lang()], { type: 'language' });
+    return jn(own.map(c => dn.of(c)));
+  }
   function hostExtra(t) {
     const s = S(t);
     const listings = s.match(/(\d{1,4})\s*(?:unterkünfte|inserate|listings|annonces|alojamientos|annunci)\b/i);
@@ -257,8 +314,14 @@
   }
 
   // ---------- Sonstiges ----------
-  const LICENSE = /(?:registriernummer|registrierungsnummer|lizenz(?:nummer)?|genehmigungsnummer|registration (?:number|no\.?)|licen[cs]e (?:number|no\.?)|policy number|numéro d'enregistrement|número de registro|n(?:úmero)? de licencia|codice identificativo|CIN|CIR)\s*[:#]?\s*([A-Z0-9][A-Z0-9/._-]{3,30})/i;
-  const license = t => { const m = S(t).match(LICENSE); return m && /\d/.test(m[1]) ? m[1] : null; };
+  const LICENSE = /(?:registriernummer|registrierungsnummer|lizenz(?:nummer)?|genehmigungsnummer|registration (?:number|no\.?)|licen[cs]e (?:number|no\.?)|policy number|numéro d['’]enregistrement|número de registro|n(?:úmero)? de licencia|codice identificativo|registrierungsdaten|registration details|(?<![A-Za-z])(?:CIN|CIR|AMA)(?![A-Za-z]))\s*[:#]?\s*([A-Z0-9][A-Z0-9/._-]{3,30})/i;
+  // Nummern, die oft ohne Stichwort dastehen: Barcelona (HUTB), Lissabon/Porto (…/AL), Berlin, Amsterdam
+  const LICENSE_BARE = /\b(HUTB-?\d{4,6}|\d{1,6}\/AL|\d{2}\/Z\/(?:AZ|NA)\/\d{4,6}(?:-\d{2})?|0363(?: ?[0-9A-F]{4}){4})\b/i;
+  const license = t => { const m = S(t).match(LICENSE); return m && /\d/.test(m[1]) ? m[1] : S(t).match(LICENSE_BARE)?.[1] || null; };
+  // R7-616: Städte mit Registrierpflicht für Kurzzeitvermietung (Stand 2026-12, ohne Gewähr; bei Änderungen hier pflegen)
+  const LICENSE_CITIES = /^(?:paris|barcelona|amsterdam|berlin|lisbon|lisboa|lissabon|porto|oporto|rom|rome|roma|florence|florenz|firenze|venice|venedig|venezia|milan|mailand|milano|athens|athen|athina)$/i;
+  // Stadtname aus dem Inserat („Paris, Île-de-France“), sonst null
+  const licenseCity = names => [].concat(names || []).map(n => S(n).split(',')[0].trim()).find(n => LICENSE_CITIES.test(n)) || null;
   const GREEN = [[/ökostrom|grüner strom|green (?:energy|electricity)|renewable energy|énergie verte/i, 'extras.green.power'], [/solar\w*|photovoltaik|solar panels?|panneaux solaires/i, 'extras.green.solar'],
     [/wärmepumpe|heat pump|pompe à chaleur/i, 'extras.green.heatpump'], [/mülltrennung|recycling|tri sélectif|reciclaje/i, 'extras.green.recycling']];
   const greenClaims = t => GREEN.filter(([re]) => re.test(S(t))).map(([, k]) => tr(k));
@@ -280,6 +343,9 @@
     return 2 * Math.acos(cosH) / rad / 15;
   }
 
+  // R7-632: helle Nächte (hoher Norden bzw. tiefer Süden im Sommer): Verdunkelung vorschlagen
+  const brightNights = (lat, date) => dayLength(lat, date) > 17;
+
   // Was die Beschreibung verspricht (für „Inserat sagt X, Gäste sagen Y“)
   // [Kennung, Muster der Beschreibung, widersprechende Warnungen (Kennungen aus hints.js)]
   const CLAIMS = [['quiet', /\bruhig\w*|quiet|calme|tranquil/i, ['laut', 'thinwalls', 'Baustelle', 'earplugs', 'ruhig', 'Klimaanlage laut']],
@@ -296,20 +362,81 @@
     return (cl || []).map(l => { const c = find(l); const bad = c && hints?.length ? hintsApi().findWarning(hints, c[2]) : null; return bad ? tr('extras.claimConflict', { claim: l, guests: bad.replace(/^⚠️\s*/, '') }) : null; }).filter(Boolean);
   }
 
+  // ---------- Steckdosen (R7-598) ----------
+  // Stand 2026-12, aus Websuche-Treffern zu Länder-Übersichten (u. a. worldstandards.eu, awayguides.com); iec.ch nicht geprüft.
+  // Nur Länder, bei denen die Treffer übereinstimmten. adapter: 'yes' = EU-Stecker passen nicht, 'flat' = nur flache Eurostecker.
+  // [Steckertypen, Volt, adapter, erkannte Ländernamen, erkannte Städte]
+  const PLUGS = {
+    GB: ['G', 230, 'yes', /^(?:united kingdom|uk|großbritannien|vereinigtes königreich)$/, /^(?:london|manchester|edinburgh)$/],
+    IE: ['G', 230, 'yes', /^(?:ireland|irland)$/, /^(?:dublin)$/],
+    CH: ['C/J', 230, 'flat', /^(?:switzerland|schweiz)$/, /^(?:zurich|zürich)$/],
+    IT: ['C/F/L', 230, 'flat', /^(?:italy|italien)$/, /^(?:rom|roma|rome|bologna)$/],
+    US: ['A/B', 120, 'yes', /^(?:united states|usa|vereinigte staaten)$/, /^(?:new york|los angeles|san francisco)$/],
+    CA: ['A/B', 120, 'yes', /^(?:canada|kanada)$/, /^(?:toronto|vancouver)$/],
+    MX: ['A/B', 127, 'yes', /^(?:mexico|mexiko)$/, /^(?:mexico city|mexiko-stadt)$/],
+    JP: ['A/B', 100, 'yes', /^(?:japan)$/, /^(?:tokyo|tokio|kyoto|osaka)$/],
+    AU: ['I', 230, 'yes', /^(?:australia|australien)$/, /^(?:sydney|melbourne)$/],
+    NZ: ['I', 230, 'yes', /^(?:new zealand|neuseeland)$/, /^(?:auckland)$/],
+  };
+  const lc = v => S(v).trim().toLowerCase();
+  // Land (Kürzel oder Name) geht vor; ohne Land hilft eine bekannte Stadt. Unbekannt oder EU-Stecker passen: null
+  function plugInfo(country, city) {
+    const c = lc(country), town = lc(city);
+    const code = c ? Object.keys(PLUGS).find(k => k.toLowerCase() === c || PLUGS[k][3].test(c))
+      : Object.keys(PLUGS).find(k => PLUGS[k][4].test(town));
+    return code ? { type: PLUGS[code][0], volt: PLUGS[code][1], adapter: PLUGS[code][2] } : null;
+  }
+
+  // R7-631: Ruhe-Indizien in der Beschreibung (Plus). Verneinungen fängt present() ab.
+  const QUIET_SIGNS = [
+    ['yard', /(?:schlafzimmer|zimmer)[^.\n]{0,30}?(?:zum|in den|zur)\s+(?:\w+\s+)?(?:innen|hinter)?hof|hofseitig|(?:bedrooms?|rooms?)[^.\n]{0,30}?(?:courtyard|back of the building)|courtyard[- ]facing|chambre[^.\n]{0,20}?(?:sur|côté) (?:la )?cour|habitación[^.\n]{0,20}?(?:al|que da al) patio|camera[^.\n]{0,30}?cortile/i],
+    ['windows', /schallisoliert\w*|schallschutz\w*|schalldicht\w*|soundproof\w*|sound[- ]insulated|insonoris\w*|insonorizad\w*|insonorizzat\w*|geluidsdicht\w*/i],
+  ];
+  const quietSigns = t => QUIET_SIGNS.filter(([, re]) => present(t, re)).map(([id]) => id);
+
+  // I-296: Lärmquellen der Lage laut Beschreibung. „an der Hauptstraße“ zählt nur mit Bezug zur Unterkunft, nicht „Läden an der Hauptstraße“.
+  const NOISE_SPOTS = [
+    ['road', /(?:wohnung|apartment|unterkunft|haus|studio|zimmer|schlafzimmer|fenster|liegt|gelegen|befindet sich)[^.!?\n]{0,40}?(?<!nicht )(?<![\p{L}])(?:an|zu|zur) (?:(?:einer|der) )?(?:(?:viel ?befahrenen|belebten|großen|lauten) )?(?:haupt(?:verkehrs)?straße\b|viel ?befahrenen straße)|(?:apartment|flat|room|bedroom|house|studio|windows?|located|situated|overlooks|faces)[^.!?\n]{0,40}?(?<!not )(?:on|facing|overlooking|overlooks|faces) (?:a |the )?(?:main|busy) (?:road|street)/iu],
+    ['bar', /(?<![\p{L}])(?<!nicht )(?:direkt )?über (?:einer|der|einem|dem|unserer|unserem) (?:bar\b|kneipe|restaurant|club\b|nachtclub|disco|diskothek|pub\b)|(?:apartment|flat|room|studio|located|situated)[^.!?\n]{0,30}?(?<!not )above (?:a|the|our) (?:bar|pub|restaurant|club|nightclub)\b/iu],
+    ['nightlife', /(?:mitten )?im (?:ausgeh|party|kneipen)viertel|in the (?:heart|middle) of the (?:nightlife|party district)/i],
+  ];
+  const noiseSpots = t => NOISE_SPOTS.filter(([, re]) => present(t, re)).map(([id]) => id);
+
+  // I-298: im Inserat genanntes WLAN-Tempo („WLAN 250 Mbit/s“, „1 Gbit“) in Mbit/s; nicht genannt = null. MB/s (Megabyte) zählt nicht.
+  function wifiMbps(t) {
+    const m = S(t).match(/(?<![\d.,])(\d{1,4})(?:[.,]\d+)?\s*(g|m)(?:bit(?:\/s|ps)?|bps|egabits?)(?![\p{L}])/iu);
+    return m ? +m[1] * (m[2].toLowerCase() === 'g' ? 1000 : 1) || null : null;
+  }
+  const SLOW_WIFI = 25; // darunter wird Videotelefonie zu zweit eng (grobe Faustregel)
+
+  const ATTIC = /dachgeschoss|dachwohnung|\battic\b|top[- ]floor|sous les toits|\bático\b|mansarda/i; // R7-637
+
   // ---------- Alles auf einmal für die Unterkunftsseite ----------
-  // sec: { desc, rules, amen, host, book }  (reine Texte)
+  // sec: { desc, rules, amen, safety, host, book }  (reine Texte)
+  // R7-641: Mindestaufenthalt aus Hausregeln, Beschreibung oder Buchungsbereich (nur Angaben von 2 bis 30 Nächten)
+  function minNights(text) {
+    const m = S(text).match(/(?:mindestaufenthalt|mindestbuchung|mindestens|minimum stay|min(?:imum|\.)? of|séjour minimum|estancia mínima|soggiorno minimo)(?:\s+(?:von|of|beträgt|is|de|di))?[\s:]*(?<!\d)(\d{1,2})\s*(?:nächte|nachte|nights?|nuits?|noches?|notti)/i)
+      || S(text).match(/(?<!\d)(\d{1,2})[\s-]*(?:nächte|nights?)\s+(?:mindestaufenthalt|minimum)/i);
+    const n = m ? +m[1] : 0;
+    return n >= 2 && n <= 30 ? n : null;
+  }
+
   function roomExtras(sec = {}) {
     const all = [sec.desc, sec.rules, sec.amen].map(S).join('\n');
     const f = features(S(sec.amen) + '\n' + S(sec.desc));
+    // Außenkamera und Lärmsensor stehen oft nur unter „Sicherheit“ oder in den Hausregeln
+    const safety = all + '\n' + S(sec.safety);
+    for (const k of ['camera', 'noiseSensor']) if (present(safety, FEATURES[k])) f[k] = true;
     return {
       features: f, kitchen: kitchenLevel(f, all), coffee: coffee(all),
-      deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
-      fees: fees(sec.book), parking: parkingInfo(all), passRoom: PASS_ROOM.test(all), hostNear: HOST_NEAR.test(all), floors: FLOORS.test(all), loft: LOFT.test(all),
+      minNights: minNights(all + '\n' + S(sec.book)), deposit: deposit(all), extraGuest: extraGuestFee(all + '\n' + S(sec.book)), onSite: onSiteCosts(all), chores: checkoutChores(S(sec.rules) + '\n' + S(sec.desc)),
+      fees: fees(sec.book), parking: parkingInfo(all), passRoom: PASS_ROOM.test(all), hostNear: HOST_NEAR.test(all), floors: FLOORS.test(all), loft: LOFT.test(all), openPool: OPEN_POOL.test(all), openBalcony: OPEN_BALCONY.test(all),
       seats: diningSeats(all), dishes: dishesFor(all), bedWidth: bedWidth(all), area: area(all) || sqft(all), floor: floorInfo(sec.desc),
-      notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)),
-      petLimits: petLimits(sec.rules), petFee: petFee(all), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
+      notForKids: NOT_FOR_KIDS.test(S(sec.rules)), noVisitors: NO_VISITORS.test(S(sec.rules)), minAge: minAge(sec.rules), smokingOk: SMOKING_OK.test(S(sec.rules)), smokingOutside: SMOKING_OUTSIDE.test(S(sec.rules)),
+      petLimits: petLimits(sec.rules), petMax: petMax(sec.rules), petFee: petFee(all, sec.book), allergy: allergy(S(sec.desc) + '\n' + S(sec.rules)), rules: ruleCount(sec.rules),
       host: hostExtra(sec.host), license: license(all), green: greenClaims(all), superlatives: superlatives(sec.desc),
-      amenRead: !!S(sec.amen).trim(), claims: claims(sec.desc),
+      amenRead: !!S(sec.amen).trim(), descRead: !!S(sec.desc).trim(), claims: claims(sec.desc), quiet: quietSigns(sec.desc), noise: noiseSpots(sec.desc), wifiMbps: wifiMbps([sec.amen, sec.desc].map(S).join('\n')), attic: present(sec.desc, ATTIC),
+      basement: new RegExp(hintsApi().BASEMENT, 'i').test(S(sec.desc)), // R7-593
       pets: petsOk([sec.rules, sec.amen, sec.desc].map(S).join('\n')),
     };
   }
@@ -326,12 +453,44 @@
     if (!month || lat == null || Math.abs(lat) <= TROPIC_LAT) return lat == null ? [10, 11, 12, 1, 2, 3].includes(month) : false;
     return (lat < 0 ? [4, 5, 6, 7, 8, 9] : [10, 11, 12, 1, 2, 3]).includes(month);
   }
+  // R7-668: Sommer am Reiseziel (Grill vorschlagen)? Tropen: ohne Jahreszeiten, also nie. Ohne Breite wie Nordhalbkugel.
+  function isSummer(lat, month) {
+    if (!month || (lat != null && Math.abs(lat) <= TROPIC_LAT)) return false;
+    return (lat < 0 ? [12, 1, 2] : [6, 7, 8]).includes(month);
+  }
+  // R7-633: grobe Klimatabelle [Breite, Länge, heiße Monate, kalte Monate] (Richtwerte, keine Messdaten).
+  // heiß: Tageshöchstwert im Mittel etwa ab 28 °C (Klimaanlage wichtig), kalt: etwa bis 10 °C (Heizung wichtig)
+  const HOT = { south: [6, 7, 8, 9], summer: [6, 7, 8], peak: [7, 8] }, COLD = { short: [12, 1], mid: [12, 1, 2], long: [11, 12, 1, 2], north: [11, 12, 1, 2, 3], far: [10, 11, 12, 1, 2, 3, 4] };
+  const CLIMATE = [
+    [37.39, -5.99, HOT.south], [37.89, -4.78, HOT.south], [37.98, 23.73, HOT.south], // Sevilla, Córdoba, Athen
+    [40.42, -3.70, HOT.summer, COLD.short], [41.90, 12.50, HOT.summer], [43.77, 11.25, HOT.summer], [44.49, 11.34, HOT.summer, COLD.short], // Madrid, Rom, Florenz, Bologna
+    [41.39, 2.17, HOT.peak], [39.47, -0.38, HOT.peak], [36.72, -4.42, HOT.peak], [39.57, 2.65, HOT.peak], [38.72, -9.14, HOT.peak], // Barcelona, Valencia, Málaga, Palma, Lissabon
+    [40.85, 14.27, HOT.peak], [43.30, 5.37, HOT.peak], [43.70, 7.27, HOT.peak], [42.65, 18.09, HOT.peak], // Neapel, Marseille, Nizza, Dubrovnik
+    [45.46, 9.19, HOT.peak, COLD.short], [45.44, 12.32, HOT.peak, COLD.short], [41.01, 28.98, HOT.peak, [1, 2]], [47.50, 19.04, HOT.peak, COLD.long], // Mailand, Venedig, Istanbul, Budapest
+    [48.86, 2.35, [], COLD.mid], [51.51, -0.13, [], COLD.mid], [50.94, 6.96, [], COLD.mid], // Paris, London, Köln
+    [48.21, 16.37, [], COLD.long], [47.38, 8.54, [], COLD.long], [50.85, 4.35, [], COLD.long], [51.22, 4.40, [], COLD.long], // Wien, Zürich, Brüssel, Antwerpen
+    [50.08, 14.44, [], COLD.north], [52.52, 13.40, [], COLD.north], [53.55, 9.99, [], COLD.north], [48.14, 11.58, [], COLD.north], // Prag, Berlin, Hamburg, München
+    [52.23, 21.01, [], COLD.north], [50.06, 19.94, [], COLD.north], [47.81, 13.04, [], COLD.north], [52.37, 4.90, [], COLD.north], // Warschau, Krakau, Salzburg, Amsterdam
+    [53.35, -6.26, [], COLD.north], [55.95, -3.19, [], COLD.north], // Dublin, Edinburgh
+    [55.68, 12.57, [], COLD.far], [59.33, 18.07, [], COLD.far], [59.91, 10.75, [], COLD.far], [60.17, 24.94, [], COLD.far], // Kopenhagen, Stockholm, Oslo, Helsinki
+  ];
+  // → 'ac' (heißer Monat), 'heating' (kalter Monat) oder null; nur im Umkreis von 30 km um eine Stadt der Tabelle
+  function climateNeed(lat, lon, month) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || !month) return null;
+    const c = CLIMATE.find(([a, o]) => distM({ lat, lon }, { lat: a, lon: o }) <= 30e3);
+    return c?.[2]?.includes(month) ? 'ac' : c?.[3]?.includes(month) ? 'heating' : null;
+  }
+
+  // R7-639: grobe Kästen um Bergregionen mit Skigebieten [Breite von, bis, Länge von, bis]
+  const MOUNTAINS = [[45.0, 47.8, 5.8, 14.5], [42.2, 43.2, -1.0, 2.5], [49.0, 49.8, 19.3, 20.6]]; // Alpen, Pyrenäen, Tatra
+  const inMountains = (lat, lon) => MOUNTAINS.some(([a, b, c, d]) => lat >= a && lat <= b && lon >= c && lon <= d);
+
   // Aus den gelesenen Merkmalen werden Hinweise für deine Reise.
-  // ctx: { people, children, infants, pets, nights, checkin (YYYY-MM-DD), lat, wishes, total (Reisepreis), currency, pro, superhost, responseTime, ownBed }
-  // → { warn: [] (wichtig, sichtbar), info: [] (in „Mehr Hinweise“), plus: [] }
+  // ctx: { people, children, infants, pets, nights, checkin (YYYY-MM-DD), lat, wishes, total (Reisepreis), currency, pro, superhost, responseTime, ownBed, myLangs (Browser-Sprachen) }
+  // → { warn: [] (wichtig, sichtbar), show: [] (sichtbar, ohne Warnung), info: [] (in „Mehr Hinweise“), plus: [] }
   function roomNotes(x, ctx = {}) {
-    const warn = [], info = [], plus = [];
-    if (!x) return { warn, info, plus };
+    const warn = [], show = [], info = [], plus = [];
+    if (!x) return { warn, show, info, plus };
     const f = x.features || {};
     const people = ctx.people || 0, kids = (ctx.children || 0) + (ctx.infants || 0);
     const month = ctx.checkin ? +String(ctx.checkin).slice(5, 7) : null;
@@ -349,10 +508,22 @@
     if (x.onSite?.length) warn.push(tr('extras.onsite.warn', { list: jn(x.onSite) }));
     const share = feeShare(x.fees, ctx.total);
     if (share != null && ctx.nights && ctx.nights <= 2) (share >= 0.25 ? warn : info).push(tr('extras.share', { pct: Math.round(share * 100) }));
-    if (x.fees?.cleaning && x.chores?.length >= 2) warn.push(tr('extras.cleanChores', { amount: money(x.fees.cleaning, cur), list: jn(x.chores) }));
+    // R7-513: nur bei hoher Reinigungsgebühr (ab 10 % des Reisepreises; ohne Reisepreis zählt jede)
+    const highCleaning = x.fees?.cleaning && (!ctx.total || x.fees.cleaning / ctx.total >= 0.1);
+    if (highCleaning && x.chores?.length >= 2) warn.push(tr('extras.cleanChores', { amount: money(x.fees.cleaning, cur), list: jn(x.chores) }));
     else if (x.chores?.length >= 3) info.push(tr('extras.chores', { list: jn(x.chores) }));
-    if (x.parking?.paid) info.push(x.parking.amount ? tr('extras.parking.paidAmt', { amount: money(x.parking.amount, x.parking.currency) }) : tr('extras.parking.paid'));
-    else if (x.parking?.garage) plus.push(tr('extras.parking.garage'));
+    const pk = x.parking, driver = (ctx.wishes || []).includes('parking');
+    if (pk?.paid) {
+      // R7-624: mit Wunsch „Parkplatz“ (Anreise mit Auto) die Tagesgebühr auf die Nächte und den Reisepreis rechnen
+      const sum = driver && pk.perDay && pk.amount && ctx.nights ? pk.amount * ctx.nights : null;
+      if (sum) {
+        const same = ctx.total && pk.currency === cur;
+        warn.push(tr('extras.parking.trip', { amount: money(pk.amount, pk.currency), n: ctx.nights, sum: money(sum, pk.currency) }) + (same ? tr('extras.parking.total', { total: money(ctx.total + sum, cur) }) : ''));
+      } else info.push(pk.amount ? tr('extras.parking.paidAmt', { amount: money(pk.amount, pk.currency) }) : tr('extras.parking.paid'));
+    }
+    if (pk?.garage && (driver || !pk.paid)) plus.push(tr('extras.parking.garage'));
+    // R7-627: beim Roadtrip bleibt Gepäck im Auto, ein Straßenparkplatz ist dann schlechter als eine Garage
+    else if (driver && pk?.street && !pk.garage) warn.push(tr('extras.parking.street'));
     // Räume und Betten
     if (x.passRoom && people >= 3) warn.push(tr('extras.passRoom'));
     if (x.seats && people && x.seats < people) warn.push(tr('extras.seats', { seats: x.seats, people }));
@@ -372,50 +543,100 @@
       else if (sleeps == null && ctx.beds != null && ctx.beds < Math.ceil(people / 2)) warn.push(tr('extras.bed.fewBeds', { beds: ctx.beds, people }));
       else if (kinds && kinds.sofa && sleeps != null && sleeps - kinds.sofa < people) info.push(tr('extras.bed.sofa', { people, list: jn(list) }));
     }
+    // R7-569: zwei Paare (nur bei vier Personen)
+    const gap = ctx.couples && people === 4 ? R().couplesGap(ctx) : null;
+    if (gap) warn.push(tr('extras.couples.' + gap));
     if (x.bedWidth && people === 2 && x.bedWidth <= 140) info.push(tr('extras.bedWidth', { w: x.bedWidth }));
     if (x.area && people) { const pp = x.area / people; (pp < 10 ? warn : info).push(tr(pp < 10 ? 'extras.areaTight' : 'extras.area', { area: x.area, pp: sep(pp, 0) })); }
+    // Lage: wer „ruhig“ wünscht, bekommt eine Warnung, sonst nur ein Hinweis
+    for (const id of x.noise || []) ((ctx.wishes || []).includes('quiet') ? warn : info).push(tr('extras.noise.' + id));
+    // WLAN-Tempo: nur wenn das Inserat eine Zahl nennt
+    if (x.wifiMbps) {
+      const remote = ['wifi', 'workspace'].some(k => (ctx.wishes || []).includes(k)), n = x.wifiMbps;
+      if (remote && n < SLOW_WIFI) warn.push(tr('extras.wifi.slow', { n }));
+      else (remote && n >= 100 ? plus : info).push(tr('extras.wifi.speed', { n }));
+    }
     if (x.floor && !x.floor.ground && x.floor.floor >= 2 && !f.elevator) info.push(tr('extras.floor', { floor: x.floor.floor }));
     if (x.floor?.ground) plus.push(tr('extras.ground'));
+    // R7-593: Souterrain ist für lange Arbeitstage eine Warnung, sonst nur ein Hinweis
+    const plug = plugInfo(ctx.country, ctx.city); // R7-598
+    if (plug) info.push(tr(plug.adapter === 'flat' ? 'extras.plug.flat' : plug.volt < 200 ? 'extras.plug.lowVolt' : 'extras.plug.adapter', { type: plug.type, volt: plug.volt }));
+    if (x.basement) ((ctx.wishes || []).includes('workspace') ? warn : info).push(tr('extras.basement'));
     // Hausregeln
     if (x.notForKids && kids) warn.push(tr('extras.notForKids'));
-    if (x.minAge) info.push(tr('extras.minAge', { age: x.minAge }));
-    if (x.noVisitors) info.push(tr('extras.noVisitors'));
-    // Hausregel „keine Partys“ (Nr. 186): für eine Party-Gruppe eine Warnung, sonst nur ein Hinweis in „Mehr Hinweise“
     // Anteil an der gespeicherten Reisegruppe, aus der die Party-Zahl stammt (nicht an den Erwachsenen der Airbnb-Adresse)
     const partyBase = ctx.tripPeople > 0 ? ctx.tripPeople : people;
-    if (ctx.noParties && ctx.partyPeople > 0 && partyBase > 0) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(tr('extras.party.' + (ctx.partyPeople * 2 >= partyBase ? 'warn' : 'info')));
-    if (x.smokingOk) info.push(tr('extras.smokingOk'));
-    if (ctx.pets && x.petLimits?.length) warn.push(tr('extras.pets', { list: jn(x.petLimits) }));
-    if (ctx.pets && x.petFee) info.push(tr('extras.petFee', { amount: money(x.petFee.amount, x.petFee.currency) }));
+    // R7-565: junge Gruppen / Gruppen, die Freunde treffen (mindestens die Hälfte „Party“): Altersgrenze und Besucherverbot warnen
+    const social = partyBase > 0 && (ctx.partyPeople || 0) * 2 >= partyBase ? warn : info;
+    if (x.minAge) social.push(tr('extras.minAge', { age: x.minAge }));
+    if (x.noVisitors) social.push(tr('extras.noVisitors'));
+    // „Keine Partys“ (Nr. 186/408) gilt bei Airbnb seit 2022 in allen Unterkünften: nur ein Hinweis, keine Warnung zu diesem Inserat.
+    // Ruhezeiten legt jeder Gastgeber selbst fest: für eine Party-Gruppe eine Warnung, sonst (wenige Feier-Fans) ein Hinweis
+    if (ctx.partyPeople > 0 && partyBase > 0) {
+      if (ctx.noParties) info.push(tr('extras.party.info'));
+      const q = ctx.quietHours;
+      if (q) (ctx.partyPeople * 2 >= partyBase ? warn : info).push(typeof q === 'object' ? tr('extras.party.quiet', { from: q.from, to: q.to }) : tr('extras.party.quietAny'));
+    }
+    // Warnung für alle, die nicht rauchen; „nur draußen“ bleibt ein Hinweis
+    if (x.smokingOk) (ctx.smoker || x.smokingOutside ? info : warn).push(tr('extras.smokingOk'));
+    const service = assistance(ctx.wishes); // R7-603: keine Haustier-Warnung für Assistenzhunde
+    if (!service && ctx.pets && x.petLimits?.length) {
+      // Nur eine Höchstzahl, die eure Tiere einhalten: Hinweis statt Warnung
+      const over = x.petMax != null && ctx.pets > x.petMax, fits = x.petMax != null && !over && x.petLimits.length === 1;
+      (fits ? info : warn).push(tr('extras.pets', { list: jn(x.petLimits) }) + (over ? tr('extras.pets.over', { n: ctx.pets }) : ''));
+    }
+    // R7-610: Gebühr in den Endpreis: aus der Aufschlüsselung schon enthalten, sonst obendrauf (nur in gleicher Währung)
+    const pf = !service && ctx.pets ? x.petFee : null;
+    if (pf) {
+      const amount = money(pf.amount, pf.currency);
+      const sum = pf.amount * (pf.perPet ? ctx.pets : 1) * (pf.perNight ? ctx.nights || 0 : 1);
+      if (pf.included) info.push(tr('extras.petFee.included', { amount }));
+      else if (ctx.total && sum && R().normCur(pf.currency) === R().normCur(ctx.currency)) warn.push(tr('extras.petFee.total', { fee: money(sum, pf.currency), total: money(ctx.total + sum, ctx.currency) }));
+      else info.push(tr('extras.petFee', { amount }));
+    }
     if (x.allergy?.length) ((ctx.wishes || []).includes('petFree') ? warn : info).push(tr('extras.allergy', { list: jn(x.allergy) }));
     if (x.rules >= 15) info.push(tr('extras.longRules', { n: x.rules }));
     if (ctx.smoker && ctx.noSmoking) (f.balcony ? info : warn).push(tr(f.balcony ? 'extras.smokeOutside' : 'extras.smokeNoOutdoor'));
-    if (ctx.pets && ctx.noPets) info.push(tr('extras.assistance'));
+    if (!service && ctx.pets && ctx.noPets) info.push(tr('extras.assistance'));
     // Sicherheit (nur wenn die Ausstattung gelesen wurde)
     if (x.amenRead) {
       const miss = [!f.smoke && tr('extras.safety.smoke'), !f.co && tr('extras.safety.co'), !f.extinguisher && tr('extras.safety.extinguisher')].filter(Boolean);
       if (miss.length) info.push(tr('extras.safety.missing', { list: jn(miss) }));
     }
-    if (f.camera || f.noiseSensor) info.push(tr('extras.cam.line', { list: [f.camera && tr('extras.cam.camera'), f.noiseSensor && tr('extras.cam.noise')].filter(Boolean).join(tr('extras.and')) }));
+    // Kamera und Lärmsensor immer sichtbar; mit Typ Party in der Gruppe als Warnung
+    if (f.camera || f.noiseSensor) (ctx.partyPeople > 0 ? warn : show).push(tr(ctx.partyPeople > 0 ? 'extras.cam.party' : 'extras.cam.line', { list: [f.camera && tr('extras.cam.camera'), f.noiseSensor && tr('extras.cam.noise')].filter(Boolean).join(tr('extras.and')) }));
     // Familie
-    if (kids) {
+    // Baby an Bord: mit Babys in der Suche oder mit dem Chip, und nur wenn etwas gelesen wurde
+    if (ctx.infants || ((ctx.wishes || []).includes('baby') && x.amenRead)) {
       const baby = [['crib', tr('extras.baby.crib')], ['highchair', tr('extras.baby.highchair')], ['babyBath', tr('extras.baby.bath')], ['toys', tr('extras.baby.toys')]];
-      if (ctx.infants) { const have = baby.filter(([k]) => f[k]).map(([, l]) => l), miss = baby.filter(([k]) => !f[k]).map(([, l]) => l); info.push(tr('extras.baby.line', { have: have.length ? '✓ ' + jn(have) : tr('extras.baby.none'), missing: miss.length && have.length ? tr('extras.baby.missing', { list: jn(miss) }) : '' })); }
-      if (f.pool && !f.fencedGarden) info.push(tr('extras.poolFence'));
+      const have = baby.filter(([k]) => f[k]).map(([, l]) => l), miss = baby.filter(([k]) => !f[k]).map(([, l]) => l);
+      info.push(tr('extras.baby.line', { have: have.length ? '✓ ' + jn(have) : tr('extras.baby.none'), missing: miss.length ? tr('extras.baby.missing', { list: jn(miss) }) : '' }));
+    }
+    if (kids) {
+      if (x.openPool) warn.push(tr('extras.openPool'));
+      else if (f.pool && !f.fencedGarden) info.push(tr('extras.poolFence'));
+      if (x.openBalcony) warn.push(tr('extras.openBalcony'));
       if (f.stairGate || f.outletCovers) plus.push(tr('extras.childSafety.line', { list: jn([f.stairGate && tr('extras.childSafety.gate'), f.outletCovers && tr('extras.childSafety.outlet')].filter(Boolean)) }));
       if (f.garden) plus.push(tr(f.fencedGarden ? 'extras.garden.fenced' : 'extras.garden.plain'));
     }
     if (ctx.pets && f.fencedGarden) plus.push(tr('extras.garden.dogs'));
+    else if (ctx.pets && f.garden) info.push(tr('extras.garden.open'));
     if ((kids || (ctx.nights || 0) >= 5) && f.washer) plus.push(tr('extras.washer'));
     else if ((ctx.nights || 0) >= 7 && x.amenRead && !f.washer) info.push(tr('extras.noWasher'));
+    // Ruhe
+    if (x.quiet?.length) plus.push(tr('extras.quiet.line', { list: jn(x.quiet.map(k => tr('extras.quiet.' + k))) }));
     // Saison
+    // R7-633: nur wenn die Ausstattung gelesen wurde, sonst ist „fehlt“ nicht belegt
+    const need = x.amenRead ? climateNeed(ctx.lat, ctx.lon, month) : null;
+    if (need === 'ac' && !f.ac) warn.push(tr('extras.climate.ac'));
+    if (need === 'heating' && !f.heating) info.push(tr('extras.climate.heating'));
     if (f.pool && winter) info.push(tr('extras.poolWinter'));
-    if (summer && !f.ac && /dachgeschoss|dachwohnung|attic|top floor|sous les toits|ático|mansarda/i.test(ctx.text || '')) warn.push(tr('extras.attic'));
+    if (summer && !f.ac && (x.attic || present(ctx.text, ATTIC))) warn.push(tr('extras.attic'));
     if (month && ctx.checkin) {
       const md = String(ctx.checkin).slice(5, 10), nights = ctx.nights || 1;
       const end = new Date(Date.parse(ctx.checkin) + nights * 864e5).toISOString().slice(5, 10);
       const coversNye = md <= '12-31' && md >= '12-20' && end >= '01-01' && end <= '01-15';
-      if (coversNye) { const s = [ctx.noParties && tr('extras.nye.noParties'), x.deposit && tr('extras.depositShort', { amount: money(x.deposit.amount, x.deposit.currency) }), x.noVisitors && tr('extras.nye.noVisitors')].filter(Boolean); if (s.length) warn.push(tr('extras.nye.line', { list: jn(s) })); }
+      if (coversNye) { const s = [ctx.noParties && tr('extras.nye.noParties'), x.deposit && tr('extras.depositShort', { amount: money(x.deposit.amount, x.deposit.currency) }), x.noVisitors && tr('extras.nye.noVisitors'), x.minNights > 1 && tr('extras.nye.minNights', { n: x.minNights })].filter(Boolean); if (s.length) warn.push(tr('extras.nye.line', { list: jn(s) })); }
     }
     if ((ctx.nights || 0) >= 28) info.push(tr('extras.longStay'));
     const dl = ctx.lat != null && ctx.checkin ? dayLength(ctx.lat, ctx.checkin) : null;
@@ -425,12 +646,23 @@
     const hx = x.host || {};
     if (hx.notVerified) warn.push(tr('extras.host.unverified'));
     if (hx.listings != null && hx.listings >= 5) info.push(tr('extras.host.listings', { n: hx.listings }));
-    if (hx.listings >= 10 && ctx.hostSince && +ctx.hostSince >= new Date().getFullYear() - 1) warn.push(tr('extras.host.newMany', { n: hx.listings }));
+    const young = (ctx.hostMonths != null && ctx.hostMonths <= 12) || (ctx.hostSince && +ctx.hostSince >= new Date().getFullYear() - 1);
+    const fraud = hx.listings >= 10 && !!young; // R7-552: dazu verlinkt das Panel die Schritte bei Verdacht
+    if (fraud) warn.push(tr('extras.host.newMany', { n: hx.listings }));
     if (hx.livesIn) info.push(tr('extras.host.livesIn', { place: hx.livesIn }));
-    if (hx.languages?.length) info.push(tr('extras.host.speaks', { list: jn(hx.languages) }));
-    if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days >= 0 && days < 2) warn.push(tr('extras.host.slow')); }
+    if (hx.languages?.length) {
+      const gap = hostLangGap(hx.languages, ctx.myLangs);
+      if (gap) warn.push(tr('extras.host.langGap', { list: jn(hx.languages), mine: gap }));
+      else info.push(tr('extras.host.speaks', { list: jn(hx.languages) }));
+    }
+    if (ctx.responseTime === 'day' && ctx.checkin) { const days = (Date.parse(ctx.checkin) - (ctx.now || Date.now())) / 864e5; if (days > -1 && days < 2) warn.push(tr('extras.host.slow')); } // days > -1: Anreise heute zählt mit
     // Sonstiges
     if (x.license) info.push(tr('extras.license', { n: x.license }));
+    else {
+      // nur, wenn die Beschreibung gelesen wurde; Hotels und Monatsmieten sind meist ausgenommen
+      const city = x.descRead && !((ctx.nights || 0) >= 30) && !/hotel|hostel/i.test(S(ctx.kind)) ? licenseCity(ctx.city) : null;
+      if (city) warn.push(tr('extras.licenseMissing', { city }));
+    }
     if (x.green?.length) info.push(tr('extras.green', { list: jn(x.green) }));
     if (x.superlatives?.count >= 4 && x.superlatives.share >= 0.03) info.push(tr('extras.superlatives', { n: x.superlatives.count }));
     if (x.kitchen === 'basic') info.push(tr('extras.kitchen.basic'));
@@ -441,7 +673,56 @@
     if (f.freezer) plus.push(tr('extras.freezer'));
     const access = [f.stepFree && tr('extras.access.stepFree'), f.wideDoor && tr('extras.access.wideDoor'), f.showerSeat && tr('extras.access.showerSeat'), f.grabBars && tr('extras.access.grabBars')].filter(Boolean);
     if (access.length) plus.push(tr('extras.access.line', { list: jn(access) }));
-    return { warn, info, plus };
+    return { warn, show, info, plus, fraud };
+  }
+
+  // ---------- Lage gegen die Werte aus dem Viertel-Finder (Backlog 413) ----------
+  // Airbnb zeigt die Lage nur ungefähr, darum „≈“ und 50-m-Schritte. Viertel haben nur eine Mitte, keine Grenzen.
+  const spot = p => ({ lat: p[0], lon: p[1] });
+  const metres = m => { const r = Math.max(50, Math.round(m / 50) * 50); return r >= 1000 ? `${I18n.dec((r / 1000).toFixed(1))} km` : `${r} m`; };
+  const MID_M = 400, EDGE_M = 700, AREA_MAX_M = 2000, STRIP_SHOW_M = 3000, STRIP_LOUD_M = 250;
+  // → { line, warn } (beide ggf. null). area = R.areaFor(listing, trip.areas); claims = Versprechen aus der Beschreibung
+  function locationNote(listing, trip, area, claimed) {
+    const none = { line: null, warn: null };
+    if (listing.lat == null || listing.lon == null || !area || area.approx || area.lat == null) return none;
+    const d = distM(listing, area);
+    if (d > AREA_MAX_M) return none;
+    let line = tr(`extras.loc.${d <= MID_M ? 'mid' : d <= EDGE_M ? 'in' : 'edge'}`, { name: area.name, d: metres(d) });
+    const s = trip?.places?.strip ? distM(listing, spot(trip.places.strip)) : null;
+    if (s != null && s <= STRIP_SHOW_M) line += tr('extras.loc.strip', { d: metres(s) });
+    const quiet = (claimed || []).includes(claimLabel('quiet'));
+    return { line, warn: quiet && s != null && s <= STRIP_LOUD_M ? tr('extras.loc.quietClaim', { d: metres(s) }) : null };
+  }
+
+  // ---------- Weg zum wichtigsten Ort je Person (Backlog 414) ----------
+  const walkMin = m => Math.max(1, Math.round(m * 1.3 / 80)); // Luftlinie plus Umweg, wie im Viertel-Finder
+  const nearestOf = (from, points) => (points || []).reduce((best, p) => { const d = distM(from, spot(p)); return !best || d < best.d ? { d, name: p[2] || '' } : best; }, null);
+  // Nur so weit, wie die mitgegebenen Orte vollständig sind: sonst gäbe es vielleicht einen näheren, den die Reise nicht kennt.
+  function personPlaces(listing, trip) {
+    const pl = trip?.places;
+    if (listing.lat == null || listing.lon == null || !pl?.around?.length || !pl.cats || !Array.isArray(pl.wants)) return null;
+    const cover = pl.radius - Math.min(...pl.around.map(a => distM(listing, spot(a))));
+    const found = new Map();
+    const parts = (trip.people || []).map((p, i) => {
+      const cat = pl.wants[i];
+      if (!cat || !p?.name) return null;
+      if (!found.has(cat)) found.set(cat, nearestOf(listing, pl.cats[cat]));
+      const n = found.get(cat);
+      if (!n || n.d > cover) return null;
+      const what = cat === 'sights' && n.name ? n.name : tr('extras.place.' + cat);
+      return tr('extras.place.person', { name: p.name, n: walkMin(n.d), what: what === 'extras.place.' + cat ? cat : what });
+    }).filter(Boolean);
+    return parts.length ? tr('extras.place.line', { list: parts.join(', ') }) : null;
+  }
+
+  // ---------- Eigene Wunschorte aus dem Viertel-Finder (Backlog 415) ----------
+  const OWN_SHOW = 5, OWN_MAX_M = 50000, OWN_WALK_M = 3000;
+  function ownPlaces(listing, trip) {
+    if (listing.lat == null || listing.lon == null) return null;
+    const parts = (trip?.places?.own || []).map(p => ({ name: p[2] || tr('extras.own.unnamed'), d: distM(listing, spot(p)) }))
+      .filter(p => p.d <= OWN_MAX_M).slice(-OWN_SHOW)
+      .map(p => p.d <= OWN_WALK_M ? tr('extras.own.walk', { name: p.name, n: walkMin(p.d), d: metres(p.d) }) : tr('extras.own.far', { name: p.name, d: metres(p.d) }));
+    return parts.length ? tr('extras.own.line', { list: parts.join(' · ') }) : null;
   }
 
   // ---------- Wünsche, die erst die Unterkunftsseite prüfen kann (Ausstattung) ----------
@@ -462,6 +743,7 @@
     bathtub: wish('bathtub', { check: has('bathtub'), src: 'amenDesc' }),
     view: wish('view', { check: x => (x?.features?.view ? true : null), src: 'amenDesc' }),
     washer: wish('washer', { check: has('washer'), src: 'amen' }),
+    kitchen: wish('kitchen', { check: x => (x?.kitchen ? true : x?.amenRead ? false : null), src: 'amen' }),
     ac: wish('ac', { check: has('ac'), src: 'amen' }),
     parking: wish('parking', { check: x => (x?.parking?.garage || x?.parking?.street || x?.parking?.paid ? true : null), src: 'amenDesc' }),
     ev: wish('ev', { check: has('ev'), src: 'amen' }),
@@ -476,11 +758,17 @@
     sauna: wish('sauna', { check: has('sauna'), src: 'amen', season: 'winter' }),
     stepFree: wish('stepFree', { check: x => (x?.features?.stepFree || x?.floor?.ground ? true : x?.amenRead ? false : null), src: 'access' }),
     beach: wish('beach', { check: x => (x?.features?.beach ? true : null), src: 'amen' }),
-    ski: wish('ski', { check: x => (x?.features?.ski ? true : null), src: 'amenDesc' }),
+    ski: wish('ski', { check: x => (x?.features?.ski ? true : null), src: 'amenDesc', season: 'snow' }),
     petFree: wish('petFree', { check: x => (x?.allergy?.length ? false : null), src: 'descRules' }),
     elevator: wish('elevator', { check: has('elevator'), src: 'amen' }),
+    // R7-601: Erdgeschoss, sonst Stockwerk aus dem Text mit dem Aufzug verbinden; ohne Stockwerk unbekannt
+    groundFloor: wish('groundFloor', { check: x => (!x?.floor ? null : x.floor.ground || x.floor.floor === 0 || x.features?.elevator ? true : x.amenRead ? false : null), src: 'amenDesc' }),
     pets: wish('pets', { check: x => x?.pets ?? null, src: 'descRules' }),
+    // R7-603: nichts zu prüfen (kein Vor- oder Nachteil); der Wunsch nimmt nur die Haustier-Warnungen weg und erklärt die Richtlinie
+    assistanceDog: wish('assistanceDog', { check: () => null, src: 'airbnbPolicy', noText: false }),
     hostOnSite: wish('hostOnSite', { check: (x, l) => (x?.hostNear || /privatzimmer|private room|chambre privée/i.test(S(l?.kind)) ? true : null), src: 'kindDesc', noText: false }),
+    // R7-596: nur ein Plus. Ob wirklich eine Rechnung kommt, sagt das Inserat nicht; privat ist kein Fehlschlag
+    invoice: wish('invoice', { check: (x, l) => (l?.pro === true ? true : null), src: 'host', noText: false }),
   };
   // Profile: ein Klick setzt mehrere Wünsche
   const profile = (k, wishes) => ({ get label() { return tr('extras.profile.' + k); }, wishes });
@@ -490,30 +778,59 @@
     solo: profile('solo', ['selfCheckin', 'trusted', 'reviews']),
     family: profile('family', ['whole', 'baby', 'washer', 'garden']),
   };
+  // Airbnb-Hilfe „Accessibility Policy“: Assistenzhunde sind auch bei „keine Haustiere“ willkommen, ohne Haustiergebühr
+  const ASSISTANCE_ARTICLE = '/help/article/1869';
+  const assistance = wishes => (wishes || []).includes('assistanceDog');
+  const ASSISTANCE_WORDS = /(?:assistenz|blinden|service)hunde?|(?:assistance|service|guide)[- ]dogs?/gi;
   // „ruhige ganze Wohnung mit WLAN unter 120“ → Wünsche und Budget (ohne KI, nur Wortliste)
   const SENTENCE = [
     [/ruhig|quiet/i, 'quiet'], [/sauber|clean/i, 'clean'], [/wlan|wifi|wi-fi|internet/i, 'wifi'], [/ganze|gesamte|eigene wohnung|whole|entire/i, 'whole'],
     [/superhost|favorit/i, 'trusted'], [/luxus|luxur/i, 'luxury'], [/arbeitsplatz|schreibtisch|homeoffice|workspace|desk/i, 'workspace'], [/badewanne|bathtub/i, 'bathtub'],
     [/aussicht|blick|view/i, 'view'], [/waschmaschine|washer/i, 'washer'], [/klima|\bac\b|air ?con/i, 'ac'], [/parkplatz|parken|parking/i, 'parking'],
     [/self[- ]?check|schlüsselbox/i, 'selfCheckin'], [/grill|bbq/i, 'grill'], [/garten|garden/i, 'garden'], [/kinderbett|baby/i, 'baby'], [/stufenlos|rollstuhl|barrierefrei/i, 'stepFree'],
-    [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/kein gewerbe|privat/i, 'private'],
+    [/erdgeschoss|ground floor|planta baja/i, 'groundFloor'], [/viele bewertungen|many reviews/i, 'reviews'], [/ladestation|e-auto|ev\b/i, 'ev'], [/fahrrad|bike/i, 'bike'], [/tierfrei|allergi/i, 'petFree'], [/rechnung|invoice|dienstreise|business trip/i, 'invoice'], [/kein gewerbe|privat/i, 'private'],
     // R6-129: „ohne Hund“, „kein Aufzug“ wünschen nichts; „hundert“ ist kein Hund, „Skilift“ kein Aufzug
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:aufzug|fahrstuhl|elevator|(?<!ski[\s-])\blift\b)/i, 'elevator'],
     [/(?<!\b(?:ohne|kein[a-z]{0,2}|no|without)\s+(?:(?:a|an|einen?|einem)\s+)?)(?:\bhund(?:e|en)?\b|mit haustier|haustierfreundlich|\bdogs?\b|pet[- ]friendly|with (?:a |my |our )?pet)/i, 'pets'],
   ];
   function wishesFromSentence(t) {
     const s = S(t);
-    const wishes = [...new Set(SENTENCE.filter(([re]) => re.test(s)).map(([, k]) => k))];
+    const rest = s.replace(ASSISTANCE_WORDS, ' '); // „service dog“ ist kein Wunsch „Haustiere“
+    const wishes = [...new Set(SENTENCE.filter(([re]) => re.test(rest)).map(([, k]) => k))];
+    // „ohne Assistenzhund“ ist kein Wunsch, sonst verschwänden die Haustier-Warnungen
+    if ([...s.matchAll(ASSISTANCE_WORDS)].some(m => !/\b(?:ohne|kein(?:e[nm]?)?|no|not|without)\s+(?:(?:einen?|a|an)\s+)?$/i.test(s.slice(0, m.index)))) wishes.push('assistanceDog');
     const b = s.match(/(?:unter|bis|max(?:imal)?|höchstens|under|below|up to)\s*(\d{2,5})(?!\d)(?:\s*(?:€|eur|euro)|(?!\s*(?:personen|person|gäste|gästen|gast|min\w*|minutes?|people|guests?|persons?|km|meter|metern|nächte\w*|nights?|tage\w*|days?|betten|beds?|zimmer|rooms?|m²|m2)))/i);
     return { wishes, budgetNight: b ? +b[1] : null };
   }
 
   // Vorkasse-Text für die Gruppe: wer bucht, streckt vor
-  function advanceText(total, people, cur, cancel) {
-    if (!total || !people || people < 2) return '';
-    const each = Math.ceil(total / people);
+  // Anwesenheit je Person aus „Ana 5, Ben 3“ oder „5, 5, 3“; null, wenn etwas nicht lesbar ist
+  function parseStays(text) {
+    const parts = S(text).split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+    const out = parts.map((x, i) => {
+      const m = x.match(/^(?:(.*?\D)[\s:=]+)?(\d{1,3})(?:\s*(?:nächte|nacht|nights?|n))?$/i);
+      return m ? { name: (m[1] || '').replace(/[\s:=]+$/, '').slice(0, 30) || tr('extras.adv.person', { i: i + 1 }), nights: +m[2] } : null;
+    });
+    return out.length >= 2 && out.every(Boolean) && out.some(o => o.nights > 0) ? out : null;
+  }
+  // Nächster Freitag nach heute
+  function payBy(now = new Date()) {
+    const d = new Date(now);
+    d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7));
+    return d;
+  }
+  // opts: { due: Date, stays: parseStays(…) }
+  function advanceText(total, people, cur, cancel, opts = {}) {
+    const stays = opts.stays;
+    if (!total || (!stays && (!people || people < 2))) return '';
     const c = cancel?.kind === 'free' ? (cancel.until ? tr('extras.adv.freeUntil', { until: cancel.until }) : tr('extras.adv.free')) : cancel?.kind === 'nonrefundable' ? tr('extras.adv.nonref') : '';
-    return tr('extras.adv.line', { total: money(total, cur), each: money(each, cur), people, c });
+    const due = opts.due ? tr('extras.adv.due', { date: root.StayMatchI18n.date(opts.due, { weekday: 'long', day: 'numeric', month: 'numeric' }) }) : '';
+    if (stays) {
+      const sum = stays.reduce((n, s) => n + s.nights, 0);
+      const list = stays.filter(s => s.nights > 0).map(s => tr('extras.adv.share', { n: s.nights, name: s.name, amount: money(Math.ceil(total * s.nights / sum), cur) })).join('; ');
+      return tr('extras.adv.byNights', { total: money(total, cur), due, list, c });
+    }
+    return tr('extras.adv.line', { total: money(total, cur), each: money(Math.ceil(total / people), cur), due, people, c });
   }
 
   // ================= Teil 2: Suchseite (über alle bewerteten Karten) =================
@@ -529,12 +846,16 @@
   const night = (l, nights) => (l.priceImplausible ? null : R().perNight(l, nights));
   const PRIVATE = /privatzimmer|private room|chambre privée|habitación privada|camera privata/i;
 
+  // R7-41: „€“ dient nur zum Gruppieren; angezeigt wird die Währung nur, wenn mindestens eine Karte sie nennt
+  const shownCurrency = (list, cur) => (list.some(l => l.currency && curOf(l) === cur) ? cur : null);
+
   // Preisanker: günstigstes Zehntel, Median, teuerstes Zehntel pro Nacht
   function priceAnchor(list, ctx = {}) {
     const cur = mainCurrency(list);
     const v = list.filter(l => curOf(l) === cur).map(l => night(l, ctx.nights)).filter(x => x != null);
     if (v.length < 8) return null;
-    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: cur, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), cur), med: money(med(v), cur), p90: money(qt(v, 0.9), cur) }) };
+    const c = shownCurrency(list, cur);
+    return { p10: qt(v, 0.1), median: med(v), p90: qt(v, 0.9), currency: c, text: tr('extras.priceAnchor', { p10: money(qt(v, 0.1), c), med: money(med(v), c), p90: money(qt(v, 0.9), c) }) };
   }
   // Budget-Hebel: was brächten 10 % mehr Budget?
   function budgetLever(list, ctx = {}) {
@@ -557,13 +878,14 @@
     return out;
   }
   // Robuste Empfehlung: bleibt Platz 1, wenn Preis, Sterne oder Viertel etwas mehr zählen?
-  function robustness(listings, ctx, topIds) {
+  // R7-679: bleiben die Top 3 dieselben, wenn Preis, Sterne oder Viertel etwas mehr zählen? pick = dieselbe Auswahl wie im Panel (👎, Filter)
+  function robustness(listings, ctx, topIds, pick = r => r.filter(l => !ctx.disliked?.has?.(l.id))) {
     if (!topIds?.length || listings.length < 4) return null;
-    const changed = [];
+    const top = topIds.slice(0, 3), changed = [];
     for (const k of ['price', 'rating', 'area']) {
-      const name = partName(k);
-      const r = R().rankListings(listings, { ...ctx, weightTweak: { ...ctx.weightTweak, [k]: (Number(ctx.weightTweak?.[k]) || 1) * 1.3 } }).filter(l => !ctx.disliked?.has?.(l.id)).map(l => l.id);
-      if (r[0] !== topIds[0]) changed.push(name);
+      const r = pick(R().rankListings(listings, { ...ctx, weightTweak: { ...ctx.weightTweak, [k]: (Number(ctx.weightTweak?.[k]) || 1) * 1.3 } }));
+      const now = new Set(r.slice(0, top.length).map(l => l.id));
+      if (top.some(id => !now.has(id))) changed.push(partName(k));
     }
     return changed.length ? { stable: false, text: tr('extras.robust.close', { list: changed.join(tr('extras.or')) }) } : { stable: true, text: tr('extras.robust.stable') };
   }
@@ -577,7 +899,14 @@
     const diff = Object.keys({ ...a, ...b }).map(k => [k, (a[k] || 0) - (b[k] || 0)]).filter(([, d]) => d <= -1).sort((x, y) => x[1] - y[1]).slice(0, 2);
     const gap = first.rank.score - l.rank.score;
     if (gap <= 0) return null;
-    return tr('extras.gap', { n: gap, detail: diff.length ? tr('extras.gap.detail', { list: diff.map(([k, d]) => `${partName(k)} ${Math.round(d)}`).join(', ') }) : '' });
+    const line = tr('extras.gap', { n: gap, detail: diff.length ? tr('extras.gap.detail', { list: diff.map(([k, d]) => `${partName(k)} ${Math.round(d)}`).join(', ') }) : '' });
+    // R7-700: dazu in Sternen und Geld, nur wo diese Karte wirklich zurückliegt (Preis nur in gleicher Währung)
+    const raw = [];
+    const stars = first.rating != null && l.rating != null ? Math.round((first.rating - l.rating) * 100) / 100 : 0;
+    if (stars > 0) raw.push(tr('extras.gap.stars', { d: sep(stars, 2) }));
+    const more = l.rank.stay != null && first.rank.stay != null && curOf(l) === curOf(first) ? Math.round(l.rank.stay - first.rank.stay) : 0;
+    if (more >= 1) raw.push(tr('extras.gap.price', { diff: money(more, l.currency) }));
+    return raw.length ? `${line} · ${raw.join(tr('extras.and'))}` : line;
   }
   // „Warum nicht Platz 1?“: Rang, Punkteabstand, die Teile mit dem größten Rückstand, Preisunterschied, eigene Warnungen
   function whyNotFirst(l, first, pos = {}) {
@@ -622,6 +951,30 @@
     if (+u.searchParams.get('min_bedrooms') >= need) return null;
     u.searchParams.set('min_bedrooms', String(need));
     return { url: u.href, text: tr('extras.filter', { need, bad }) };
+  }
+  // IDEEN 827: Plan B. Sucht man im Top-Viertel des Viertel-Finders und liegen dort kaum Unterkünfte im Budget,
+  // gibt es denselben Suchlink mit dem Kartenausschnitt um Platz 2. areas: Viertel der Reise, bestes zuerst.
+  const PLANB_MIN = 3, PLANB_NEAR_M = 1200, PLANB_HALF_M = 900;
+  function planB(url, list, ctx = {}) {
+    const [first, second] = (ctx.areas || []).filter(a => a && Number.isFinite(a.lat) && Number.isFinite(a.lon) && a.name);
+    if (!second || !(R().effectiveBudget(ctx) || ctx.budgetPerNight) || !list.length) return null;
+    let u; try { u = new URL(url); } catch { return null; }
+    if (!/^\/s\//.test(u.pathname)) return null;
+    const q = u.searchParams, num = k => (q.get(k) ? Number(q.get(k)) : NaN);
+    const lat = (num('ne_lat') + num('sw_lat')) / 2, lon = (num('ne_lng') + num('sw_lng')) / 2;
+    const inFirst = list.filter(l => l.rank.area?.name === first.name);
+    // Ohne Kartenausschnitt in der Adresse: die meisten Karten liegen im Top-Viertel
+    const there = Number.isFinite(lat) && Number.isFinite(lon) ? globalThis.StayMatchCore.distM({ lat, lon }, first) <= PLANB_NEAR_M : inFirst.length * 2 > list.length;
+    if (!there) return null;
+    const fit = inFirst.filter(l => !l.rank.disliked && !l.rank.twinOf && l.rank.parts.price != null && l.rank.parts.price >= R().PRICE_OK).length;
+    // ohne einen einzigen bekannten Preis lässt sich nichts behaupten
+    if (fit >= PLANB_MIN || !list.some(l => l.rank.parts.price != null)) return null;
+    const dLat = PLANB_HALF_M / 111320, dLon = PLANB_HALF_M / (111320 * Math.cos(second.lat * Math.PI / 180));
+    for (const k of ['items_offset', 'cursor', 'pagination_search', 'bbox', 'center_lat', 'center_lng', 'zoom', 'zoom_level', 'place_id', 'federated_search_session_id']) q.delete(k);
+    q.set('ne_lat', (second.lat + dLat).toFixed(5)); q.set('ne_lng', (second.lon + dLon).toFixed(5));
+    q.set('sw_lat', (second.lat - dLat).toFixed(5)); q.set('sw_lng', (second.lon - dLon).toFixed(5));
+    q.set('search_by_map', 'true');
+    return { url: u.href, first: first.name, second: second.name, fit };
   }
   // Allein reisen: gut bewertetes Privatzimmer als günstige Alternative zur ganzen Wohnung
   function soloAlternative(list, top, ctx = {}) {
@@ -669,16 +1022,16 @@
     const rest = eb - first.rank.stay;
     return tr('extras.rest', { pct: Math.round(share * 100), rest: money(rest, ctx.budgetCurrency || R().normCur(first.currency)), pp: ctx.people > 1 ? tr('extras.rest.pp', { amount: money(rest / ctx.people, ctx.budgetCurrency || R().normCur(first.currency)) }) : '' });
   }
-  // Was kostet ein Stern mehr? Lineare Regression Nachtpreis gegen Sterne (ab 10 Karten mit ≥ 5 Bewertungen)
+  // Was kostet ein Stern mehr? Lineare Regression Nachtpreis gegen Bayes-Sterne (ab 10 Karten mit ≥ 5 Bewertungen)
   function starPrice(list, ctx = {}) {
     const cur = mainCurrency(list);
-    const pts = list.filter(l => l.rating != null && (l.reviewCount || 0) >= 5 && curOf(l) === cur).map(l => [l.rating, night(l, ctx.nights)]).filter(([, y]) => y != null);
+    const pts = list.filter(l => l.rating != null && (l.reviewCount || 0) >= 5 && curOf(l) === cur).map(l => [R().bayesStars(l.rating, l.reviewCount), night(l, ctx.nights)]).filter(([, y]) => y != null);
     if (pts.length < 10) return null;
     const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length, my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
     const sxx = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0), sxy = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0);
     if (sxx < 0.01) return null;
     const per01 = sxy / sxx * 0.1;
-    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, cur) }) : null;
+    return per01 >= 1 ? tr('extras.starPrice', { amount: money(per01, shownCurrency(list, cur)) }) : null;
   }
   // Gesamtpreis-Schalter: Airbnb zeigt Nachtpreise ohne Gebühren
   function totalSwitchHint(list, nights) {
@@ -711,7 +1064,7 @@
       if (!best || sum < best.sum) best = { a, b, sum, d };
     }
     if (!best || (big && (curOf(big) !== curOf(best.a) || best.sum >= big.rank.stay * 0.95))) return null;
-    return { ids: [best.a.id, best.b.id], text: tr('extras.twoFlats', { d: Math.round(best.d), a: title(best.a), b: title(best.b), sum: money(best.sum, best.a.currency), less: big ? tr('extras.twoFlats.less', { amount: money(big.rank.stay - best.sum, best.a.currency) }) : '' }) };
+    return { ids: [best.a.id, best.b.id], text: tr('extras.twoFlats', { d: I18n.dist(Math.round(best.d)), a: title(best.a), b: title(best.b), sum: money(best.sum, best.a.currency), less: big ? tr('extras.twoFlats.less', { amount: money(big.rank.stay - best.sum, best.a.currency) }) : '' }) };
   }
   // Ungewöhnlich teuer / Wochenend-Aufschlag aus deinen eigenen früheren Suchen (log: [{ path, ci, nights, med, cur }])
   function priceHistoryNotes(log, now) {
@@ -720,18 +1073,65 @@
     const same = (log || []).filter(e => e.path === now.path && e.cur === now.cur && e.ci !== now.ci && e.med);
     const prev = same.at(-1);
     if (prev && now.med / prev.med >= 1.5) out.push(tr('extras.hist.dear', { x: sep(now.med / prev.med), ci: prev.ci }));
+    // R7-506: Suchen mit Anreise ±1 Tag und gleich vielen Nächten (z. B. über die Verschiebe-Links) direkt vergleichen
+    const day = d => Date.parse(d + 'T00:00:00Z') / 864e5;
+    for (const e of new Map(same.filter(e => e.nights === now.nights && Math.abs(day(e.ci) - day(now.ci)) === 1).map(e => [e.ci, e])).values()) {
+      const pct = Math.round((e.med / now.med - 1) * 100);
+      out.push(tr('extras.hist.shift' + (pct < -1 ? 'Cheaper' : pct > 1 ? 'Dearer' : 'Same'), { ci: e.ci, med: money(e.med, now.cur), pct: Math.abs(pct) }));
+    }
     const wk = e => { const d = new Date(e.ci + 'T12:00:00Z').getUTCDay(); return (d === 5 || d === 6) && e.nights <= 3; };
-    const all = [...same, now].filter(e => e.ci && e.nights);
+    // je Anreise und Nächte nur die letzte Beobachtung, sonst zählt eine oft geöffnete Suche mehrfach
+    const all = [...new Map([...same, now].filter(e => e.ci && e.nights).map(e => [e.ci + '|' + e.nights, e])).values()];
     const we = med(all.filter(wk).map(e => e.med)), wd = med(all.filter(e => !wk(e) && e.nights <= 4).map(e => e.med));
     if (we && wd && we / wd >= 1.1) out.push(tr('extras.hist.weekend', { pct: Math.round((we / wd - 1) * 100) }));
     return out;
+  }
+  // A3: Preisverlauf je Stadt. Je Suche (Stadt, Anreise, Nächte, Währung) und Tag ein Eintrag, der letzte des Tages zählt.
+  // Gibt das neue Protokoll zurück oder null, wenn sich nichts geändert hat.
+  const PRICE_LOG_MAX = 400; // IDEEN 281: der Preis-Kalender braucht mehr als die letzten paar Suchen (je Eintrag ca. 100 Bytes)
+  function logPrice(log, entry) {
+    const day = ms => new Date(ms).toDateString();
+    const same = e => e.path === entry.path && e.ci === entry.ci && e.nights === entry.nights && e.cur === entry.cur;
+    const old = (log || []).find(e => same(e) && e.at && day(e.at) === day(entry.at));
+    if (old && old.med === entry.med) return null;
+    // Einträge ohne Zeitstempel (frühere Version) ersetzt die neue Beobachtung derselben Suche
+    return [...(log || []).filter(e => !(same(e) && (!e.at || e === old))), entry].slice(-PRICE_LOG_MAX);
+  }
+  // Die letzten fünf Beobachtungen dieser Stadt: Suchtag, Median je Nacht, Anreise (ohne Anreise sind Mediane nicht vergleichbar)
+  function priceTimeline(log, now) {
+    if (!now) return null;
+    const pts = (log || []).filter(e => e.path === now.path && e.cur === now.cur && e.at && e.med && e.ci).sort((a, b) => a.at - b.at).slice(-5);
+    if (pts.length < 2) return null;
+    const day = d => I18n.date(d, { day: 'numeric', month: 'short' });
+    return tr('extras.hist.line', { points: pts.map(e => tr('extras.hist.point', { at: day(e.at), med: money(e.med, e.cur), ci: day(e.ci + 'T12:00:00') })).join(' · ') });
+  }
+  // Monatsvergleich („Mai vs. Juni“): Mitte je Nacht nach Anreisemonat dieser Stadt und Währung. Je Anreise und Nächte zählt nur die
+  // letzte Beobachtung. Verglichen wird der Monat der aktuellen Suche mit bis zu drei anderen (den nächstliegenden).
+  function monthCompare(log, now) {
+    if (!now?.ci || !now.med) return [];
+    const same = (log || []).filter(e => e.path === now.path && e.cur === now.cur && e.ci && e.med);
+    const months = new Map();
+    for (const e of new Map([...same, now].map(e => [e.ci + '|' + e.nights, e])).values()) {
+      const m = e.ci.slice(0, 7);
+      months.set(m, [...(months.get(m) || []), e.med]);
+    }
+    const cur = now.ci.slice(0, 7), own = Math.round(med(months.get(cur)));
+    const nr = m => +m.slice(0, 4) * 12 + +m.slice(5, 7);
+    const name = m => I18n.date(m + '-15T12:00:00', { month: 'long', year: 'numeric' });
+    return [...months.keys()].filter(m => m !== cur)
+      .sort((a, b) => Math.abs(nr(a) - nr(cur)) - Math.abs(nr(b) - nr(cur)) || a.localeCompare(b)).slice(0, 3).sort()
+      .map(m => {
+        const other = Math.round(med(months.get(m))), pct = Math.round((own / other - 1) * 100);
+        return tr(pct > 0 ? 'extras.month.dear' : pct < 0 ? 'extras.month.cheap' : 'extras.month.same',
+          { month: name(cur), other: name(m), pct: Math.abs(pct), a: money(own, now.cur), b: money(other, now.cur), na: months.get(cur).length, nb: months.get(m).length });
+      });
   }
   // Alles für den Abschnitt „Mehr zu dieser Seite“
 
   // „Seit deinem letzten Besuch“: Vergleich der Trefferliste dieser Suche mit dem Stand des vorigen Besuchs (alles lokal).
   // entry: { base: {id:[preis,isTotal]}|null, basePages, baseAt, cur: {...}, curPages, curAt }. Ein neuer Besuch beginnt nach 30 Minuten Pause.
   // „Verschwunden“ nur, wenn heute mindestens so viele Seiten offen waren wie damals (sonst fehlen die Treffer nur, weil du nicht geblättert hast).
-  const VISIT_GAP = 30 * 60e3, VISIT_MAX = 12;
+  const VISIT_GAP = C.VISIT_WINDOW_MS, VISIT_MAX = 12;
   function sinceLastVisit(entry, listings, pages = 1, now = Date.now()) {
     const cur = {};
     for (const l of listings || []) if (l?.id) cur[l.id] = [l.totalPrice ?? null, !!l.isTotal];
@@ -765,9 +1165,6 @@
   function pageInsights(list, top, ctx = {}, opt = {}) {
     const lines = [];
     const add = x => { if (x) lines.push(typeof x === 'string' ? x : x.text); };
-    add(totalSwitchHint(list, ctx.nights));
-    add(mixedUnits(opt.pool));
-    add(priceAnchor(list, ctx));
     add(budgetRest(top[0], ctx));
     add(budgetLever(list, ctx));
     cheapTwins(top, list).forEach(add);
@@ -779,9 +1176,9 @@
     add(stopPaging(opt.pool, list, top));
     add(mapCorner(list, top));
     (opt.history || []).forEach(add);
-    add(cancelTradeoff(top, ctx.known));
+    add(cancelTradeoff(top, ctx.known, opt.checkin));
     add(opt.lastYear);
-    if (opt.listings) add(robustness(opt.listings, ctx, top.map(l => l.id)));
+    if (opt.listings) add(robustness(opt.listings, ctx, top.map(l => l.id), opt.pick));
     return lines;
   }
 
@@ -798,13 +1195,41 @@
   }
   // Merkliste eines Freundes (Text aus „Merkliste kopieren“): Unterkunfts-Ids einsammeln
   function friendIds(text) { return [...new Set([...S(text).matchAll(/\/(?:rooms\/(?:[a-z]+\/)?|luxury\/listing\/)(\d+)/g)].map(m => m[1]))]; }
+  // R7-645: aufeinanderfolgende gebuchte Etappen: passen Check-out, Fahrzeit und Check-in zusammen?
+  // Fahrzeit nur grob (Luftlinie × 1,3 bei 70 km/h). Ohne Zeiten in den Hausregeln kein Urteil.
+  const clock = h => `${Math.floor(h)}${h % 1 ? ':' + String(Math.round(h % 1 * 60)).padStart(2, '0') : ''}`;
+  const booked = items => (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));
+  function stageLink(a, b) {
+    if (!a.booked?.checkout || a.booked.checkout !== b.booked?.checkin) return null;
+    const out = a.houseRules?.checkoutBy, from = b.houseRules?.checkinFrom ?? null;
+    let until = b.houseRules?.checkinUntil ?? null;
+    if (out == null || (from == null && until == null)) return null;
+    const closes = until; // Anzeige wie im Inserat; „16 bis 0 Uhr“ endet für den Vergleich am nächsten Tag
+    if (until != null && from != null && until <= from) until += 24;
+    const known = [a.lat, a.lon, b.lat, b.lon].every(Number.isFinite);
+    const drive = known ? Math.round(distM(a, b) * 1.3 / 70000 * 2) / 2 : null;
+    const arrive = out + (drive || 0);
+    // ohne Fahrzeit kein Urteil
+    const problem = drive == null ? null : arrive > (until ?? 24) ? 'late' : from != null && from - arrive >= 1 ? 'wait' : null;
+    const parts = [tr('extras.chain.out', { t: clock(out) }), drive == null ? tr('extras.chain.noDrive') : drive ? tr('extras.chain.drive', { h: sep(drive) }) : null,
+      from != null ? tr('extras.chain.in', { t: clock(from) }) : tr('extras.chain.until', { t: clock(closes) })].filter(Boolean);
+    const verdict = problem === 'late' ? tr('extras.chain.late', { t: clock(closes ?? 24) }) : problem === 'wait' ? tr('extras.chain.wait', { h: sep(Math.round((from - arrive) * 2) / 2) }) : drive == null ? '' : tr('extras.chain.ok');
+    return { problem, text: parts.join(', ') + (verdict ? ` (${verdict})` : '') };
+  }
+  function chainNotes(items) {
+    const b = booked(items);
+    return b.slice(1).map((next, n) => { const l = stageLink(b[n], next); return l?.problem ? `${n + 1} → ${n + 2}: ${l.text}` : null; }).filter(Boolean);
+  }
+
   // Gebuchte Etappen als Text: Reihenfolge, Daten, Preis pro Kopf, Storno-Kette, Wechselkosten (Reinigung)
   function tripsText(items) {
-    const b = (items || []).filter(i => i.booked).sort((a, c) => S(a.booked.checkin).localeCompare(S(c.booked.checkin)));
+    const b = booked(items);
     if (!b.length) return '';
     const lines = [tr('extras.trip.head')];
     let clean = 0, cleanCur = null, cleanN = 0;
     b.forEach((i, n) => {
+      const link = n ? stageLink(b[n - 1], i) : null;
+      if (link) lines.push('', tr('extras.chain.line', { x: link.text }));
       const k = i.booked, pp = k.total && k.people > 1 ? tr('extras.trip.pp', { amount: money(k.total / k.people, k.currency) }) : k.total ? ` · ${money(k.total, k.currency)}` : '';
       lines.push('', `${n + 1}. ${i.title || tr('extras.defaultTitle')}${i.locality ? ` (${i.locality})` : ''}`, `   ${tr('extras.trip.dates', { from: k.checkin || '?', to: k.checkout || '?' })}${pp}`,
         `   ${tr('extras.trip.cancel', { x: k.cancel ? (k.cancel !== 'ja' ? tr('extras.trip.freeUntil', { d: k.cancel }) : tr('extras.trip.free')) : tr('extras.trip.notFree') })}`);
@@ -815,16 +1240,45 @@
     return lines.join('\n');
   }
   // Datenauskunft: was liegt lokal?
+  // R7-726: Einstellungen mit den Beschriftungen aus dem Popup; nur gespeicherte Werte
+  function settingsText(st) {
+    const label = k => tr(k).replace(/:\s*$/, '');
+    const onOff = v => tr(v ? 'extras.store.on' : 'extras.store.off');
+    const SHOW = {
+      lang: ['popup.lang', v => (v === 'en' ? 'English' : 'Deutsch')], theme: ['popup.theme', v => tr('popup.theme.' + (['light', 'dark'].includes(v) ? v : 'auto'))],
+      fontScale: ['popup.scale', v => Math.round(v * 100) + ' %'], topN: ['popup.topN', String], panelSide: ['popup.side', v => tr(v === 'left' ? 'opts.side.left' : 'opts.side.right')],
+      showBadges: ['popup.badges', onOff], sortCards: ['popup.sortCards', onOff], hideUnfit: ['popup.hideUnfit', onOff], panelPhotos: ['popup.photos', onOff],
+      scoreOnly: ['popup.scoreOnly', onOff], blind: ['popup.blind', onOff],
+    };
+    return Object.entries(SHOW).filter(([k]) => st?.[k] != null).map(([k, [name, show]]) => `${label(name)}: ${show(st[k])}`).join(' · ');
+  }
+  const NOTE_MAX = 10;
   function storageSummary(all) {
     const ls = Object.entries(all || {}).filter(([k]) => k.startsWith('l:')).map(([, v]) => v);
     const n = f => ls.filter(f).length;
+    const noted = ls.filter(i => i.note), trip = all?.trip, quick = all?.quick || {};
+    const wishes = (quick.wishes || []).map(k => R()?.WISHES?.[k]?.label || R()?.REVIEW_WISHES?.[k]?.[0] || EXTRA_WISHES[k]?.label || k);
+    const settings = settingsText(all?.settings), struck = all?.tasteIgnore || [];
+    const SHOWN = ['settings', 'trip', 'pool', 'priceLog', 'friendPool', 'friendLikes', 'quick', 'tasteIgnore'];
+    const other = Object.keys(all || {}).filter(k => !k.startsWith('l:') && !SHOWN.includes(k)).length;
     return [
       tr('extras.store.history', { c: ls.length, up: n(i => i.vote === 1), down: n(i => i.vote === -1), notes: n(i => i.note), booked: n(i => i.booked) }),
+      ...noted.slice(0, NOTE_MAX).map(i => `📝 ${i.title || tr('popup.stay')}: ${i.note}`),
+      noted.length > NOTE_MAX ? tr('extras.store.moreNotes', { c: noted.length - NOTE_MAX }) : null,
       tr('extras.store.excerpts', { a: n(i => i.reviewTexts?.length), b: n(i => i.priceHistory?.length) }),
-      all?.trip ? tr('extras.store.trip', { city: all.trip.city || '?', c: all.trip.people?.length || 0 }) : tr('extras.store.noTrip'),
+      trip ? tr('extras.store.trip', { city: trip.city || '?', c: trip.people?.length || 0 }) : tr('extras.store.noTrip'),
+      trip?.checkin ? tr('extras.store.tripDates', { from: trip.checkin, to: trip.checkout || '?' }) : null,
+      trip?.budget ? tr('extras.store.tripBudget', { b: trip.budget }) : null,
       all?.pool ? tr('extras.store.pool', { c: (all.pool.pages || []).length }) : null,
       all?.priceLog?.length ? tr('extras.store.priceLog', { c: all.priceLog.length }) : null,
+      all?.friendPool ? tr('extras.store.friendPool', { c: Object.keys(all.friendPool.items || {}).length }) : null,
       all?.friendLikes ? tr('extras.store.friends', { c: Object.keys(all.friendLikes).length }) : null,
+      all?.partnerTaste ? tr('extras.store.partner', { c: (all.partnerTaste.items || []).length }) : null,
+      wishes.length ? tr('extras.store.wishes', { list: wishes.join(', ') }) : null,
+      quick.budgetNight ? tr('extras.store.budgetNight', { b: quick.budgetNight }) : null,
+      struck.length ? tr('extras.store.struck', { list: struck.join(', ') }) : null,
+      settings ? tr('extras.store.settings', { list: settings }) : null,
+      other ? tr('extras.store.rest', { c: other }) : null,
       tr('extras.store.local'),
     ].filter(Boolean);
   }
@@ -867,14 +1321,56 @@
   const contactLike = t => /[\w.+-]+@[\w-]+\.[a-z]{2,}|(?:\+|00)\d[\d\s()/-]{7,}\d|(?<![\w.\-/])0[1-9]\d{1,4}[\s/-]?\d{6,}(?!\d)/i.test(S(t));
   // Gastgeber hat viele Bewertungen (Bilanz für neue Inserate)
   function hostReviewCount(t) { const m = S(t).match(/(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(?:bewertungen|reviews|commentaires|evaluaciones|reseñas|recensioni)/i); return m ? +m[1].replace(/[.,]/g, '') : null; }
+  // Gesamtnote des Gastgebers („4,9 ★“, „4,90 Bewertung“); nur mit Nachkommastelle, „1 Bewertung“ ist eine Anzahl
+  function hostRating(t) { const m = S(t).match(/(?<![\d.,])([1-4][.,]\d{1,2}|5[.,]0{1,2})\s*(?:★|(?:von|out of)\s+5|sterne|stars|bewertung(?!en)|rating|durchschnittsbewertung)/i); return m ? +m[1].replace(',', '.') : null; }
+  // R7-550: Behauptet der Titel „am Strand“ oder „5 Min. zur Metro“? Dann gegen Strände und Stationen aus dem Viertel-Finder rechnen.
+  const PLACE = /(strand|beach|metro|u-?bahn|s-?bahn|subway|tube|tram|station|bahnhof|métro|metropolitana)(?![\p{L}])/.source;
+  const MIN = /(?<!\d)(\d{1,2})\s*(?:min(?:uten|utes|ute|s)?(?![\p{L}])\.?|['′])/.source;
+  const FILL = /\s*(?:(?:zu fuß|walk(?:ing)?|à pied)\s+)?(?:(?:zur|zum|zu|bis zur|bis zum|von der|vom|to|from|à la|du|al|del|a la)\s+)?(?:(?:the|der|dem)\s+)?/.source;
+  const MIN_TO = new RegExp(MIN + FILL + PLACE, 'iu');
+  const AT_BEACH = /(?<![\p{L}])(?:am strand|strandnah\w*|strandlage|direkt am meer|beachfront|on the beach|near (?:the )?beach|steps (?:to|from) (?:the )?beach)(?![\p{L}])/iu;
+  const AT_METRO = /(?<![\p{L}])(?:nahe|near|next to|direkt an der)\s+(?:der\s+|the\s+)?(?:metro|u-?bahn|subway)(?![\p{L}])/iu;
+  const BY_VEHICLE = /(?<![\p{L}])(?:auto|car|drive|driving|fahrt|fahrminuten|bus|taxi|rad|fahrrad|bike)(?![\p{L}])/iu;
+  function placeClaim(title) {
+    const s = S(title);
+    let m = s.match(MIN_TO);
+    if (m && /\d\s*(?:h|std\.?|stunden?|hours?|hrs?)\s*(?:(?:und|and)\s+)?$/i.test(s.slice(0, m.index))) return null; // „1h 5 min“ sind nicht 5 Minuten
+    if (m && !BY_VEHICLE.test(s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 12))) return { beach: /strand|beach/i.test(m[2]), claim: m[0], walk: +m[1] * 80 };
+    if ((m = s.match(AT_BEACH))) return { beach: true, claim: m[0], walk: 500 };
+    if ((m = s.match(AT_METRO))) return { beach: false, claim: m[0], walk: 400 };
+    return null;
+  }
+  // Airbnb zeigt die Lage nur auf ±500 m, dazu 500 m Spielraum: erst deutlich weiter gilt als Widerspruch.
+  // Nur nahe an einem Viertel der Reise, sonst fehlen dort die Daten und alles wirkte weit weg.
+  function locationClaim(listing, trip) {
+    const c = placeClaim(listing?.title);
+    if (!c || listing.lat == null || listing.lon == null || R().areaFor(listing, trip?.areas)?.dist == null) return null;
+    const points = (c.beach ? trip.beaches : trip.stations) || [];
+    // Nur wenn die abgefragte Fläche den ganzen Umkreis abdeckt, kann nichts Näheres außerhalb liegen
+    const limit = Math.max(1400, c.walk + 1000), [s, w, n, e] = trip.bbox || [];
+    const lat0 = +listing.lat, lon0 = +listing.lon; // JSON-LD liefert Koordinaten auch als Text
+    const dLat = limit / 111320, dLon = dLat / Math.cos(lat0 * Math.PI / 180);
+    // Gespeicherte Orte können aus einer um bis zu 0,001° anderen Fläche stammen (Cache-Schlüssel auf 3, Abfrage auf 4 Stellen gerundet)
+    const PAD = 0.0011;
+    if (!(lat0 - dLat >= s + PAD && lat0 + dLat <= n - PAD && lon0 - dLon >= w + PAD && lon0 + dLon <= e - PAD)) return null;
+    let m = Infinity;
+    for (const [lat, lon] of points) m = Math.min(m, root.StayMatchCore.distM(listing, { lat, lon }));
+    if (!Number.isFinite(m) || m <= limit) return null;
+    return tr(c.beach ? 'extras.loc.beach' : 'extras.loc.station', { claim: c.claim, km: sep(m / 1000) });
+  }
   // Storno-Preis-Abwägung: zwei fast gleich gute Top-Inserate, eines kostenlos stornierbar (von der Unterkunftsseite bekannt)
-  function cancelTradeoff(top, known) {
+  function cancelTradeoff(top, known, checkin) {
     const k = l => known?.get?.(l.id)?.cancellation?.kind || null;
     for (let i = 0; i < top.length; i++) for (let j = 0; j < top.length; j++) {
       const a = top[i], b = top[j];
       if (i === j || k(a) !== 'free' || !k(b) || k(b) === 'free' || a.rank?.stay == null || b.rank?.stay == null) continue;
       if (Math.abs(a.rank.score - b.rank.score) > 5 || a.rank.stay <= b.rank.stay) continue;
-      return tr('extras.cancelTradeoff', { i: i + 1, diff: money(a.rank.stay - b.rank.stay, a.currency), j: j + 1 });
+      // R7-516: die Frist dazu, als Tage vor der Anreise (ohne Anreise oder unlesbar: wie Airbnb sie nennt)
+      const until = known.get(a.id).cancellation.until || null;
+      const day = until && root.StayMatchReminders?.parseCancelDate(until, { checkin });
+      const n = day && /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? Math.round((Date.parse(checkin) - Date.parse(day)) / 864e5) : null;
+      const v = { i: i + 1, diff: money(a.rank.stay - b.rank.stay, a.currency), j: j + 1, n, until };
+      return tr(n > 0 ? 'extras.cancelTradeoff.days' : until ? 'extras.cancelTradeoff.until' : 'extras.cancelTradeoff', v);
     }
     return null;
   }
@@ -882,19 +1378,19 @@
   function lastYear(booked, cityPath, medNow, cur) {
     const city = decodeURIComponent(String(cityPath || '').split('/')[2] || '').split(/--|[–,]/)[0].replace(/-/g, ' ').trim().toLowerCase();
     if (!city || !medNow) return null;
-    const b = (booked || []).filter(i => i.booked && i.pricePerNight && String(i.city || i.locality || '').toLowerCase().replace(/-/g, ' ').includes(city) && (R().normCur(i.currency) || '€') === cur && i.booked.checkin)
+    const b = (booked || []).filter(i => i.booked && i.pricePerNight && String(i.city || i.locality || '').toLowerCase().replace(/-/g, ' ').includes(city) && (R().normCur(i.currency) || '€') === (cur || '€') && i.booked.checkin)
       .sort((x, y) => S(y.booked.checkin).localeCompare(S(x.booked.checkin)))[0];
     return b ? tr('extras.lastYear', { ci: b.booked.checkin, p: money(b.pricePerNight, b.currency), m: money(medNow, cur) }) : null;
   }
 
   root.StayMatchExtras = {
-    claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, hostReviewCount, cancelTradeoff, lastYear,
-    linkCheck, friendIds, tripsText, storageSummary,
-    priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, soloAlternative, outlierPick, stopPaging, mapCorner,
-    budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
-    advanceText,
+    claimConflicts, lastMinute, discountHonesty, subRatings, subRatingNotes, contactLike, locationClaim, hostReviewCount, hostRating, cancelTradeoff, lastYear,
+    linkCheck, friendIds, tripsText, chainNotes, storageSummary,
+    priceAnchor, whyNotFirst, budgetLever, cheapTwins, robustness, gapToFirst, discountThreshold, shiftLinks, filterSuggestion, planB, soloAlternative, outlierPick, stopPaging, mapCorner,
+    budgetRest, starPrice, totalSwitchHint, mixedUnits, twoFlats, priceHistoryNotes, logPrice, priceTimeline, monthCompare, pageInsights, sinceLastVisit, visitStore, visitText, VISIT_GAP, mainCurrency, pageCurrency,
+    advanceText, parseStays, payBy,
     deposit, extraGuestFee, extraGuestCost, onSiteCosts, checkoutChores, fees, feeShare, parkingInfo, diningSeats, dishesFor, bedWidth, area, floorInfo,
-    features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength,
-    roomExtras, roomNotes, isColdSeason, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
+    features, coffee, kitchenLevel, minAge, petLimits, petFee, allergy, ruleCount, hostExtra, license, greenClaims, superlatives, dayLength, brightNights, climateNeed, inMountains,
+    roomExtras, noiseSpots, wifiMbps, roomNotes, locationNote, personPlaces, ownPlaces, ASSISTANCE_ARTICLE, assistance, plugInfo, isColdSeason, isSummer, EXTRA_WISHES, PROFILES, wishesFromSentence, FEATURES, money, _R: R,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
