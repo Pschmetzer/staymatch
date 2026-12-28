@@ -433,7 +433,7 @@
     for (const l of ranked) if (fl[l.id]?.length) { const line = t('search.friendLikes', { names: fl[l.id].join(', '), n: fl[l.id].length }); l.rank.info.push(line); (l.rank.src ||= {})[line] = 'note'; }
     for (const l of ranked) if (friendIds.has(l.id)) l.rank.info.push(t('search.friendPool.item'));
     const centre = mapCentre(location.href);
-    if (centre) for (const l of ranked) if (l.lat != null && l.lon != null) l.rank.info.push(t('search.mapDistance', { km: I18n.dec((window.StayMatchCore.distM(centre, l) / 1000).toFixed(1)) }));
+    if (centre) for (const l of ranked) if (l.lat != null && l.lon != null) l.rank.info.push(t('search.mapDistance', { d: I18n.far(window.StayMatchCore.distM(centre, l)) }));
     // R7 E: Zähler „heute bewertet“ fürs Popup (nur Zahlen, nie gesendet)
     if (!(settings.pauseUntil > Date.now())) {
       const day = new Date().toISOString().slice(0, 10), st = stored.stats?.day === day ? stored.stats : { day, rated: 0, opened: 0, ids: [] };
@@ -733,6 +733,12 @@
   }
   const lineList = lines => h('ul', {}, lines.map(x => h('li', { class: x.cls || null, title: x.text === t('rank.proHost') ? tip('proHost') : null }, SMC.sourceIcon(x.src), SMC.warnText(x.text), x.scam ? [' ', SMC.scamHelp()] : null)));
 
+  // R6-37: Lagezeile wie bei Hotels. Nur mit Koordinaten (sonst dist null); Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
+  function distanceLine(area) {
+    if (area?.dist == null) return null;
+    const m = Math.round(area.dist / 50) * 50;
+    return h('div', { class: 'muted dist' }, t('search.distance', { d: m >= 1000 ? I18n.far(area.dist) : I18n.dist(m), name: area.name }));
+  }
   // R7-496: bei 1 bis 2 Nächten der Fixkosten-Anteil; kleine Fixgebühr (bis 10 %) hervorgehoben. Ab 25 % warnt schon die Wertung.
   function feeLine(l, nights) {
     const share = l.rank.feeShare;
@@ -986,7 +992,7 @@
       }, chip(`${{ quiet: '🤫', clean: '🧽', wifi: '📶', aircon: '🌬️', stairs: '🪜', bed: '🛌', asListed: '📸' }[k]} ${w[0]}`)))),
       moreWishes,
       quick.wishes.some(k => R.WISHES[k] || R.REVIEW_WISHES[k]) ? h('div', { role: 'group', 'aria-label': t('search.must.aria'), class: 'muted' }, t('search.must.label'),
-        quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]).map(k => { const cb = h('input', { type: 'checkbox', checked: musts().includes(k) ? '' : null }); cb.onchange = () => setQuickLater({ must: cb.checked ? [...musts(), k] : musts().filter(x => x !== k) }); return h('label', { style: 'display:inline-block;margin-left:8px' }, cb, ' ', wishName(k)); })) : null,
+        quick.wishes.filter(k => R.WISHES[k] || R.REVIEW_WISHES[k]).map(k => { const cb = h('input', { type: 'checkbox', checked: musts().includes(k) ? '' : null }); cb.onchange = () => setQuickLater({ must: cb.checked ? [...musts(), k] : musts().filter(x => x !== k) }); return h('label', { style: 'display:inline-block;margin-inline-start:8px' }, cb, ' ', wishName(k)); })) : null,
       h('div', { class: 'chips', role: 'group', 'aria-label': t('search.filters.aria') }, FILTER_KEYS.map(k => h('button', {
         class: filters[k] ? 'on' : '', 'aria-pressed': String(!!filters[k]),
         // R7: aria-disabled statt disabled: bleibt fokussierbar, die Erklärung ist per aria-describedby erreichbar

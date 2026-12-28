@@ -829,7 +829,7 @@
       fs?.score != null ? h('div', {}, h('b', { class: 'pill', style: `background:${SMC.scoreColor(fs.score)}` }, t('room.score', { score: fs.score })), ` · ${R.scoreWord(fs.score)}`, t('room.score.tail'), (fs.why || []).length ? ` · ${fs.why.slice(0, 2).join(' · ')}` : '') : null,
       fs?.score == null && ctx.here ? h('div', {}, h('b', {}, t('room.score', { score: ctx.here.score })), ` · ${R.scoreWord(ctx.here.score)}`, t('room.score.here'), ctx.here.why.length ? ` · ${ctx.here.why.slice(0, 2).join(' · ')}` : '',
         ctx.here.coverage.have < ctx.here.coverage.of ? h('div', { class: 'muted' }, t('search.coverage', { have: ctx.here.coverage.have, of: ctx.here.coverage.of })) : null) : null,
-      ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { km: I18n.dec((ctx.centreM / 1000).toFixed(1)) })) : null,
+      ctx.centreM != null ? h('div', { class: 'muted' }, t('search.mapDistance', { d: I18n.far(ctx.centreM) })) : null,
       ctx.paused ? h('div', { class: 'muted', role: 'status' }, t('room.paused')) : null,
       // R6-101: stiller Hinweis, welche Abschnitte nicht gelesen wurden (kein Alarm: Airbnb lädt manches erst beim Scrollen)
       ctx.unread?.length ? h('div', { class: 'muted' }, t('room.unread', { list: ctx.unread.map(k => t('room.unread.' + k)).join(', ') })) : null,
