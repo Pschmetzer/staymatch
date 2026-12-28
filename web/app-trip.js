@@ -120,11 +120,14 @@
   const stay = () => ({ from: $('checkin').value, to: $('checkout').value });
   const key = () => { const d = A.data(), s = stay(); return d ? `${d.q}|${s.from}|${s.to}` : ''; };
   const line = (text, cls) => Object.assign(document.createElement('p'), { textContent: text, className: cls || '' });
+  // Sagt dem Regenplan (app-reise.js), ob das geladene Wetter nass ist; null nimmt den Hinweis zurück
+  const announceRain = detail => dispatchEvent(new CustomEvent('staymatch:rain', { detail }));
 
   async function load() {
     const d = A.data(), v = A.view(), s = stay(), k = key(), id = ++seq, out = $('tripOut');
     if (!d || !v || !s.from || !(s.to > s.from)) return;
     $('tripGo').disabled = true; out.replaceChildren(line(t('Lädt …'), 'muted'));
+    let rain = null;
     const lines = [], days = holidays(d, s.from, s.to).then(list => {
       if (!list.length) return line(t('Keine landesweiten Feiertage in diesem Zeitraum.'));
       const fmt = new Intl.DateTimeFormat(window.StayMatchI18n.locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -135,6 +138,7 @@
       const w = weatherSummary(await getJson(q.url));
       if (!w) throw new Error('leer');
       const values = { wet: w.wet, days: w.days, t: w.tmax, year: q.year };
+      if (w.rainy) rain = { wet: w.wet, days: w.days, year: q.year };
       lines.push(line(q.past ? t('So war es {year} in diesen Tagen: an {wet} von {days} Tagen Regen, tagsüber im Schnitt {t} °C. Eine Vorhersage gibt es erst rund zwei Wochen vorher.', values)
         : t('Vorhersage: an {wet} von {days} Tagen Regen, tagsüber im Schnitt {t} °C.', values)));
       const best = w.rainy && indoorBest(v.ranked, v.pois, v.r);
@@ -143,6 +147,7 @@
     lines.push(await days);
     if (id !== seq) return; // Stadt oder Daten haben sich geändert
     $('tripGo').disabled = false; out.replaceChildren(...lines);
+    announceRain(rain);
   }
   $('tripGo').onclick = load;
 
@@ -158,7 +163,7 @@
     const k = key();
     drawEvents();
     if (k === shown) return;
-    shown = k; seq++; $('tripGo').disabled = false; $('tripOut').replaceChildren();
+    shown = k; seq++; $('tripGo').disabled = false; $('tripOut').replaceChildren(); announceRain(null);
   }
   addEventListener('staymatch:render', () => { try { sync(); } catch (e) { console.debug(e); } });
   for (const id of ['checkin', 'checkout']) $(id).addEventListener('change', () => sync());

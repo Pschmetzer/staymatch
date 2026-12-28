@@ -36,7 +36,7 @@ Reine Stimmungsbilder, KI-generiert, `alt=""`. Der Laptop-Bildschirm zeigt keine
 ## Helle Fotos und Städtebilder: Ersatz-Prompts
 Die Original-Prompts dieser Bilder (10.11.2026, Lumina, GPT Image 2.5 Sunburst) wurden nicht festgehalten. Die Prompts unten sind **nachträglich nach den vorhandenen Bildern geschrieben**. Damit lässt sich ein ähnliches Bild neu erzeugen, nicht dasselbe. Wer ein Bild neu erzeugt, ersetzt die Zeile durch den verwendeten Prompt.
 
-Helle Fotos: 16:9, je 1280 und 640 px breit als WebP und JPG, jede Datei unter 150 KB. Städtebilder: als `<stadt>.webp` 680×512 und `<stadt>-340.webp` in halber Breite.
+Helle Fotos: 16:9, je 1280 und 640 px breit als WebP, jede Datei unter 150 KB. Städtebilder: als `<stadt>.webp` 680×512 und `<stadt>-340.webp` in halber Breite.
 
 | Platz | Datei | Ersatz-Prompt |
 |---|---|---|
