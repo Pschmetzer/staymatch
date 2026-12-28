@@ -2,11 +2,26 @@
 
 > Findet Stadtviertel, die zu einer Reisegruppe passen, aus OpenStreetMap-Daten (ODbL). Die Werte sind Schätzungen aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden.
 
+StayMatch ist kostenlos, Open Source (MIT) und ohne Konto: eine Chrome-Erweiterung, die Unterkünfte auf der Airbnb-Suchseite bewertet, und ein Viertel-Finder im Browser.
+
+## Zahlen
+- Städte mit vorberechneten Daten: 18
+- Reisetypen auf den Stadtseiten: 5; im Viertel-Finder wählbar: 16
+- Umkreis je Viertel: 800 m
+
 ## Seiten
 - [Viertel-Finder](https://staymatch.pro/app): eigene Gruppe und Wünsche, im Browser gerechnet
+- [Methodik](https://staymatch.pro/methodik) ([English](https://staymatch.pro/en/methodology)): Gewichte, Umkreise, Datenstand
+- [Chrome-Erweiterung als ZIP](https://staymatch.pro/staymatch-plugin.zip)
 - [Städteübersicht](https://staymatch.pro/staedte)
 - [Städtevergleich](https://staymatch.pro/vergleich)
 - [Datenschutz](https://staymatch.pro/datenschutz)
+- [Erweiterungen für die Unterkunftssuche im Vergleich](https://staymatch.pro/werkzeugvergleich) ([English](https://staymatch.pro/en/compare-tools))
+- [Arbeitsblatt: Wohin auf Klassenfahrt?](https://staymatch.pro/arbeitsblatt-fairness) ([English](https://staymatch.pro/en/worksheet-fairness))
+- [Beste Reisezeit je Stadt](https://staymatch.pro/reisezeit) ([English](https://staymatch.pro/en/when-to-go))
+- [Airbnb-Begriffe erklärt](https://staymatch.pro/glossar) ([English](https://staymatch.pro/en/glossary))
+- [Checkliste vor der Buchung](https://staymatch.pro/checkliste) ([English](https://staymatch.pro/en/checklist))
+- [Warum die Mehrheit nicht gewinnen sollte](https://staymatch.pro/mehrheit) ([English](https://staymatch.pro/en/majority))
 
 ## Städte (beste Viertel je Reisetyp)
 - [Amsterdam](https://staymatch.pro/staedte/amsterdam) ([English](https://staymatch.pro/en/cities/amsterdam)), Datenstand 2026-11-13

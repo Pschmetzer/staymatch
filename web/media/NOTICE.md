@@ -1,4 +1,4 @@
-## Fotos der Startseite (media/*.webp, media/*.jpg)
+## Fotos der Startseite (media/*.webp)
 KI-generiert mit BytePlus Lumina (GPT Image 2.5), November 2026. Reine Stimmungsbilder ohne erkennbare Personen, Marken oder Schrift. Prompts: LUMINA-PROMPTS.md im Repo.
 
 ## Städtebilder (media/staedte/)
@@ -8,3 +8,7 @@ KI-generiert mit BytePlus Lumina (GPT Image 2.5), November 2026, für die helle 
 
 ## Nutzungsbedingungen
 [BytePlus ModelArk: Terms and Conditions](https://docs.byteplus.com/en/docs/ModelArk/Terms_and_Conditions) (siehe auch THIRD_PARTY.md).
+
+`demo/finder*.webp` sind echte Screenshots des Viertel-Finders (Vorab-Daten Barcelona, © OpenStreetMap-Mitwirkende, erfundene Mitreisende, 26.12.2026).
+
+`demo/` ist keine KI: echte Aufnahmen der Erweiterung in Chromium, auf einer selbst gebauten Beispielseite mit erfundenen Unterkünften (25.12.2026). `demo/hero*` zeigt dieselbe Erweiterung auf einer Beispielseite (`scripts/hero-video.mjs`).

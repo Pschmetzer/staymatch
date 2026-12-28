@@ -6,13 +6,16 @@
 set -e
 cd "$(dirname "$0")/.."
 
-# Nur sauberer Stand, der nicht hinter origin/main liegt
+# Nur sauberer Stand, der genau den Commits auf origin/main entspricht (nichts fehlt, nichts Unveröffentlichtes)
 if [ -n "$(git status --porcelain)" ]; then
   echo "Abbruch: ungesicherte Änderungen. Erst committen oder verwerfen." >&2; exit 1
 fi
 git fetch -q origin
 if [ "$(git rev-list --count HEAD..origin/main)" -gt 0 ]; then
   echo "Abbruch: dieser Stand liegt hinter origin/main. Erst aktualisieren." >&2; exit 1
+fi
+if [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
+  echo "Abbruch: dieser Stand hat Commits, die nicht auf origin/main sind. Erst pushen und mergen." >&2; exit 1
 fi
 
 # Kein Platzhalter-Impressum veröffentlichen. Nur im Notfall: SKIP_IMPRESSUM_CHECK=1
@@ -54,7 +57,7 @@ fail() {
 }
 
 echo "→ Smoke-Test $SITE"
-for p in / /en /app /en/app /datenschutz /impressum /staedte/rom /sitemap.xml /robots.txt /staymatch-plugin.zip.sha256; do
+for p in / /en /app /en/app /datenschutz /impressum /staedte/rom /staedte/berlin /sitemap.xml /robots.txt /.well-known/security.txt /staymatch-plugin.zip.sha256; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$p") || code=000
   [ "$code" = 200 ] || fail "$p liefert $code (erwartet 200)"
 done
@@ -75,6 +78,13 @@ done
 # Build-Ausgang: JS/CSS-Verweise tragen ?v= (sonst wäre immutable gefährlich)
 curl -s "$SITE/" | grep -q 'site\.css?v=' || fail "Startseite verweist nicht auf site.css?v= (wurde dist/ deployt?)"
 curl -s "$SITE/app" | grep -q 'app\.js?v=' || fail "/app verweist nicht auf app.js?v= (wurde dist/ deployt?)"
+
+# R7-268: Live-HTML, robots.txt und Sitemap müssen die kanonische Adresse nennen, sonst liegt ein veralteter Stand live
+CANON=https://staymatch.pro
+curl -s "$SITE/" | grep -qF "canonical\" href=\"$CANON/\"" || fail "Startseite nennt nicht $CANON/ als canonical"
+curl -s "$SITE/robots.txt" | tr -d '\r' | grep -qxF "Sitemap: $CANON/sitemap.xml" || fail "robots.txt nennt nicht $CANON/sitemap.xml"
+locs=$(curl -s "$SITE/sitemap.xml" | grep -o '<loc>[^<]*</loc>') || fail "sitemap.xml enthält keine <loc>-Einträge"
+printf '%s\n' "$locs" | grep -qv "^<loc>$CANON/" && fail "sitemap.xml nennt eine andere Adresse als $CANON"
 
 want=$(node -p "require('./extension/manifest.json').version")
 zip=$(mktemp); trap 'rm -f "$zip"' EXIT # unzip braucht eine Datei, keine Pipe

@@ -41,7 +41,7 @@ test('R7E Hinweise: neues Konto mit vielen Inseraten, hell/dunkel, Ohrstöpsel o
 test('R7E Suchseite: Profil-Klick, Chip-Quellen, Kamin nur im Winter, Ansage mit Zusammenfassung, Vorlesen-Knopf', { skip }, async () => {
   const chrome = chromeMock({ quick: { budgetNight: 150 } });
   const { doc, w } = makePage({ body: searchBody(), chrome, url: 'https://www.airbnb.de/s/Barcelona/homes?checkin=2026-07-01&checkout=2026-07-05&adults=4' });
-  w.speechSynthesis = { cancel() {}, speak(u) { w.__spoken = u.text; } };
+  w.speechSynthesis = { getVoices: () => [{ lang: 'de-DE', localService: true }], cancel() {}, speak(u) { w.__spoken = u.text; } };
   w.SpeechSynthesisUtterance = function (t) { this.text = t; };
   const box = await until(() => shadow(doc, 'sm-search')?.querySelector('.box'));
   const btns = [...box.querySelectorAll('button')];
@@ -88,7 +88,9 @@ test('R7E ±1 Person gilt nur für dieselbe Suche und steht sichtbar im Kopf', {
 
 test('R7E Popup: „diese reise“ löscht nur Reise, Sammlung, letzte Suche und Unterkünfte mit diesem Anreisedatum; KI-Status ehrlich', { skip }, async () => {
   const chrome = chromeMock({ trip: { checkin: '2026-05-01', city: 'Rom' }, pool: { x: 1 }, lastSearch: { top: [] }, settings: { theme: 'dark' },
-    'l:1': { id: '1', checkin: '2026-05-01' }, 'l:2': { id: '2', checkin: '2026-08-01' }, 'l:3': { id: '3' } });
+    'l:1': { id: '1', checkin: '2026-05-01' }, 'l:2': { id: '2', checkin: '2026-08-01' }, 'l:3': { id: '3' },
+    priceLog: [{ path: '/s/Rom', ci: '2026-05-01' }, { path: '/s/Wien', ci: '2026-08-01' }],
+    visits: { 'https://www.airbnb.de/s/Rom/homes?checkin=2026-05-01&checkout=2026-05-04': {}, 'https://www.airbnb.de/s/Wien/homes?checkin=2026-08-01': {} } });
   const dom = new D.JSDOM(fs.readFileSync(path.join(D.EXT, 'popup.html'), 'utf8').replace(/<script[^>]*><\/script>/g, ''), { runScripts: 'outside-only', url: 'chrome-extension://x/popup.html' });
   const w = dom.window; w.chrome = chrome; D.track(w);
   w.eval(D.src('core.js')); w.eval(D.src('rank.js')); w.eval(D.src('extras.js')); w.eval(D.src('import.js')); w.eval(D.src('popup.js'));
@@ -100,6 +102,9 @@ test('R7E Popup: „diese reise“ löscht nur Reise, Sammlung, letzte Suche und
   await until(() => !('trip' in chrome.data));
   for (const k of ['trip', 'pool', 'lastSearch', 'l:1']) assert.ok(!(k in chrome.data), k);
   for (const k of ['l:2', 'l:3', 'settings']) assert.ok(k in chrome.data, k);
+  // R7-728: Preisverlauf und Besuchsstand anderer Reisen bleiben
+  assert.deepEqual(chrome.data.priceLog.map(e => e.path), ['/s/Wien']);
+  assert.deepEqual(Object.keys(chrome.data.visits), ['https://www.airbnb.de/s/Wien/homes?checkin=2026-08-01']);
 });
 
 test('Nr. 183/184 Betten-Check: zu wenige Schlafplätze warnen, Sofa nur als Hinweis, ohne gelesene Betten still', () => {
@@ -113,12 +118,15 @@ test('Nr. 183/184 Betten-Check: zu wenige Schlafplätze warnen, Sofa nur als Hin
   assert.ok(!X.roomNotes(x, { people: 4, sleeps: 4, bedKinds: { double: 2 } }).warn.concat(X.roomNotes(x, { people: 4 }).warn).some(w => /Betten-Check/.test(w)));
 });
 
-test('Nr. 186 Hausregel „keine Partys“: Warnung für Party-Gruppen, Hinweis bei Minderheit, nichts ohne Party-Leute', () => {
+test('Nr. 186/408: „keine Partys“ gilt überall und ist nur ein Hinweis; Ruhezeiten warnen die Party-Gruppe', () => {
   const x = X.roomExtras({});
-  assert.ok(X.roomNotes(x, { people: 4, noParties: true, partyPeople: 3 }).warn.some(w => /keine Partys/.test(w)));
-  const few = X.roomNotes(x, { people: 6, noParties: true, partyPeople: 1 });
-  assert.ok(!few.warn.some(w => /keine Partys/.test(w)) && few.info.some(w => /keine Partys/.test(w)));
-  const none = X.roomNotes(x, { people: 4, noParties: true, partyPeople: 0 });
-  assert.ok(![...none.warn, ...none.info].some(w => /keine Partys/.test(w)));
-  assert.ok(![...X.roomNotes(x, { people: 4, partyPeople: 4 }).warn].some(w => /keine Partys/.test(w)));
+  const all = X.roomNotes(x, { people: 4, noParties: true, partyPeople: 3 });
+  assert.ok(!all.warn.some(w => /Keine Partys/.test(w)) && all.info.some(w => /Keine Partys.*allen Unterkünften/.test(w)));
+  const none = X.roomNotes(x, { people: 4, noParties: true, partyPeople: 0, quietHours: { from: 22, to: 8 } });
+  assert.ok(![...none.warn, ...none.info].some(w => /Partys|gefeiert/.test(w)));
+  assert.ok(X.roomNotes(x, { people: 4, partyPeople: 3, quietHours: { from: 22, to: 8 } }).warn.some(w => /Ruhe 22–8 Uhr/.test(w)));
+  assert.ok(X.roomNotes(x, { people: 4, partyPeople: 3, quietHours: true }).warn.some(w => /Ruhezeiten/.test(w)));
+  const few = X.roomNotes(x, { people: 6, partyPeople: 1, quietHours: { from: 22, to: 8 } });
+  assert.ok(!few.warn.some(w => /Ruhe/.test(w)) && few.info.some(w => /Ruhe 22–8/.test(w)));
+  assert.ok(![...X.roomNotes(x, { people: 4, partyPeople: 4, quietHours: false }).warn].some(w => /Ruhe/.test(w)));
 });
