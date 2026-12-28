@@ -47,7 +47,7 @@ test('Erklärung: was fehlt oder stört', () => {
   const norm = { party: 0.9, chill: 0.1, sights: 0.5, food: 0.5, transit: 0.5 };
   const counts = { party: 90, chill: 2, sights: 10, food: 20, transit: 5 };
   const missing = SM.weakness(norm, counts, SM.PRESETS.nature.w);
-  assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chillen/);
+  assert.equal(missing.kind, 'missing'); assert.match(missing.label, /Chill/);
   const toomuch = SM.weakness({ ...norm, chill: 1 }, counts, { party: -1, chill: 0.2 });
   assert.equal(toomuch.kind, 'toomuch'); assert.match(toomuch.label, /Barszene/);
 });
@@ -67,21 +67,22 @@ test('Runde-5-Presets: Gewichte für jede Kategorie, aus Text erkannt', () => {
 // Eingefroren: so sieht die Abfrage aus (bei neuen Kategorien bewusst anpassen, dann Städte neu vorladen)
 test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () => {
   const b = '41.3170,2.0770,41.4580,2.2280';
-  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,wikidata,"name:de","name:en",fee,stars,website;true;"|")][timeout:90];(
+  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,"diet:vegan","diet:vegetarian",smoking,lgbtq,wikidata,"name:de","name:en",fee,stars,website;true;"|")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter|borough|square)$"](${b});
     nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|library|university)$"](${b});
     nwr["leisure"~"^(park|garden|spa|fitness_centre|sports_centre|playground|golf_course)$"](${b});
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel|apartment|guest_house|hotel)$"](${b});
-    nwr["historic"~"^(monument|castle|memorial|ruins)$"](${b});
+    nwr["historic"~"^(monument|castle|memorial|ruins|palace)$"](${b});
     nwr["natural"="beach"](${b});
     node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
     node["public_transport"="station"](${b});
     nwr["shop"~"^(mall|department_store|jewelry|fashion|boutique|supermarket|bakery|laundry)$"](${b});
     nwr["highway"="pedestrian"](${b});
     nwr["playground"~"^(splash_pad|water)$"](${b});
+    nwr["amenity"="place_of_worship"]["wikidata"](${b});
   );out center qt;`;
   assert.equal(C.overpassQuery([41.317, 2.077, 41.458, 2.228]), old);
-  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'highway', 'playground', 'opening_hours', 'wheelchair', 'dog', 'wikidata', 'name:de', 'name:en', 'fee', 'stars', 'website']);
+  assert.deepEqual(C.FIELDS, ['lat', 'lon', 'place', 'name', 'amenity', 'leisure', 'tourism', 'historic', 'natural', 'railway', 'public_transport', 'shop', 'highway', 'playground', 'opening_hours', 'wheelchair', 'dog', 'diet:vegan', 'diet:vegetarian', 'smoking', 'lgbtq', 'wikidata', 'name:de', 'name:en', 'fee', 'stars', 'website']);
 });
 
 test('Nominatim-URL wie vorher (Web-App ohne, Prefetch mit accept-language)', () => {
@@ -131,4 +132,15 @@ test('i18n: t() ersetzt Platzhalter, unbekannter Schlüssel bleibt', () => {
   I.DICT.de['x.test'] = '{n} Viertel';
   assert.equal(I.t('x.test', { n: 3 }), '3 Viertel');
   delete I.DICT.de['x.test'];
+});
+
+test('IDEEN 540: jeder Tag jeder Kategorie steht in der Overpass-Abfrage', () => {
+  const q = C.overpassQuery([1, 2, 3, 4]);
+  const keys = C.OSM_KEYS.map(([k]) => k);
+  for (const [name, cat] of Object.entries(C.CATEGORIES)) {
+    for (const [k, v] of cat.tags) {
+      assert.ok(keys.includes(k), `${name}: Schlüssel „${k}“ fehlt in OSM_KEYS`);
+      assert.match(q, new RegExp(`\\["${k}"(="${v}"\\]|~"\\^\\([^"]*\\b${v}\\b)`), `${name}: ${k}=${v}`);
+    }
+  }
 });

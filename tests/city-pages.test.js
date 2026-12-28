@@ -25,7 +25,9 @@ test('Stadtseite: Titel, canonical, ODbL-Hinweis, keine Fremdhosts außer OSM-Li
     assert.ok(n >= 20 && n <= 25, f + `: 5 Typen × bis zu 5 Viertel, gefunden ${n}`);
     assert.ok(![...h.matchAll(/<script[^>]*>/gi)].some(m => !m[0].includes('application/ld+json') && !m[0].includes('src="/theme-legal.js"')), f + ' nur JSON-LD und das eigene Theme-Skript');
     const hosts = new Set([...h.matchAll(/https?:\/\/([^/"' ]+)/g)].map(m => m[1]));
-    for (const x of hosts) assert.ok(['staymatch.pro', 'opendatacommons.org', 'www.openstreetmap.org', 'www.airbnb.de', 'schema.org'].includes(x), `${f}: Fremdhost ${x}`);
+    // github.com nur als Link zur Vorlage der Stadt-Patenschaft (R7-733)
+    for (const m of h.matchAll(/https:\/\/github\.com[^"]*/g)) assert.equal(m[0], 'https://github.com/Pschmetzer/staymatch/issues/new?template=stadt-pate.yml', f);
+    for (const x of hosts) assert.ok(['staymatch.pro', 'opendatacommons.org', 'www.openstreetmap.org', 'www.airbnb.de', 'schema.org', 'github.com'].includes(x), `${f}: Fremdhost ${x}`);
   }
 });
 
@@ -50,4 +52,19 @@ test('Stadtseiten und Übersicht: kein Inline-<style>, Regeln stehen in legal.cs
   const pages = ['staedte', 'en/cities'].flatMap((d) => fs.readdirSync(path.join(web, d)).map((f) => `${d}/${f}`)).concat('staedte.html', 'en/cities.html');
   for (const f of pages) assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), /<style|\sstyle=/, f);
   assert.match(fs.readFileSync(path.join(web, 'legal.css'), 'utf8'), /\.stadt \.bars\{/);
+});
+
+test('Stadt-Patenschaft: Einladung ohne Eintrag, Name (maskiert) mit Eintrag, nur bekannte Städte (R7-733)', async () => {
+  const { renderPage, renderPageEn } = await import(require('node:url').pathToFileURL(gen));
+  const d = JSON.parse(fs.readFileSync(path.join(root, 'web', 'data', 'lissabon.json'), 'utf8'));
+  const pate = (h) => /<p id="pate">.*?<\/p>/.exec(h)[0];
+  assert.match(pate(renderPage('lissabon.json', d, { patrons: {} })), /Stadt-Patenschaft übernehmen/);
+  assert.match(pate(renderPageEn('lissabon.json', d, { patrons: {} })), /city patron/);
+  const patrons = { lissabon: { name: 'A <B>', since: '2027-01' } };
+  assert.match(pate(renderPage('lissabon.json', d, { patrons })), /<b>A &lt;B&gt;<\/b> \(Patenschaft seit 01\.2027\)/);
+  assert.match(pate(renderPageEn('lissabon.json', d, { patrons })), /<b>A &lt;B&gt;<\/b>.*since 2027-01/);
+  for (const [key, p] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'city-patrons.json'), 'utf8')))) {
+    assert.ok(fs.existsSync(path.join(root, 'web', 'data', key + '.json')), key);
+    assert.ok(p.name && /^\d{4}-\d{2}$/.test(p.since), key);
+  }
 });
