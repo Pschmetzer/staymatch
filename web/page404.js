@@ -17,7 +17,7 @@
   }
   // Ausweg für alle: Links zu den Stadtseiten, englisch unter /en/cities
   const cities = { amsterdam: 'Amsterdam', antwerpen: 'Antwerpen', barcelona: 'Barcelona', berlin: 'Berlin', bologna: 'Bologna', brussel: 'Brüssel', budapest: 'Budapest', lissabon: 'Lissabon', madrid: 'Madrid', malaga: 'Málaga', palma: 'Palma', paris: 'Paris', prag: 'Prag', rom: 'Rom', salzburg: 'Salzburg', warschau: 'Warschau', wien: 'Wien', zurich: 'Zürich' };
-  const english = { antwerpen: ['antwerp', 'Antwerp'], brussel: ['brussels', 'Brussels'], lissabon: ['lisbon', 'Lisbon'], prag: ['prague', 'Prague'], rom: ['rome', 'Rome'], warschau: ['warsaw', 'Warsaw'], wien: ['vienna', 'Vienna'], zurich: ['zurich', 'Zurich'] };
+  const english = { antwerpen: ['antwerp', 'Antwerp'], brussel: ['brussels', 'Brussels'], lissabon: ['lisbon', 'Lisbon'], malaga: ['malaga', 'Málaga'], prag: ['prague', 'Prague'], rom: ['rome', 'Rome'], warschau: ['warsaw', 'Warsaw'], wien: ['vienna', 'Vienna'], zurich: ['zurich', 'Zurich'] };
   const link = (slug) => {
     const [path, name] = en ? english[slug] || [slug, cities[slug]] : [slug, cities[slug]];
     return Object.assign(document.createElement('a'), { href: (en ? '/en/cities/' : '/staedte/') + path, textContent: name });

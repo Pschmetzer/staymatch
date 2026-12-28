@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viertel-Quartett · StayMatch</title>
+<meta name="description" content="Jedes Viertel als Spielkarte mit Werten: sammeln, als Bild teilen. Alles im Browser, ohne Konto.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="canonical" href="https://staymatch.pro/quartett">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/legal.css?v=59ed8244">
+<link rel="stylesheet" href="/quartett.css">
+<script src="/theme-legal.js"></script>
+</head><body>
+<header class="site"><nav aria-label="StayMatch"><a class="logo" href="/">StayMatch</a></nav></header>
+<main>
+<h1>Viertel-Quartett</h1>
+<p>Jedes Viertel als Spielkarte. Die Werte gehen von 0 bis 100 und gelten <strong>innerhalb der eigenen Stadt</strong>, aus OpenStreetMap-Daten geschätzt. Deine Sammlung bleibt in diesem Browser.</p>
+<noscript><p>Das Quartett braucht JavaScript.</p></noscript>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="shared" hidden aria-labelledby="sharedHead">
+<h2 id="sharedHead">Karten aus dem Link</h2>
+<button type="button" id="takeAll">Alle sammeln</button>
+<ul class="cards" id="sharedList"></ul>
+</section>
+<section aria-labelledby="mineHead">
+<h2 id="mineHead">Meine Sammlung (<span id="count">0</span>)</h2>
+<p id="mineEmpty">Noch leer. Tippe bei einer Karte auf „Sammeln“.</p>
+<button type="button" id="shareAll" hidden>Link zur Sammlung teilen</button>
+<ul class="cards" id="mineList"></ul>
+</section>
+<section aria-labelledby="deckHead">
+<h2 id="deckHead">Karten einer Stadt</h2>
+<label>Stadt <select id="city"><option value="">wählen …</option></select></label>
+<label>Sortieren nach <select id="sort"></select></label>
+<ul class="cards" id="deckList"></ul>
+<button type="button" id="more" hidden>Mehr Karten</button>
+</section>
+</main>
+<footer>Kartendaten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL) · <a href="/datenschutz">Datenschutz</a> · <a href="/">Startseite</a> · <a href="/app">Viertel-Finder</a></footer>
+<script src="/core.js"></script>
+<script src="/i18n.js"></script>
+<script src="/scoring.js"></script>
+<script src="/quartett.js"></script>
+</body></html>

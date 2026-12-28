@@ -121,7 +121,9 @@ function weightsTable(lang) {
   const cats = Object.keys(C.CATEGORIES).filter(k => types.some(([ty]) => C.PRESETS[ty].w[k])); // „Alltag“ gehört zu keinem der gezeigten Typen
   const head = `<tr><th scope="col">${lang === 'de' ? 'Reisetyp' : 'Trip type'}</th>${cats.map(k => `<th scope="col">${esc(lang === 'de' ? C.CATEGORIES[k].label : EN_CAT[k])}</th>`).join('')}</tr>`;
   const body = types.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${cats.map(c => `<td>${C.PRESETS[k].w[c] ?? 0}</td>`).join('')}</tr>`).join('');
-  return `<div class="tw"><table><caption>${lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)'}</caption>${head}${body}</table></div>`;
+  const cap = lang === 'de' ? 'Gewichte je Reisetyp (negativ = stört)' : 'Weights per trip type (negative = a drawback)';
+  // fokussierbar, damit sich die breite Tabelle am Handy auch mit der Tastatur scrollen lässt
+  return `<div class="tw" tabindex="0" role="region" aria-label="${cap}"><table><caption>${cap}</caption>${head}${body}</table></div>`;
 }
 // Dataset-JSON-LD: bewusst ohne distribution/contentUrl, weil /data/ in robots.txt gesperrt ist; Lizenz und Quelle stehen drin
 function datasetLd(d, name, url, lang, r) {
@@ -143,6 +145,8 @@ const LEVEL_NOTES = {
 export const EN = {
   lissabon: ['Lisbon', 'lisbon'], prag: ['Prague', 'prague'], rom: ['Rome', 'rome'], wien: ['Vienna', 'vienna'],
   warschau: ['Warsaw', 'warsaw'], brussel: ['Brussels', 'brussels'], zurich: ['Zurich', 'zurich'], antwerpen: ['Antwerp', 'antwerp'], malaga: ['Málaga', 'malaga'],
+  munchen: ['Munich', 'munich'], koln: ['Cologne', 'cologne'], sevilla: ['Seville', 'seville'], florenz: ['Florence', 'florence'], venedig: ['Venice', 'venice'],
+  mailand: ['Milan', 'milan'], neapel: ['Naples', 'naples'], nizza: ['Nice', 'nice'], kopenhagen: ['Copenhagen', 'copenhagen'], krakau: ['Krakow', 'krakow'], athen: ['Athens', 'athens'], marrakesch: ['Marrakesh', 'marrakesh'],
 };
 export const enName = (key, d) => (EN[key] ? EN[key][0] : d.city);
 export const enSlug = key => (EN[key] ? EN[key][1] : key);
@@ -188,7 +192,7 @@ export function transparency(d, r, lang) {
     [de ? 'Beim Abruf verworfene Zeilen' : 'Rows discarded on download', lost],
     [de ? 'Doppelte Orts-Einträge, beim Werten entfernt' : 'Duplicate place entries removed for scoring', nf(r.duplicates, lang)],
   ];
-  return `<div class="tw"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+  return `<div class="tw" tabindex="0" role="region" aria-label="${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}"><table><caption>${de ? 'Woher die Zahlen kommen' : 'Where the numbers come from'}</caption>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
 }
 
 // Häufige Fragen: sichtbar auf der Seite und als FAQPage-JSON-LD, Antworten nur aus rankCity.
@@ -218,6 +222,19 @@ const siteHead = lang => {
   return `<a class="skip" href="#inhalt">${de ? 'Zum Inhalt springen' : 'Skip to content'}</a>
 <header class="site"><nav aria-label="${de ? 'Hauptnavigation' : 'Main navigation'}"><a class="logo" href="${de ? '/' : '/en'}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="${de ? '/app' : '/en/app'}">${de ? 'Viertel-Finder' : 'Neighborhood finder'}</a></li><li><a href="${de ? '/staedte' : '/en/cities'}">${de ? 'Städte' : 'Cities'}</a></li></ul></nav></header>`;
 };
+
+// Stadt-Patenschaften (R7-733): scripts/city-patrons.json, { "<stadt>": { "name": "…", "since": "JJJJ-MM" } }.
+// Eintragen nur mit Einverständnis aus dem Issue „Stadt-Patenschaft“.
+const PATRONS = JSON.parse(readFileSync(path.join(root, 'scripts', 'city-patrons.json'), 'utf8'));
+const PATRON_URL = 'https://github.com/Pschmetzer/staymatch/issues/new?template=stadt-pate.yml';
+function patronHtml(key, name, ctx, lang) {
+  const p = (ctx.patrons || PATRONS)[key], de = lang === 'de';
+  if (p) {
+    const [y, m] = p.since.split('-');
+    return `<p id="pate">${de ? `Die Daten zu ${esc(name)} prüft ehrenamtlich <b>${esc(p.name)}</b> (Patenschaft seit ${m}.${y}).` : `<b>${esc(p.name)}</b> volunteers to check the data for ${esc(name)} (since ${y}-${m}).`}</p>`;
+  }
+  return `<p id="pate">${de ? `Du kennst ${esc(name)} gut? <a href="${PATRON_URL}" rel="noopener">Stadt-Patenschaft übernehmen</a>: Daten prüfen und mit Namen auf dieser Seite stehen.` : `Know ${esc(name)} well? <a href="${PATRON_URL}" rel="noopener" hreflang="de">Become its city patron (form in German)</a>: check the data and have your name on this page.`}</p>`;
+}
 
 // ctx.cities: alle Stadtseiten [{ slug, name }] für die Querverlinkung
 export function renderPage(file, d, ctx = {}) {
@@ -301,7 +318,8 @@ ${weightsTable('de')}
 <p>Dieselbe Rechnung nutzt der <a href="/app?c=${encodeURIComponent(name)}">Viertel-Finder</a>; mit Gruppe und eigenen Wünschen. Mehrere Städte nebeneinander: <a href="/vergleich">Städte vergleichen</a>.</p></section>
 <section id="daten"><h2>Datenquelle und Grenzen</h2>
 <p>Quelle: © OpenStreetMap-Mitwirkende (ODbL 1.0), abgerufen am ${dateDe}${d.source ? ` über die Overpass-API (${esc(d.source)})` : ''}. Als Viertel zählt, was in OpenStreetMap als Stadtteil, Quartier oder Nachbarschaft eingetragen ist; wie fein das unterteilt ist, unterscheidet sich je Stadt.${note}</p>
-${transparency(d, r, 'de')}</section>
+${transparency(d, r, 'de')}
+${patronHtml(key, name, ctx, 'de')}</section>
 ${nbHtml(key, ctx, 'de')}
 <nav id="staedte" aria-label="Weitere Städte"><h2>Weitere Städte</h2>
 <p><a href="/staedte">Alle Städte im Überblick</a></p>
@@ -312,7 +330,7 @@ ${nbHtml(key, ctx, 'de')}
 <p>Die Werte sind eine Schätzung aus Kartendaten, keine Preise und keine Bewertungen. Nicht mit Airbnb verbunden; Airbnb ist eine Marke der Airbnb, Inc., Chrome eine Marke der Google LLC.</p>
 <ul class="nav"><li><a href="/">Startseite</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/impressum">Impressum</a></li></ul>
 </footer>
-<div class="sticky"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></div>
+<aside class="sticky" aria-label="Gruppe vergleichen"><a class="cta" href="${esc(appUrl)}">Gruppe in ${esc(name)} vergleichen</a></aside>
 </body></html>
 `;
 }
@@ -414,7 +432,8 @@ ${weightsTable('en')}
 <p>The same calculation powers the <a href="/en/app?c=${encodeURIComponent(name)}">neighborhood finder</a>, with a group and your own wishes. To weigh several cities side by side: <a href="/en/compare">compare cities</a>.</p></section>
 <section id="daten"><h2>Data source and limits</h2>
 <p>Source: © OpenStreetMap contributors (ODbL 1.0), retrieved on ${date}${d.source ? ` via the Overpass API (${esc(d.source)})` : ''}. A neighborhood is whatever OpenStreetMap lists as a suburb, quarter or neighbourhood; how finely that is split differs from city to city.${reduced} <a href="${deUrl}" hreflang="de">Diese Seite auf Deutsch</a>.</p>
-${transparency(d, r, 'en')}</section>
+${transparency(d, r, 'en')}
+${patronHtml(key, name, ctx, 'en')}</section>
 ${nbHtml(key, ctx, 'en')}
 <nav id="staedte" aria-label="More cities"><h2>More cities</h2>
 <p><a href="/en/cities">All cities at a glance</a></p>
@@ -425,7 +444,7 @@ ${nbHtml(key, ctx, 'en')}
 <p>The values are an estimate from map data, not prices and not reviews. Not affiliated with Airbnb; Airbnb is a trademark of Airbnb, Inc., Chrome a trademark of Google LLC.</p>
 <ul class="nav"><li><a href="/en">Home</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/impressum" hreflang="de">Impressum</a></li></ul>
 </footer>
-<div class="sticky"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></div>
+<aside class="sticky" aria-label="Compare a group"><a class="cta" href="${esc(appUrl)}">Compare a group in ${esc(name)}</a></aside>
 </body></html>
 `;
 }
@@ -543,6 +562,7 @@ export function renderSitemap(cities) {
   // Presse-Seiten DE/EN (von Hand gepflegt)
   const pressAlt = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/presse"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/press"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/presse"/>\n  `;
   for (const p of ['presse', 'en/press']) fixed.push(`  <url><loc>${BASE}/${p}</loc>${pressAlt}</url>`);
+  fixed.push(`  <url><loc>${BASE}/neu</loc></url>`); // „Was ist neu“, nur deutsch
   for (const { de, en } of INFO_PAGES) {
     const a = `\n    <xhtml:link rel="alternate" hreflang="de" href="${BASE}/${de.slug}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/${en.slug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}/${de.slug}"/>\n  `;
     for (const p of [de.slug, `en/${en.slug}`]) fixed.push(`  <url><loc>${BASE}/${p}</loc>${a}</url>`);
@@ -573,6 +593,17 @@ ${cities.map(c => `- [${c.name}](${BASE}/staedte/${c.slug}) ([English](${BASE}/e
 `;
 }
 
+// Zähler auf den Startseiten: Städte und Viertel aus den Daten, zwischen den Markern <!--zaehler--> (nie von Hand ändern)
+export function renderCounter(lang, items) {
+  const areas = items.reduce((n, x) => n + x.r.areas, 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
+  return lang === 'de' ? `${items.length} Städte, ${areas} Viertel bewertet.` : `${items.length} cities, ${areas} neighborhoods scored.`;
+}
+export function setCounter(html, text) {
+  const re = /(<!--zaehler-->)[^<]*(<!--\/zaehler-->)/;
+  if (!re.test(html)) throw new Error('Marker <!--zaehler--> fehlt');
+  return html.replace(re, (_, a, b) => a + text + b);
+}
+
 export function build({ check = false } = {}) {
   const dir = path.join(web, 'data'), outDir = path.join(web, 'staedte');
   const files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json').sort();
@@ -596,6 +627,10 @@ export function build({ check = false } = {}) {
   }
   put(path.join(web, 'sitemap.xml'), renderSitemap(cities), 'sitemap.xml');
   put(path.join(web, 'llms.txt'), renderLlms(cities), 'llms.txt');
+  for (const [page, lang] of [['index.html', 'de'], ['en.html', 'en']]) {
+    const target = path.join(web, page);
+    put(target, setCounter(readFileSync(target, 'utf8'), renderCounter(lang, items)), page);
+  }
   return { files: files.length, stale };
 }
 
