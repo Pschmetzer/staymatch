@@ -37,7 +37,7 @@ Summe: 117 umgesetzt, 6 übersprungen, 12 braucht Entscheidung.
 - 🟠 Ort auf der Unterkunftsseite ist die Stadt (S) → umgesetzt (8ab7c41, og:title nur im Format „Art in Ort · …“ in cf82577)
 - 🟢 og:image ohne Prüfung (S) → umgesetzt (8ab7c41)
 - 🟠 Preisverlauf vergleicht verschiedene Reisen (S) → umgesetzt (8ab7c41)
-- 🟢 Zeitgewichtete Bewertung ist nie aktiv (M) → braucht Entscheidung: Datum je Bewertung live lesen (ungeprüft, wo es steht) oder effectiveRating samt Test streichen?
+- 🟢 Zeitgewichtete Bewertung ist nie aktiv (M) → umgesetzt: effectiveRating samt Test gestrichen (kein Datum je Bewertung gelesen)
 - 🔴 Wortgrenze an Umlauten (S) → umgesetzt (98343f3)
 - 🔴 Verneinung innerhalb des Treffers (S) → umgesetzt (98343f3)
 - 🟠 „laut“ als Präposition (S) → umgesetzt (98343f3)

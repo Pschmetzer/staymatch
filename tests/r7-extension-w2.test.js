@@ -144,7 +144,7 @@ test('R7: Unterkunftsseite: Regeln/Storno-Zeile, Passt-Wert aus der Suche, Ort g
   const l = chrome.data['l:4242'];
   assert.equal(l.locality, 'Gràcia');
   assert.equal(l.city, 'Barcelona');
-  assert.equal(JSON.stringify(l.hints), '["⚠️ laut"]');
+  assert.equal(JSON.stringify(l.hints), '[{"key":"laut","positive":false,"n":1}]');
   assert.equal(l.priceHistory.at(-1).ci, '2026-05-01');
   assert.ok(box.getAttribute('aria-label').includes('Loft'));
 });
@@ -155,7 +155,7 @@ test('R7: Shadow Root geschlossen, Popup mit strenger CSP', { skip }, async () =
   assert.equal(doc.getElementById('sm-search').shadowRoot, null, 'Seitenskripte erreichen das Panel');
   const csp = JSON.parse(D.src('manifest.json')).content_security_policy.extension_pages;
   assert.match(csp, /script-src 'self'/);
-  assert.match(csp, /connect-src 'none'/);
+  assert.match(csp, /connect-src https:\/\/staymatch\.pro\/version\.json(;|$)/);
   assert.match(csp, /img-src 'self'/);
 });
 
