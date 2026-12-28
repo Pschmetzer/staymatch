@@ -13,7 +13,7 @@ mkdirSync(out, { recursive: true });
 const { chromium } = createRequire(import.meta.url)('playwright');
 const tmp = mkdtempSync(path.join(tmpdir(), 'sm-store-'));
 execFileSync('unzip', ['-q', path.join(root, 'web', 'staymatch-plugin.zip'), '-d', path.join(tmp, 'ext')]);
-const font = readFileSync(path.join(root, 'web', 'fonts', 'inter-latin.woff2')).toString('base64');
+const font = readFileSync(path.join(root, 'web', 'fonts', 'inter-4.001-latin.woff2')).toString('base64');
 const icon = readFileSync(path.join(root, 'extension', 'icons', '128.png')).toString('base64');
 const base = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1d1d1f;background:#fbfaf8}`;
 const badge = '<span style="display:inline-block;background:#1d1d1f;color:#fff;border-radius:999px;padding:4px 12px;font:600 13px Inter">Beispiel</span>';
