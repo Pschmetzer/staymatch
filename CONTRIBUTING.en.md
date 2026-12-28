@@ -61,6 +61,15 @@ Author addresses in a public repository stay visible forever. `npm run setup` en
 - No personal data in code, tests or descriptions.
 - Merging publishes nothing: the website is not deployed automatically. The project owner does that by hand with `scripts/deploy.sh`. You do not have to do anything for it.
 
+## Changing weights
+
+The weights of the score (`WEIGHTS` in `extension/rank.js`) are never changed in passing:
+
+1. First a public issue with the template "Gewichte ändern (Vorschlag)", with reasons and before/after examples: `node scripts/weights-compare.mjs rating=0.25 price=0.15`.
+2. The pull request follows only once the proposal has been open and was accepted. It links the issue, names the change in the [CHANGELOG](CHANGELOG.md) and updates the pinned values in `tests/r7-745-gewichte.test.js` and the formula on the landing page (`web/index.html`, `web/en.html`).
+
+This also applies to the special cases in `weightsFor` (group size, wish "luxury").
+
 ## Changing the weights per trip type
 
 The numbers (−1 to 1 per category) are in `shared/weights.json`, including the ones for "quiet". No code needed: change the file, then run `node scripts/sync-core.mjs` (writes them into `shared/core.js` and the copies) and `node scripts/build-city-pages.mjs` (city pages and methodology use them). `npm run check` reports a missing step.
