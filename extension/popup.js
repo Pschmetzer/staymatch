@@ -51,7 +51,7 @@ const isCdnImage = u => { const x = parseUrl(u); return !!x && x.protocol === 'h
 async function readStore() {
   const s = chrome.storage.local;
   if (typeof s.getKeys !== 'function') return s.get(null);
-  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['listings', 'lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'tasteOff', 'pot', 'partnerTaste', 'friendLikes', 'quick', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
+  const keys = (await s.getKeys()).filter(k => k.startsWith('l:') || ['lastSearch', 'trip', 'settings', 'stats', 'tasteIgnore', 'tasteOff', 'pot', 'partnerTaste', 'friendLikes', 'quick', 'pageStatus', 'pageQuality', 'parserHealth'].includes(k));
   return keys.length ? s.get(keys) : {};
 }
 // Tab, Sortierung und Scrollposition merken (Sitzungsspeicher, sonst lokal); das Popup schließt sich bei jedem Klick daneben
@@ -78,12 +78,6 @@ function saveUi() {
 async function load() {
   await langReady;
   const all = await readStore();
-  // Umzug vom alten Format (v0.1: ein großes Objekt "listings")
-  if (all.listings) {
-    const moved = Object.fromEntries(Object.entries(all.listings).map(([id, v]) => ['l:' + id, { ...v, id }]));
-    await chrome.storage.local.set(moved); await chrome.storage.local.remove('listings');
-    Object.assign(all, moved);
-  }
   listings = Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('l:') && v && v.id).map(([, v]) => [v.id, I.migrateListing(v)]));
   lastSearch = all.lastSearch || null; trip = all.trip || null;
   renderPot(all.pot);
@@ -776,6 +770,8 @@ $('ics').onclick = () => {
   if (!text) { $('ics').textContent = t('popup.ics.none'); setTimeout(() => { $('ics').textContent = t('popup.ics'); }, 2500); return; }
   download('staymatch-etappen.ics', text, 'text/calendar;charset=utf-8');
 };
+// R7-79: die Sammlung der Suchseiten liegt in storage.session
+const sessionPool = async () => { try { return (await chrome.storage.session?.get('pool')) || {}; } catch { return {}; } };
 // 732: belegter Speicher laut Browser (Firefox kann das nicht: dann sagt die Zeile das)
 async function usageText() {
   const s = chrome.storage.local;
@@ -788,7 +784,8 @@ async function usageText() {
   } catch { return t('popup.usage.unknown'); }
 }
 $('dataInfo').onclick = async () => {
-  const [all, usage] = await Promise.all([chrome.storage.local.get(null), usageText()]);
+  const [local, usage, sess] = await Promise.all([chrome.storage.local.get(null), usageText(), sessionPool()]);
+  const all = { ...local, ...sess };
   $('dataOut').replaceChildren(...[usage, ...(X ? X.storageSummary(all) : [])].map(s => h('div', {}, s)));
 };
 // Merkliste (👍) als Text zum Teilen (Preis pro Person nur, wenn mehrere reisen)
@@ -848,9 +845,11 @@ async function wipe(k, backup) {
     alles: x => x !== 'settings',
   }[k];
   const del = keys.filter(pick);
+  const pooled = pick('pool') && (await sessionPool()).pool ? 1 : 0;
+  if (pooled) await chrome.storage.session.remove('pool'); // R7-79: nur Zwischenstand, ohne Rückgängig
   // R7-728: Preisverlauf und Besuchsstand gelten für alle Reisen; nur die Einträge mit diesem Anreisedatum gehen
   const keep = k === 'diese reise' && trip?.checkin ? otherTrips(all, trip.checkin) : {};
-  if (!del.length && !Object.keys(keep).length) return;
+  if (!del.length && !pooled && !Object.keys(keep).length) return;
   if (backup) exportJson(true);
   const snap = Object.fromEntries([...del, ...Object.keys(keep)].map(x => [x, all[x]]));
   await undoCopy('set', { wipeUndo: { snap, until: Date.now() + UNDO_MS } });

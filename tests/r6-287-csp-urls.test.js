@@ -43,8 +43,9 @@ const files = [];
   }
 })(web);
 const rel = f => path.relative(web, f).replace(/\\/g, '/');
-// Die Airbnb-Domain der Schnellsuche (home-page.js, planen-core.js) wird erst zur Laufzeit gewählt: ein Link, kein fester Host
-const hostsIn = text => [...text.replace(/https:\/\/www\.(airbnb\.)?\$\{[^}]*\}/g, '').matchAll(/https:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])/gi)].map(m => m[1].toLowerCase());
+// Zusammengesetzte Adressen (`https://www.${domain}`) haben hier keinen festen Host und werden übersprungen.
+// Die Airbnb-Domain der Schnellsuche (home-page.js, planen-core.js) wird erst zur Laufzeit gewählt: ein Link, kein fester Host, daher vorher entfernt
+const hostsIn = text => [...text.replace(/https:\/\/www\.(airbnb\.)?\$\{[^}]*\}/g, '').matchAll(/https:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])(?![a-z0-9.-]*\$\{)/gi)].map(m => m[1].toLowerCase());
 
 // CSP der Regel, die auf den Pfad passt
 function directive(page, name) {
