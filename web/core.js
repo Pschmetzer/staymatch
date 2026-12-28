@@ -322,8 +322,12 @@
       if (isArea(t)) {
         const key = norm(t.name) || t.name;
         const dup = areas.find(a => sameAreaKey(a.key, key) && distM(a, { lat, lon }) < RADIUS.match);
+        // R8-D17: deutsche und englische Schreibweise für die Anzeige mitnehmen, der Name (Schlüssel für Favoriten, Links) bleibt
+        const alt = {};
+        if (t['name:de']) alt.de = t['name:de'];
+        if (t['name:en']) alt.en = t['name:en'];
         const district = t.place === 'suburb';
-        const area = { name: t.name, lat, lon, key, district, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}) };
+        const area = { name: t.name, lat, lon, key, district, ...(t.noise ? { noise: +t.noise } : {}), ...(t.coast ? { coast: 1 } : {}), ...(t.slope ? { slope: +t.slope - 1 } : {}), ...alt };
         if (t.place === 'borough') boroughs.push(area);
         else if (!dup) areas.push(area);
         else {

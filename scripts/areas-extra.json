@@ -1,5 +1,5 @@
 {
- "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt; statt name auch match: Regex für eine ganze Namensgruppe). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
+ "_hinweis": "Ergänzungen und Filter für die Viertel je Stadt (Schlüssel = Dateiname in web/data). add: fehlende Viertel mit Koordinate (zählen wie OSM-Viertel, ein echter OSM-Eintrag gleichen Namens im Umkreis von 800 m hat Vorrang). drop: Viertel entfernen (Name, optional mit Koordinate, damit nur der eine Eintrag fällt; statt name auch match: Regex für eine ganze Namensgruppe). maxKm: Viertel weiter als das vom Stadtzentrum entfallen (Vororte). reduce: [\"unnamedGarden\"] lässt unbenannte Gärten weg. Wirkt beim Abruf und bei --reprocess, nur in den Daten, nicht in der App.",
  "lissabon": { "drop": [
   { "name": "São Nicolau" }, { "name": "Mártires" }, { "name": "Sacramento" }, { "name": "Santa Justa" }, { "name": "Santiago" },
   { "name": "São Cristóvão e São Lourenço" }, { "name": "São Miguel" }, { "name": "Sé" }, { "name": "Socorro" }, { "name": "Encarnação" },
@@ -31,12 +31,12 @@
   { "name": "Huertas", "lat": 40.4130, "lon": -3.6985 },
   { "name": "Moncloa", "lat": 40.4350, "lon": -3.7190 }
  ] },
- "rom": { "add": [
+ "rom": { "maxKm": 6, "add": [
   { "name": "Campo de' Fiori", "lat": 41.8956, "lon": 12.4722 },
   { "name": "Piazza Navona", "lat": 41.8992, "lon": 12.4731 },
   { "name": "Ghetto", "lat": 41.8925, "lon": 12.4763 }
  ] },
- "amsterdam": { "drop": [
+ "amsterdam": { "reduce": ["unnamedGarden"], "drop": [
   { "name": "Verdi" }, { "name": "Gershwin" }, { "name": "Mahler" }, { "name": "Ravel" }, { "name": "Vivaldi" },
   { "name": "Strawinsky" }, { "name": "Beethoven" }, { "name": "Parnas" },
   { "name": "Startblok Riekerhaven" }, { "name": "Startblok Elzenhagen" }, { "name": "Spark Village" }

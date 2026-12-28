@@ -135,6 +135,8 @@
   // Wer bleibt, entscheidet nicht die Reihenfolge der Antwort: erst Orte mit Wikidata, dann mit Name, bei Gleichstand die Lage (R7-236)
   const rank = p => (p.tags && p.tags.wikidata ? 2 : 0) + (p.name ? 1 : 0);
   const byRank = (a, b) => rank(b) - rank(a) || a.lat - b.lat || a.lon - b.lon || String(a.name || '').localeCompare(String(b.name || ''));
+  // R8-D15: OSM kartiert einen Spielplatz oft als mehrere namenlose Teilflächen (Sand, Geräte): die zählen nicht einzeln
+  const PLAY_PART = 50, isPlay = p => !!(p.tags && p.tags.leisure === 'playground');
   // Fläche eines Parks in m² (nur in vorab geladenen Städten bekannt, sonst 0). Gewicht: 1 ha = 1, 200 m² = 0,3, ab 16 ha = 4.
   const areaOf = p => (p.tags && +p.tags.area) || 0;
   const parkWeight = m2 => (m2 ? Math.max(0.3, Math.min(4, Math.sqrt(m2 / 10000))) : 1);
@@ -168,8 +170,9 @@
       for (let dx = -span; dx <= span && !dup; dx++) for (let dy = -span; dy <= span && !dup; dy++) {
         for (const q of grid.get(`${cx + dx},${cy + dy}`) || []) {
           if (q.cat !== p.cat) continue;
-          if (p.cat !== 'transit' && (q.name || '') !== (p.name || '')) continue;
-          if (distM(p, q) < (green && isGreen(q) ? 400 : lim)) {
+          const part = !p.name && isPlay(p) && isPlay(q);
+          if (p.cat !== 'transit' && !part && (q.name || '') !== (p.name || '')) continue;
+          if (distM(p, q) < (part ? PLAY_PART : green && isGreen(q) ? 400 : lim)) {
             dup = true; if (areaOf(p) > areaOf(q)) q.tags = { ...q.tags, area: areaOf(p) }; // Teilflächen: die größte zählt // „stufenfrei“ steht oft nur an einem Eingang: beim Zusammenfassen nicht verlieren (R5-163)
             if (p.cat === 'transit' && p.tags && p.tags.wheelchair === 'yes') q.tags = { ...q.tags, wheelchair: 'yes' };
             if (p.tags && p.tags.lgbtq && !(q.tags && q.tags.lgbtq)) q.tags = { ...q.tags, lgbtq: p.tags.lgbtq }; // Punkt und Gebäude: die Angabe nicht verlieren
@@ -1062,6 +1065,9 @@
   // Ortsname in der Sprache der Seite (R6-283): „Staroměstské náměstí“ → „Altstädter Ring“. Ohne Übersetzung der Name vor Ort.
   const placeName = p => { const tg = p.tags || {}; return (I.lang() === 'en' ? tg['name:en'] : tg['name:de'] || tg['name:en']) || p.name; };
 
+  // Übersetzung eines Viertelnamens in der Seitensprache, nur wenn sie etwas anderes sagt (R8-D17)
+  const areaAlt = a => { const x = I.lang() === 'en' ? a.en : a.de || a.en; return x && C.norm(x) !== C.norm(a.name) ? x : ''; };
+
   // ---- Overpass: CSV statt JSON (ca. 6x kleiner). Abfrage und Spalten aus dem Kern (gleich wie beim Vorladen der Städte). ----
   // Fair zu den freiwilligen Servern: erst einer, der nächste erst nach `stagger` ms ohne Antwort oder bei Fehler.
   // Fehlerklassen (dc-task:3743469170): wer wirft, nennt die Klasse; die Anzeige liest `kind`, nicht den Text.
@@ -1369,7 +1375,7 @@
     const gmapsT = t('In Google Maps öffnen: {name} (neuer Tab)', { name });
     const missA = t('Empfehlung {name} passt nicht', { name }), missT = t('Passt nicht?');
     return `<article class="card result" id="area-${i}" data-i="${i}" tabindex="-1" aria-labelledby="areah-${i}">
-      <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
+      <div class="rh"><span class="rank-num"><h3 id="areah-${i}">${i + 1}. ${name}${areaAlt(a) ? ` <span class="sub2">(${escapeHtml(areaAlt(a))})</span>` : ''}</h3> <button type="button" class="fav" data-fav="${k}" aria-pressed="${o.fav}" aria-label="${o.fav ? t('{name} als Favorit entfernen', { name }) : t('{name} als Favorit merken', { name })}">${o.fav ? '♥' : '♡'}</button>${delta}</span>
         <span><span class="sr">${t('Gesamtwert {n} von 100, {v}', { n: a.group.total, v: verdict(a.group.total) })}</span><span class="score" aria-hidden="true">${a.group.total}</span><span class="verdict" aria-hidden="true">/100 · ${verdict(a.group.total)}</span></span></div>
       ${badges ? `<div class="badges">${badges}</div>` : ''}${tip ? mu(t('Geheimtipp: fast so gut wie die Spitze, mit weniger Bars und Sehenswürdigkeiten, weiter vom Zentrum.')) : ''}${fit ? mu(t('Schätzung: Hotel-Stil in Preislage {tier} meist ab etwa {need} € pro Zimmer und Nacht, dein Budget: {room} €.', { tier: TIERS[a.tier], need: fit.need, room: o.lux.room })) : ''}
       <div class="bar" aria-hidden="true"><i data-w="${a.group.total}"></i></div>
@@ -1424,7 +1430,7 @@
     });
   }
 
-  root.StayMatch = { placeFilter, otherSearches, otherSearchesHtml, initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { placeFilter, otherSearches, otherSearchesHtml, initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, areaAlt, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
@@ -1935,10 +1941,12 @@ Set a category to "want", "some" (nice to have) or "avoid". Leave out every cate
   function areasText(list, { city = '', ppl = [], md = false, emoji = true, questions = true, stamp = '' } = {}) {
     const km = a => a.centerDist != null ? I.far(a.centerDist) : '?';
     const tr = a => a.nearest && a.nearest.transit != null ? I.dist(a.nearest.transit) : t('weit');
-    const head = (emoji ? '🏘️ ' : '') + (city ? t('Passende Viertel in {city}', { city }) : t('Passende Viertel')) + (heads(ppl) > 1 ? ' ' + t('für {n} Personen', { n: heads(ppl) }) : '');
-    const rows = list.slice(0, 5);
+    // R8-E2: Namen aus OpenStreetMap und die eingegebene Stadt dürfen im Markdown weder Links noch Zeilen oder Spalten bilden
+    const esc = v => md ? String(v ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/[\\|[\]()<>*_`~]/g, '\\$&') : v;
+    const head = (emoji ? '🏘️ ' : '') + (city ? t('Passende Viertel in {city}', { city: esc(city) }) : t('Passende Viertel')) + (heads(ppl) > 1 ? ' ' + t('für {n} Personen', { n: heads(ppl) }) : '');
+    const rows = list.slice(0, 5).map(a => ({ ...a, name: esc(a.name) }));
     const body = md
-      ? [t('| Platz | Viertel | Wert | Bahn | Zentrum |'), '| --- | --- | --- | --- | --- |', ...rows.map((a, i) => `| ${i + 1} | ${String(a.name).replace(/\|/g, '/')} | ${a.group.total}/100 | ${tr(a)} | ${km(a)} |`)].join('\n')
+      ? [t('| Platz | Viertel | Wert | Bahn | Zentrum |'), '| --- | --- | --- | --- | --- |', ...rows.map((a, i) => `| ${i + 1} | ${a.name} | ${a.group.total}/100 | ${tr(a)} | ${km(a)} |`)].join('\n')
       : rows.map((a, i) => t('{n}. {name}: {total}/100 ({v}), Bahn {tr}, {km} zum Zentrum', { n: i + 1, name: a.name, total: a.group.total, v: verdict(a.group.total), tr: tr(a), km: km(a) })).join('\n');
     const qs = questions ? decisionQuestions(rows[0], rows[1]) : [];
     return [md ? `**${head}**` : head, body, qs.length ? `${emoji ? '🤔 ' : ''}${t('Zum Entscheiden:')}\n${qs.map(q => `- ${q}`).join('\n')}` : '',

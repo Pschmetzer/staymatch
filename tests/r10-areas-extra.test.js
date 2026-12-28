@@ -58,6 +58,26 @@ test('areas-extra.json: gültig, Ergänzungen liegen in den Daten innerhalb der 
   }
 });
 
+test('Rom (R8-D12, R8-D13): keine Vororte über 6 km, alle 22 Rioni vorhanden', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'rom.json'), 'utf8'));
+  const centre = { lat: d.center[0], lon: d.center[1] };
+  const areas = C.fileTags(d).filter(C.isArea);
+  const far = areas.filter(a => C.distM(centre, { lat: +a.lat, lon: +a.lon }) > 6000).map(a => a.name);
+  assert.deepEqual(far, []);
+  const have = new Set(areas.map(a => a.name));
+  const rioni = ['Monti', 'Trevi', 'Colonna', 'Campo Marzio', 'Ponte', 'Parione', 'Regola', "Sant'Eustachio", 'Pigna', 'Campitelli', "Sant'Angelo",
+    'Ripa', 'Trastevere', 'Borgo', 'Esquilino', 'Ludovisi', 'Sallustiano', 'Castro Pretorio', 'Celio', 'Testaccio', 'San Saba', 'Prati'];
+  assert.deepEqual(rioni.filter(r => !have.has(r)), []);
+});
+
+test('reduce (R8-D14): unbenannte Gärten fallen auch bei Städten weg, die ohne Reduktion gespeichert waren', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const rows = [area('Nah', 41.9, 12.5), row({ lat: 41.901, lon: 12.5, leisure: 'garden' }), row({ lat: 41.902, lon: 12.5, leisure: 'garden', name: 'Hortus' })];
+  const { data } = D.buildCity(meta({ reduce: ['unnamedGarden'] }), F, rows);
+  assert.deepEqual(data.reduced, ['unnamedGarden']);
+  assert.equal(data.rows.filter(r => r[F.indexOf('leisure')] === 'garden').length, 1);
+});
+
 test('Lissabon (R8-D5): keine Mini-Gemeinden als Viertel, die bekannten Viertel bleiben', () => {
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'lissabon.json'), 'utf8'));
   const names = new Set(C.fileTags(d).filter(C.isArea).map(a => a.name));
@@ -93,3 +113,4 @@ test('Barcelona, Paris, Budapest (R8-D1, D3, D7): keine Bezirke und Stadthälfte
   assert.deepEqual(bud.filter(a => a.name === 'Buda' || a.name === 'Pest').map(a => a.name), []);
   assert.deepEqual(bud.filter(a => C.distM({ lat: centre[0], lon: centre[1] }, { lat: +a.lat, lon: +a.lon }) > 6000).map(a => a.name), []);
 });
+>

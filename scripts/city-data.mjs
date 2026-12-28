@@ -174,7 +174,9 @@ export function clipToBoundary(fields, rows, segs) {
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {
   const bbox = meta.bbox.map(x => round(x, BBOX_DIGITS));
-  const reduced = meta.reduced && meta.reduced.length ? [...meta.reduced] : null;
+  // areas-extra „reduce“ schaltet die Reduktion auch für Städte ein, die früher ohne sie gespeichert wurden (R8-D14)
+  const red = new Set([...(meta.reduced || []), ...(meta.extras?.reduce || [])]);
+  const reduced = red.size ? [...red] : null;
   const ex = applyAreasExtra(fields, rows, meta.extras, meta.center);
   let src = ex.rows, clipped = 0;
   if (meta.clip) ({ rows: src, clipped } = clipToBoundary(fields, src, meta.clip));
