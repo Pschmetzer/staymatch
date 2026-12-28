@@ -72,3 +72,16 @@ test('en.html: Links auf deutschsprachige Ziele tragen hreflang="de" (R7-394)', 
   assert.ok(links.length >= 4, 'Links gefunden');
   for (const a of links) assert.match(a, /\shreflang="de"/, a);
 });
+
+test('Footer führt zu Städten, Neuigkeiten, Fehlermeldung und Sicherheit (R6-392)', () => {
+  const repo = 'https://github.com/Pschmetzer/staymatch';
+  for (const [file, cities] of [['index.html', '/staedte'], ['en.html', '/en/cities']]) {
+    const footer = read(file).split('<footer>')[1].split('</footer>')[0];
+    for (const href of [cities, '/neu', `${repo}/issues/new?template=fehler.yml`, `${repo}/blob/main/SECURITY.md`]) {
+      assert.ok(footer.includes(`href="${href}"`), `${file}: ${href} fehlt im Footer`);
+    }
+  }
+  for (const f of ['staedte.html', 'en/cities.html', 'neu.html', '../SECURITY.md', '../.github/ISSUE_TEMPLATE/fehler.yml']) {
+    assert.ok(fs.existsSync(path.join(web, f)), `${f} fehlt`);
+  }
+});
