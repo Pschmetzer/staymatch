@@ -17,7 +17,7 @@ Rahmenbedingung: `check-size.mjs` erlaubt 60 000 Bytes für `web/app.js` (war be
 - „Keine Bahn“ bei 600 m → umgesetzt (b413452), nächste Bahn bis 1,5 km
 - „Bester Kompromiss“ allein → umgesetzt (b413452), „Beste Wahl für dich“
 - Geheimtipp „ruhiger“ → umgesetzt (b413452): Party-Wert < 0,45 und nie Platz 1
-- Veto relativ zur lautesten Ecke → braucht Entscheidung: absolute Grenze („ab 15 Bars“) schließt deutlich mehr Viertel aus (Wien 31→70, Barcelona 54→135, Rom 41→35 bei 800 m). Soll „Nie“ absolut gelten, und mit welcher Zahl?
+- Veto relativ zur lautesten Ecke → umgesetzt (R7-147): feste Grenze je Umkreis, Zahl im ⚙️-Feld (Bars 15, Clubs 5, sonst 30 bei 800 m).
 - Anreise in der Vergangenheit per Tastatur → umgesetzt (b413452)
 - Budget-Modus ändert Bedeutung → umgesetzt (b413452), rechnet um und meldet
 - 400/403 als „Zeitüberschreitung“ → umgesetzt (b413452)
