@@ -91,7 +91,7 @@ test('OSM-Editor-Link und Bildkarten-Daten', () => {
   const { areas } = load('rom'), ppl = withW([{ name: 'A', type: 'sights' }]), r = rank(areas, ppl);
   for (const a of r) a.group = SM.groupScore(a.norm, ppl);
   const c = SM.shareCardData(r[0], 0, 'Rom', ppl);
-  assert.match(c.title, /^1\. /); assert.match(c.sub, /^Rom · \d+\/100/); assert.ok(c.bars.length >= 1 && c.bars.every(([, p]) => p >= 0 && p <= 100)); assert.equal(c.foot, 'staymatch.pro');
+  assert.match(c.title, /^1\. /); assert.match(c.sub, /^Rom · \d+\/100/); assert.ok(c.bars.length >= 1 && c.bars.every(([, p]) => p >= 0 && p <= 100)); assert.equal(c.foot, 'staymatch.pro · Daten: © OpenStreetMap-Mitwirkende (ODbL)');
   assert.ok(c.line.length <= 120);
 });
 
@@ -120,6 +120,11 @@ test('App: Karten zeigen Sensitivität, Konfidenz, Gehzeit, Bild- und OSM-Editor
   assert.match(first.textContent, /Barszene/); assert.match(first.textContent, /Datenlage/); assert.match(first.textContent, /Min\. zu Fuß/);
   assert.ok(first.querySelector('button[data-xcard="0"]'));
   assert.match(first.querySelector('a[href*="openstreetmap.org/edit"]').href, /presets=place\/neighbourhood/);
+  // IDEEN 835: je Karte „Fehlt hier was?“ in den Editor an dieser Stelle, ohne die Vorlage „Viertel“
+  const gap = first.querySelector('a[data-osmgap]');
+  assert.match(gap.textContent, /^Fehlt hier was\? .+\(neuer Tab\)$/);
+  assert.match(gap.href, /^https:\/\/www\.openstreetmap\.org\/edit\?editor=id#map=17\/-?\d+\.\d{5}\/-?\d+\.\d{5}$/);
+  assert.ok(d.querySelector('#area-1 .xcard a[data-osmgap]'));
   assert.doesNotMatch(d.querySelector('#area-1 .xcard').textContent, /bleibt vorn|liegt knapp vorn/); // nur Platz 1
   // andere Sortierung: Platz 1 der Karte ist nicht Platz 1 der Wertung, dann darf die Zeile nicht an einem fremden Viertel stehen
   const sel = d.getElementById('sort'); sel.value = 'transit'; sel.dispatchEvent(new w.Event('change')); await new Promise(r => setTimeout(r, 50));
@@ -147,4 +152,22 @@ test('App: Bildkarte ohne Canvas meldet sich, mit Canvas wird ein PNG gebaut; Ty
   let copied = ''; Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async t => { copied = t; } }, configurable: true });
   d.getElementById('typeLink').click(); await new Promise(r => setTimeout(r, 10));
   assert.match(copied, /^https:\/\/staymatch\.pro\/app\?c=Rom&t=party&/);
+});
+
+test('dedupePois (R8-D15): namenlose Spielplatz-Teilflächen zählen nicht einzeln', () => {
+  require('../web/scoring.js');
+  const play = (lat, name) => ({ lat, lon: 16.37, cat: 'kids', name, tags: { leisure: 'playground' } });
+  const out = globalThis.StayMatch.dedupePois([play(48.2), play(48.20030), play(48.2002, 'Abenteuerspielplatz'), play(48.202),
+    { lat: 48.2001, lon: 16.37, cat: 'kids', tags: { tourism: 'zoo' } }]);
+  assert.deepEqual(out.map(p => p.lat).sort(), [48.2001, 48.2002, 48.202], 'Teilflächen neben dem benannten Platz fallen weg, weiter entfernte und der Zoo bleiben');
+});
+
+test('Viertel behalten name:de/name:en, angezeigt wird nur eine abweichende Schreibweise (R8-D17)', () => {
+  require('../web/scoring.js');
+  const C = require('../shared/core.js'), SM = globalThis.StayMatch;
+  const { areas } = C.splitRows([{ lat: 50.08, lon: 14.42, place: 'quarter', name: 'Staré Město', 'name:de': 'Altstadt', 'name:en': 'Old Town' },
+    { lat: 50.1, lon: 14.45, place: 'quarter', name: 'Karlín', 'name:en': 'Karlín' }], SM.categoriesOf);
+  assert.equal(areas[0].name, 'Staré Město');
+  assert.equal(SM.areaAlt(areas[0]), 'Altstadt');
+  assert.equal(SM.areaAlt(areas[1]), '');
 });
