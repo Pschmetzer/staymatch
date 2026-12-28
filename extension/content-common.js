@@ -12,7 +12,8 @@
   const T = window.__STAYMATCH_TEST__ || {}; // nur in Tests gesetzt (Zeiten kürzen, Funktionen erreichen)
   const REPORT_URL = 'https://github.com/Pschmetzer/staymatch/issues/new';
   // Betrugsverdacht: Schritt-für-Schritt-Hilfe auf der Startseite (nur ein Link, das Plugin lädt dort nichts)
-  const SCAM_HELP_URL = 'https://staymatch.pro/#verdacht';
+  // R7-552: die Seite in der Sprache der Oberfläche; ohne Referrer, damit sie nicht erfährt, woher man kommt
+  const scamHelp = () => h('a', { href: I18n.lang() === 'en' ? 'https://staymatch.pro/en#verdacht' : 'https://staymatch.pro/#verdacht', target: '_blank', rel: 'noopener', referrerpolicy: 'no-referrer' }, t('room.scamHelp'));
   const KEY = id => 'l:' + id;
 
   // ---------- Speicher (ein Schlüssel pro Unterkunft, damit Tabs sich nicht überschreiben) ----------
@@ -50,10 +51,31 @@
     await SMC.ready; // Einstellungen (Pause!) sind geladen, bevor irgendetwas geschrieben wird
     return withLock('staymatch:' + KEY(id), () => doSaveLocked(id, patch));
   }
+  // R7-540: Superhost oder Gäste-Favorit vorhanden und jetzt nicht mehr → badgeLost { names, at: erstmals bemerkt }.
+  // roomBadges kommt nur von der Unterkunftsseite; null = Abschnitt nicht lesbar, dann bleibt der alte Stand.
+  // Gäste-Favorit nur Seite gegen Seite (die Suchkarte schreibt ihn anders), Superhost auch gegen die Suchkarte.
+  function trackBadges(old, item) {
+    const was = {
+      superhost: old.roomBadges?.superhost ?? (old.hostInfo?.superhost || old.badges?.includes('Superhost')),
+      favorite: old.roomBadges?.favorite,
+    };
+    const lost = new Set(old.badgeLost?.names || []);
+    const now = {};
+    for (const [k, name] of [['superhost', 'Superhost'], ['favorite', window.StayMatchParse.BADGE_FAV]]) {
+      const v = item.roomBadges[k];
+      if (v === false && was[k]) lost.add(name);
+      if (v === true) lost.delete(name);
+      now[k] = v ?? was[k] ?? null;
+    }
+    item.roomBadges = now;
+    if (lost.size) item.badgeLost = { names: [...lost], at: old.badgeLost?.at || Date.now() };
+    else delete item.badgeLost;
+  }
   async function doSaveLocked(id, patch) {
     if (!alive()) return { id, ...patch };
     const old = (await getListing(id)) || { id, firstSeen: Date.now(), visits: 0 };
     const item = { ...old, ...patch, id, lastSeen: Date.now(), schema: SCHEMA };
+    if (patch.roomBadges) trackBadges(old, item);
     // Sterne und 👍/👎 widersprechen sich nie: eine neue Stimme ohne Sterne verwirft unpassende Sterne (4–5 = 👍, 1–2 = 👎, 3 = neutral)
     if (patch && 'vote' in patch && !('stars' in patch) && item.stars && Math.sign(item.stars - 3) !== (item.vote || 0)) delete item.stars;
     if (!item.stars) delete item.stars;
@@ -92,6 +114,22 @@
     } catch {}
   }
   const isPaused = () => settings.pauseUntil > Date.now();
+  // Nr. 200: Fehler beim Lesen einer Seite nur lokal merken (die letzten 20), ansehen und leeren auf der Selbsttest-Seite.
+  // Ohne Adressen und lange Zahlen (Unterkunfts-Nummern); nichts wird gesendet.
+  const ERRORS = 20;
+  let errorQueue = Promise.resolve();
+  function logError(where, e) {
+    console.debug('StayMatch:', e);
+    const msg = String(e?.message || e).replace(/\bhttps?:\/\/\S+/g, '…').replace(/\d{5,}/g, '#').slice(0, 200);
+    errorQueue = errorQueue.then(async () => {
+      if (isPaused() || !chrome.runtime?.id) return;
+      const { errorLog } = await chrome.storage.local.get('errorLog');
+      const list = Array.isArray(errorLog) ? errorLog : [], last = list.at(-1);
+      const same = last && last.where === where && last.msg === msg;
+      const entry = { at: Date.now(), where, msg, n: same ? (last.n || 1) + 1 : 1 };
+      await chrome.storage.local.set({ errorLog: [...(same ? list.slice(0, -1) : list), entry].slice(-ERRORS) });
+    }).catch(() => {});
+  }
   // Sichtbare Meldung (einmal je Seite), wenn Speichern scheitert: sonst glaubt man, Notiz oder 👍 seien gesichert
   let warned = false;
   function storageWarning(e) {
@@ -132,13 +170,26 @@
     cacheChange(KEY(id), item);
     chrome.storage.local.set({ [KEY(id)]: item }).catch?.(e => console.debug('StayMatch:', e));
   }
-  async function getTrip() { return (await chrome.storage.local.get('trip')).trip || null; }
+  // Nach dem Abreisetag gilt die Reise nicht mehr und wird gelöscht (mit den Namen der Mitreisenden)
+  async function getTrip() {
+    const trip = (await chrome.storage.local.get('trip')).trip || null;
+    if (!window.StayMatchCore.tripOver(trip)) return trip;
+    await chrome.storage.local.remove(['trip', 'tripFrom']);
+    return null;
+  }
+  // „ignorieren“ im Panel merkt sich genau diesen Stand der Reise: eine neu gespeicherte Reise gilt wieder
+  const tripKey = trip => [trip?.savedAt, trip?.city, trip?.checkin].map(x => x ?? '').join('|');
 
   // R6-86: zuletzt fokussiertes Element der Seite (nicht unseres), damit „Schließen“ den Fokus dorthin zurückgibt
   const ofPage = el => !!el && el !== document.body && el !== document.documentElement && !el.closest?.('[data-staymatch]');
   let pageFocus = ofPage(document.activeElement) ? document.activeElement : null;
   document.addEventListener('focusin', e => { if (ofPage(e.target)) pageFocus = e.target; }, true);
+  // IDEEN 561: ✕ gilt für diese Seite (Suche samt Blättern und Kartenschieben bzw. Unterkunft), nicht nur bis zum nächsten Neuaufbau
+  const closedOn = new Map();
+  const pageId = () => P.ROOM_RE.test(location.pathname) ? location.pathname : window.StayMatchPool.poolKey(location.href);
+  const reopen = id => closedOn.delete(id);
   function closePanel(id) {
+    closedOn.set(id, pageId());
     const el = document.getElementById(id);
     if (!el) return;
     // nur eingreifen, wenn der Fokus im Panel lag (oder schon verloren war): sonst schreibst du gerade auf der Seite
@@ -160,15 +211,37 @@
       else e.setAttribute(k, v);
     }
     for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+    if (tag === 'a' && attrs.target === '_blank') e.addEventListener('click', () => { e.target = linkTarget(e.href); });
     return e;
   }
+  // Einstellung „gleicher Tab“: gilt nur für Links, die auf Airbnb bleiben (Hilfe, GitHub, Viertel-Finder öffnen weiter neu).
+  // Erst beim Klick entschieden, so wirkt die Einstellung ohne Neuaufbau; Strg-/Mittelklick öffnet weiter einen neuen Tab.
+  const linkTarget = url => (settings.sameTab && String(url).startsWith(location.origin + '/') ? '_self' : '_blank');
 
   // R6-82: „⚠️“ liest der Screenreader als Emoji-Namen vor: Zeichen verstecken, dafür „Warnung:“ nur für Screenreader
   const warnText = s => String(s).split(/⚠️?\s*/).flatMap((part, i) => (i ? [h('span', { 'aria-hidden': 'true' }, '⚠️ '), h('span', { class: 'sr' }, t('panel.warnPrefix')), part] : part ? [part] : []));
 
+  // R7-703: Quellen-Symbol vor einer Begründung. Das Zeichen kommt aus dem CSS (textContent bleibt der reine Satz), Name für Maus und Screenreader
+  const SOURCES = ['search', 'room', 'note', 'finder'];
+  const sourceIcon = kind => { const k = SOURCES.includes(kind) ? kind : 'search'; const name = t('panel.source.' + k); return h('span', { class: 'src', 'data-src': k, role: 'img', 'aria-label': name, title: name }); };
+
+  // Eine Farbskala für Plaketten und Panel (weiße Schrift darauf: mindestens 4,5:1)
+  const SCORE_COLORS = { good: '#157a52', mid: '#9a5b00', weak: '#6b6b70' };
+  const scoreColor = s => SCORE_COLORS[window.StayMatchRank.scoreLevel(s)];
+
   // Panel-Design: automatisch (System), hell oder dunkel – einstellbar im Popup
   const settings = { showBadges: true, theme: 'auto' };
-  const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : '';
+  // IDEEN 418: „automatisch“ folgt auch einer dunklen Seite (Airbnb oder ein Abdunkler), nicht nur dem System. Helle Seite: wie bisher das System.
+  function darkPage() {
+    for (const e of [document.body, document.documentElement]) {
+      const m = e && getComputedStyle(e).backgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);
+      if (m && (m[4] === undefined || +m[4] > 0.5)) return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 < 0.35; // durchsichtig: nächstes Element fragen
+    }
+    return false;
+  }
+  const themeClass = () => settings.theme === 'dark' ? ' dark' : settings.theme === 'light' ? ' light' : darkPage() ? ' dark' : '';
+  // R7-607: Schrift erst laden, wenn sie gewünscht ist
+  const readableClass = () => { if (!settings.readableFont) return ''; window.StayMatchFont?.load(); return ' readable'; };
   // Panel-Position: links/rechts angedockt (panelSide) oder frei verschoben (panelPos = linke obere Ecke in px); Standard rechts unten
   // R6-48: unter 520 px sitzt das Panel als Blatt am unteren Rand; eine gemerkte Position gilt dort nicht
   const narrow = () => innerWidth < 520;
@@ -247,10 +320,17 @@
     handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
     handle.style.cursor = 'move'; handle.title = 'Ziehen zum Verschieben';
   }
+  // R7-707: offene Seitenleiste ersetzt das Such-Panel (außer du willst beides); es wird weiter gebaut, nur nicht gezeigt
+  let sideOpen = false;
+  let sidePeek = false; // Alt+Shift+P zeigt das Panel auch bei offener Seitenleiste, bis man zurückspringt
+  const applySide = () => { const el = document.getElementById('sm-search'); if (el) el.style.display = sideOpen && !settings.sideKeepPanel && !sidePeek ? 'none' : ''; };
+  chrome.storage.local.get('sideOpen').then(r => { sideOpen = !!r.sideOpen; applySide(); }).catch(() => {});
+  chrome.storage.onChanged?.addListener(ch => { if (ch.sideOpen) { sideOpen = !!ch.sideOpen.newValue; applySide(); } });
   function applyTheme() {
+    applySide();
     for (const id of ['sm-search', 'sm-room', 'sm-error']) {
       const box = rootOf(id)?.querySelector('.box');
-      if (box) { box.classList.toggle('dark', settings.theme === 'dark'); box.classList.toggle('light', settings.theme === 'light'); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
+      if (box) { box.classList.toggle('dark', themeClass() === ' dark'); box.classList.toggle('light', settings.theme === 'light'); box.classList.toggle('readable', !!readableClass()); placeBox(box); box.style.setProperty('--sm-scale', String(scale())); }
     }
   }
   // R7 E: Textgröße 100–150 % (Popup)
@@ -258,7 +338,12 @@
   const settingsListeners = [];
   function setSettings(v) { for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, { showBadges: true, theme: 'auto' }, v || {}); window.StayMatchI18n?.setLang(settings.lang); applyTheme(); settingsListeners.forEach(f => f(settings)); }
   chrome.storage.onChanged?.addListener(ch => {
-    if (ch.settings) setSettings(ch.settings.newValue);
+    if (ch.settings) {
+      const wasOff = !!settings.overlayOff;
+      setSettings(ch.settings.newValue);
+      if (settings.overlayOff) for (const id of ['sm-search', 'sm-room', 'sm-error', 'sm-game']) document.getElementById(id)?.remove();
+      else if (wasOff) { SMC.search?.show(); SMC.room?.show(); }
+    }
     // Neue Reise aus dem Viertel-Finder wirkt sofort, ohne die Airbnb-Seite neu zu laden
     // R6-162: nur bei geänderter Reise, sonst setzt jedes erneute Schreiben desselben Stands das Panel zurück
     if (ch.trip && SMC.route && JSON.stringify(ch.trip.oldValue) !== JSON.stringify(ch.trip.newValue)) {
@@ -306,8 +391,10 @@
   T.shadow = rootOf;
 
   // R6-84: die reduced-motion-Regel gilt für alles im Panel, auch für Bewegung, die später dazukommt (Galerie)
+  // IDEEN 716: Windows-Hochkontrast streicht Farbflächen und Schatten; Pillen, Kacheln und Punkte bekommen dort einen Rand (@media am Ende)
   const CSS = `
     :host { all: initial; }
+    :host([data-sm-yield]) { display: none !important; }
     .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; max-height: 80vh; overflow: auto;
       background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.18);
@@ -316,15 +403,17 @@
     .box.dark { --bg: #1e1e22; --fg: #f2f2f4; --muted: #a0a0a8; --line: #34343a; --warn: #e0a040; --accent: #9d8cff; }
     .box.left { right: auto; left: 16px; }
     .box.wide { width: min(560px, calc(100vw - 32px)); }
+    .box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .cmp-scroll { overflow-x: auto; max-width: 100%; } .cmp-scroll:focus-visible { outline: 2px solid var(--accent, #5b47d6); } .cmp-scroll table { min-width: max-content; }
-    table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
-    th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-top: 1px solid var(--line); }
+    table { border-collapse: collapse; width: 100%; font-size: calc(12px * var(--sm-scale, 1)); margin: 6px 0; }
+    th, td { text-align: start; vertical-align: top; padding: 4px 6px; border-top: 1px solid var(--line); }
     th { color: var(--muted); font-weight: 500; white-space: nowrap; }
     .thumb { display: block; position: relative; width: 64px; height: 48px; margin-bottom: 4px; border-radius: 8px; overflow: hidden; }
     .thumb img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
     .err { border: 1px solid var(--warn); border-radius: 8px; padding: 8px; margin: 6px 0; }
+    a[href*="#verdacht"] { color: inherit; }
     a.btn { display: inline-block; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; text-decoration: none; }
-    .box.min .body { display: none; }
+    .box.min .body, .box.min .foot { display: none; }
     .mini { display: none; font-weight: 600; margin-top: 4px; } .box.min .mini { display: block; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -335,42 +424,44 @@
     @media (prefers-color-scheme: dark) { :where(.box:not(.light)) button.on { border-color: var(--accent); } }
     @media (forced-colors: active) { button.on, button[aria-pressed="true"] { background: Highlight; color: HighlightText; border: 2px solid HighlightText; forced-color-adjust: none; } }
     button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .muted { color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); font-size: calc(12px * var(--sm-scale, 1)); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .item { border-top: 1px solid var(--line); padding: 8px 0; }
     .item a { color: var(--fg); font-weight: 600; text-decoration: none; }
     .item .all-photos a { font-weight: 400; text-decoration: underline; color: inherit; }
-    .score { float: right; font-weight: 700; font-size: 16px; }
-    ul { margin: 4px 0 0; padding-left: 16px; } li.warn, div.warn { color: var(--warn); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: 12px; padding: 3px 8px; }
-    textarea { width: 100%; box-sizing: border-box; height: 52px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: 12px system-ui; background: var(--bg); color: var(--fg); }
+    .score { float: inline-end; font-weight: 700; font-size: calc(16px * var(--sm-scale, 1)); }
+    button.kw { padding: 0 4px; border-radius: 6px; max-width: 100%; text-align: start; overflow-wrap: anywhere; }
+    .pill { display: inline-block; color: #fff; border-radius: 999px; padding: 0 8px; }
+    ul { margin: 4px 0 0; padding-inline-start: 16px; } li.warn, div.warn { color: var(--warn); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .chips button { font-size: calc(12px * var(--sm-scale, 1)); padding: 3px 8px; }
+    textarea { width: 100%; box-sizing: border-box; height: 52px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: calc(12px * var(--sm-scale, 1)) system-ui; background: var(--bg); color: var(--fg); }
     .item.hotel { border-top: 0; padding: 0 0 14px; }
     .item.hotel .ph { position: relative; aspect-ratio: 16/10; border-radius: 12px; overflow: hidden; background: var(--line); margin-bottom: 8px; }
     .item.hotel .ph img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-size: 22px; background: linear-gradient(135deg, #6b4a78, #b03a52); }
-    .fallback .ini { font-weight: 700; font-size: 30px; letter-spacing: .04em; }
-    .item.hotel .ph .score { position: absolute; top: 8px; right: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
-    .item.hotel .ph .level { position: absolute; top: 38px; right: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
-    .item.hotel .ph .rank { position: absolute; top: 8px; left: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 12px; }
-    .item.hotel .ph .tags { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 4px; pointer-events: none; }
-    .item.hotel .ph .tags span { pointer-events: auto; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 11px; }
-    .item.hotel .ph .trust { margin-left: auto; background: rgba(0,0,0,.72); color: #fff; }
+    .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-size: calc(22px * var(--sm-scale, 1)); background: linear-gradient(135deg, #6b4a78, #b03a52); }
+    .fallback .ini { font-weight: 700; font-size: calc(30px * var(--sm-scale, 1)); letter-spacing: .04em; }
+    .item.hotel .ph .score { position: absolute; top: 8px; inset-inline-end: 8px; float: none; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: calc(14px * var(--sm-scale, 1)); }
+    .item.hotel .ph .level { position: absolute; top: 38px; inset-inline-end: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: calc(11px * var(--sm-scale, 1)); font-weight: 700; }
+    .item.hotel .ph .rank { position: absolute; top: 8px; inset-inline-start: 8px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: calc(12px * var(--sm-scale, 1)); }
+    .item.hotel .ph .tags { position: absolute; inset-inline: 8px; bottom: 8px; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 4px; pointer-events: none; }
+    .item.hotel .ph .tags span { pointer-events: auto; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: calc(11px * var(--sm-scale, 1)); }
+    .item.hotel .ph .trust { margin-inline-start: auto; background: rgba(0,0,0,.72); color: #fff; }
     .item.hotel .ph .lux { background: linear-gradient(135deg,#d4af37,#f3dc8a); color: #4a3a00; }
-    .item.hotel .name { display: block; font-size: 14px; }
+    .item.hotel .name { display: block; font-size: calc(14px * var(--sm-scale, 1)); }
     .item.hotel .meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 2px; }
-    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: right; }
+    .item.hotel .stars { color: var(--fg); font-weight: 600; white-space: nowrap; text-align: end; }
     .item.hotel .stars .word { display: block; font-weight: 400; font-size: .92em; color: var(--muted); }
     .item.hotel .price { margin-top: 4px; }
-    .meters { font-size: 12px; margin-top: 4px; }
+    .meters { font-size: calc(12px * var(--sm-scale, 1)); margin-top: 4px; }
     .meter { display: grid; grid-template-columns: 7em 1fr auto; align-items: center; gap: 8px; margin-top: 2px; }
     .meter .track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
     .meter .fill { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--accent); }
-    .meter .num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+    .meter .num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: end; }
     @media (forced-colors: active) { .meter .track { border: 1px solid CanvasText; } .meter .fill { background: Highlight; forced-color-adjust: none; } }
     .item.hotel .price b { display: block; font-size: 1.55em; line-height: 1.2; }
     .item.hotel .ph button.shot { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; padding: 0; background: none; cursor: zoom-in; }
     .item.hotel .ph.gallery { touch-action: pan-y; }
-    .item.hotel .ph button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+    .item.hotel .ph button.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: calc(20px * var(--sm-scale, 1)); line-height: 1; cursor: pointer; }
     .item.hotel .ph button.nav.prev { left: 6px; } .item.hotel .ph button.nav.next { right: 6px; }
     .item.hotel .ph button.nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #5b47d6; }
     .item.hotel .ph .dots { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 3px 5px; border-radius: 999px; background: rgba(0,0,0,.5); pointer-events: none; }
@@ -385,7 +476,11 @@
     .lb-stage { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
     .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .lb-msg { position: absolute; color: #d0d0d6; }
-    .lb-prev, .lb-next { font-size: 24px; min-width: 40px; min-height: 44px; }
+    .lb-prev, .lb-next { font-size: calc(24px * var(--sm-scale, 1)); min-width: 40px; min-height: 44px; }
+    .glossary { font-size: calc(12px * var(--sm-scale, 1)); margin: 4px 0; } .glossary dd { margin: 0 0 6px; }
+    .src::before { display: inline-block; margin-inline-end: 4px; font-size: .9em; }
+    .src[data-src="search"]::before { content: "🔎"; } .src[data-src="room"]::before { content: "🏠"; }
+    .src[data-src="note"]::before { content: "📝"; } .src[data-src="finder"]::before { content: "🧭"; }
     .row { display: flex; gap: 6px; margin: 6px 0; } .row button { flex: 1; }
     .game { position: fixed; inset: 0; z-index: 2147483647; overflow: auto; box-sizing: border-box; padding: 12px; background: #141418; font: calc(14px * var(--sm-scale, 1))/1.4 system-ui, -apple-system, sans-serif; }
     .game-card { max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 14px; border-radius: 14px; overflow-wrap: anywhere; --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --accent: #5b47d6; --accent-strong: #4a37bd; background: var(--bg); color: var(--fg); }
@@ -397,13 +492,21 @@
     .game-item img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
     .game-item button { width: 100%; min-height: 40px; margin-top: 6px; }
     .game input[type=number] { font: inherit; width: 9em; max-width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); color: var(--fg); }
-    details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 12px; } details ul { font-size: 12px; }
+    details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: calc(12px * var(--sm-scale, 1)); } details ul { font-size: calc(12px * var(--sm-scale, 1)); }
     .box { font-size: calc(13px * var(--sm-scale, 1)); }
+    @media (forced-colors: active) {
+      .box, .lb button, .err, .item.hotel .ph, .thumb { border: 1px solid CanvasText; }
+      .item.hotel .ph .score, .item.hotel .ph .level, .item.hotel .ph .rank, .item.hotel .ph .tags span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span { border: 1px solid CanvasText; }
+      .item.hotel .ph .dots span.on { background: Highlight; forced-color-adjust: none; }
+    }
     @media (max-width: 519px) {
       .box, .box.left, .box.wide { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 60vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
       .head { flex-wrap: wrap; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    .box.readable, .lb.readable, .game-card.readable { font-family: 'StayMatch Lesbar', system-ui, sans-serif; }
+    .box.readable input, .box.readable textarea { font-family: 'StayMatch Lesbar', system-ui, sans-serif !important; }
   `;
 
   let cssSheet;
@@ -475,7 +578,7 @@
     const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
     const closeBtn = h('button', { class: 'lb-close', 'aria-label': t('photo.close'), onclick: close }, '✕');
     const nav = (cls, key, step, sign) => photos.length > 1 ? h('button', { class: cls, 'aria-label': t(key), onclick: () => show(at + step) }, sign) : null;
-    const dialog = h('div', { class: 'lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('photo.dialog', { title }), tabindex: '-1', lang: window.StayMatchI18n?.lang() || 'de' },
+    const dialog = h('div', { class: 'lb' + readableClass(), role: 'dialog', 'aria-modal': 'true', 'aria-label': t('photo.dialog', { title }), tabindex: '-1', lang: window.StayMatchI18n?.lang() || 'de' },
       h('div', { class: 'lb-head' }, h('b', {}, title), closeBtn),
       h('div', { class: 'lb-body' }, nav('lb-prev', 'photo.prev', -1, '‹'), stage, nav('lb-next', 'photo.next', 1, '›')),
       h('div', { class: 'lb-foot' }, counter, ...links));
@@ -506,7 +609,7 @@
     const close = () => { closeLightbox(); returnFocus?.()?.focus?.(); };
     const body = h('div', { class: 'game-body' });
     const closeBtn = h('button', { class: 'game-close', 'aria-label': t('game.close'), onclick: close }, '✕');
-    const card = h('div', { class: 'game-card' + themeClass() }, h('div', { class: 'game-head' }, h('h2', {}, label), closeBtn), body);
+    const card = h('div', { class: 'game-card' + themeClass() + readableClass() }, h('div', { class: 'game-head' }, h('h2', {}, label), closeBtn), body);
     const dialog = h('div', { class: 'game', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, lang: window.StayMatchI18n?.lang() || 'de' }, card);
     dialog.style.setProperty('--sm-scale', String(scale()));
     dialog.onkeydown = e => {
@@ -537,8 +640,20 @@
     return min;
   }
 
+  // Das Panel liegt mit dem höchsten z-index über allem: solange ein Airbnb-Dialog (Kalender, Fotogalerie) offen ist, weicht es.
+  // Eigene Dialoge liegen im Shadow Root und zählen nicht. Eigenes Attribut, weil „:host { all: initial }“ hidden überstimmt
+  // und style.display schon der Seitenleiste gehört.
+  const DIALOGS = '[aria-modal="true"], [role="dialog"][data-testid*="dates"]';
+  function yieldToDialog() {
+    const open = [...document.querySelectorAll(DIALOGS)].some(d => !d.closest('[data-staymatch], [aria-hidden="true"], [hidden]') && d.checkVisibility?.({ visibilityProperty: true }) !== false);
+    for (const id of ['sm-search', 'sm-room']) { const el = document.getElementById(id); el?.toggleAttribute('data-sm-yield', open); }
+  }
+
   function panel(id, title, bodyNodes, opts = {}) {
     const { minimized = false } = opts;
+    // Nr. 197: Overlay ausgeschaltet (Optionen): Such- und Unterkunfts-Panel nicht zeigen; Fehlermeldungen (Speicher) bleiben
+    if (settings.overlayOff && (id === 'sm-search' || id === 'sm-room' || id === 'sm-error')) { document.getElementById(id)?.remove(); closeLightbox(); return; }
+    if (closedOn.get(id) === pageId()) return;
     const root = host(id);
     // R7: Live-Region bleibt beim Neuaufbau bestehen, sonst sagt der Screenreader die Änderung nicht an
     const live = root.querySelector('.sr-live') || h('div', { class: 'sr-live', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap' });
@@ -549,9 +664,10 @@
     // R6-42: Kasten und Inhalt bleiben stehen, nur was sich ändern kann, wird ersetzt
     // nach neuer Suche oder anderer Unterkunft (data-stale) beginnt das Panel neu und oben
     const fresh = !old || old.hasAttribute('data-stale');
-    const box = fresh ? h('div', { role: 'region', tabindex: '-1' }) : old;
+    // nicht modales Panel: Landmarke „complementary“ mit eigener Überschrift (h2 im Kopf)
+    const box = fresh ? h('div', { role: 'complementary', tabindex: '-1' }) : old;
     if (fresh && before) before.scroll = 0;
-    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + (opts.wide ? ' wide' : '');
+    box.className = 'box' + (minimized ? ' min' : '') + themeClass() + readableClass() + (opts.wide ? ' wide' : '');
     box.setAttribute('aria-label', opts.label || title);
     box.setAttribute('lang', window.StayMatchI18n?.lang() || 'de'); // R7: Panelsprache folgt der Sprache der Seite (i18n.js)
     box.style.setProperty('--sm-scale', String(scale()));
@@ -570,11 +686,14 @@
     let body = box.querySelector(':scope > .body');
     if (!body) {
       body = h('div', { class: 'body' });
-      box.append(...(styled ? [] : [h('style', {}, CSS)]), head, body);
+      // Hinweis „nicht mit Airbnb verbunden“ außerhalb von .body: patch() baut ihn nicht mit neu
+      box.append(...(styled ? [] : [h('style', {}, CSS)]), head, body, ...(id === 'sm-search' || id === 'sm-room' ? [h('div', { class: 'foot muted' })] : []));
     } else box.querySelector(':scope > .head').replaceWith(head);
     box.querySelector(':scope > .mini')?.remove();
     if (opts.mini) box.insertBefore(h('div', { class: 'mini' }, opts.mini), body);
     patch(body, bodyNodes);
+    const foot = box.querySelector(':scope > .foot');
+    if (foot) foot.textContent = t('panel.unaffiliated'); // je Aufruf, damit ein Sprachwechsel wirkt
     makeDraggable(box, head);
     if (fresh) {
       old?.remove();
@@ -589,7 +708,9 @@
       root.append(box);
     }
     placeBox(box); // Ausweichen (R6-49) lässt sich erst messen, wenn das Panel in der Seite hängt
+    if (id === 'sm-search') applySide();
     if (before) restore(root, box, before);
+    yieldToDialog(); // neues Panel bei schon offenem Dialog
   }
 
   // ---------- R6-139: nach einem Update der Erweiterung wirft jeder chrome.*-Aufruf „Extension context invalidated“ ----------
@@ -620,6 +741,7 @@
     if (!alive()) return;
     if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
     if (e.repeat) return; // gehaltene Taste toggelt nicht im Dauertakt
+    if (settings.overlayOff) return; // Nr. 197: ohne Overlay keine unsichtbaren 👍/👎
     const t = e.composedPath?.()[0] || e.target;
     if (t?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t?.tagName || '')) return;
     const act = keys[e.code];
@@ -637,27 +759,50 @@
   // R6-44: ein mit ✕ geschlossenes Panel wieder aufbauen (Alt+Shift+M); true, wenn jetzt eines da ist
   function showPanels() {
     if (['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) return true;
+    closedOn.clear();
     return !!(SMC.search?.show() || SMC.room?.show());
   }
   keys.KeyM = () => {
     if (!['sm-search', 'sm-room'].some(id => rootOf(id)?.querySelector('.box'))) { if (showPanels()) say(t('panel.say.expanded')); return; }
     for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box) { say(toggleMin(box, id) ? t('panel.say.collapsed') : t('panel.say.expanded')); } }
   };
+  // I-144: Alt+Shift+P springt ins Panel und wieder zurück auf die Seite (es liegt am Ende des Dokuments, mit Tab ist es weit)
+  keys.KeyP = () => {
+    if (!showPanels()) return;
+    const id = ['sm-search', 'sm-room'].find(i => rootOf(i)?.querySelector('.box'));
+    const box = rootOf(id).querySelector('.box');
+    if (document.activeElement === document.getElementById(id)) { // Fokus liegt im Panel
+      sidePeek = false; applySide();
+      if (pageFocus?.isConnected) pageFocus.focus({ preventScroll: true });
+      else document.getElementById(id).blur();
+      return;
+    }
+    if (id === 'sm-search' && document.getElementById(id).style.display === 'none') { sidePeek = true; applySide(); } // in der Seitenleiste: hier einblenden
+    (box.classList.contains('min') ? box.querySelector('[data-key="toggle"]') : box).focus({ preventScroll: true });
+  };
   document.addEventListener('keydown', onKey, true);
   onStop(() => { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', reposition); });
   // R5-124: dieselben Aktionen über chrome.commands, mit selbst gewählten Tasten (Alt+Shift wechselt bei manchen das Tastaturlayout)
-  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK' };
+  const COMMANDS = { like: 'KeyL', dislike: 'KeyN', minimize: 'KeyM', dock: 'KeyD', compare: 'KeyV', copy: 'KeyK', focus: 'KeyP' };
   // Popup „Panel wieder einblenden“: geschlossene neu aufbauen, eingeklappte aufklappen (nie einklappen wie Alt+Shift+M)
   function revealPanels() {
-    if (!showPanels()) return false;
+    if (settings.overlayOff || !showPanels()) return false; // Nr. 197: Overlay aus, es gibt nichts einzublenden
     for (const id of ['sm-search', 'sm-room']) { const box = rootOf(id)?.querySelector('.box'); if (box?.classList.contains('min')) setMin(box, id, false); }
     say(t('panel.say.expanded'));
     return true;
   }
   chrome.runtime?.onMessage?.addListener((msg, sender, respond) => {
+    // Rechtsklick-Menü „Mit StayMatch merken“ (background.js): die Antwort kommt später, darum „return true“
+    if (msg?.type === 'sm-remember' && sender.id === chrome.runtime.id) {
+      if (!alive() || !/^\d+$/.test(msg.id)) { respond?.({ saved: false }); return; }
+      Promise.resolve(SMC.search ? SMC.search.remember(msg.id, msg.url) : saveListing(msg.id, { url: msg.url, vote: 1, voteAt: Date.now() }).then(i => !i.failed))
+        .then(saved => { if (saved) { say(t('room.say.likeSet')); const room = location.pathname.match(P.ROOM_RE)?.[1]; if (room === msg.id) SMC.room?.reread(room); } respond?.({ saved }); },
+          e => { logError('remember', e); respond?.({ saved: false }); });
+      return true;
+    }
     if (msg?.type === 'sm-command' && sender.id === chrome.runtime.id) {
       if (msg.command === 'show') respond?.({ shown: alive() && revealPanels() });
-      else keys[COMMANDS[msg.command]]?.();
+      else if (!settings.overlayOff) keys[COMMANDS[msg.command]]?.(); // Nr. 197: auch Browser-Kürzel
     }
   });
 
@@ -669,7 +814,39 @@
   const isList = path => (/^\/s\//.test(path) && !/^\/s\/(?:[^/]+\/)*(?:experiences|services)(?:\/|$)/.test(path)) || /^\/wishlists\/[^/]+/.test(path);
   // Kartenverschieben ist keine neue Suche (Panel und Budgeteingabe bleiben); Liste in pool.js
   const searchKey = () => { const u = new URL(location.href); [...window.StayMatchPool.MAP_PARAMS, ...MAP_PARAMS_EXTRA].forEach(k => u.searchParams.delete(k)); u.hash = ''; return u.href; };
-  const SMC = window.StayMatchContent = { alive, onStop, setMin, warnText, recordQuality, reportStatus, say, isList, ready, isPaused, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, h, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, SCAM_HELP_URL, search: null, room: null, start };
+  // R7-603: Erklärung mit Link, solange der Wunsch „Assistenzhund“ an ist (Adresse auf der Airbnb-Domain, auf der du gerade bist)
+  const assistanceNote = () => h('div', { class: 'muted sm-assist', role: 'note' }, t('extras.assist.note'),
+    h('a', { href: location.origin + window.StayMatchExtras.ASSISTANCE_ARTICLE, target: '_blank', rel: 'noopener', style: 'color:inherit' }, t('extras.assist.link')));
+
+  // Entfernung der Unterkunft zu den Highlights ihres Viertels (aus dem Viertel-Finder): je Art das nähere, höchstens 2 km.
+  // Airbnb zeigt die Lage nur ungefähr, darum „≈“ und 50-m-Schritte.
+  const SPOT_ICONS = { party: '🍸', chill: '🌳', sights: '🏛️' }, SPOT_MAX_M = 2000;
+  function spotLine(listing, area) {
+    if (listing.lat == null || listing.lon == null) return null;
+    const near = Object.keys(SPOT_ICONS).map(k => (area?.spots || []).filter(s => s.k === k && Number.isFinite(s.lat) && Number.isFinite(s.lon))
+      .map(s => ({ ...s, d: window.StayMatchCore.distM(listing, s) })).sort((a, b) => a.d - b.d)[0]).filter(s => s && s.d <= SPOT_MAX_M);
+    if (!near.length) return null;
+    const dist = d => { const m = Math.max(50, Math.round(d / 50) * 50); return m >= 1000 ? `${I18n.dec((m / 1000).toFixed(1))} km` : `${m} m`; };
+    return h('div', { class: 'muted spots' }, t('spots.line', { list: near.map(s => `${SPOT_ICONS[s.k]} ${t('spots.' + s.k)} ${s.name} ≈ ${dist(s.d)}`).join(' · ') }));
+  }
+  // R6-37, R8-A9: Lage zum Viertel. Abstand nur mit Koordinaten; Airbnb zeigt die Lage ungefähr (±500 m), darum „≈“ und 50-m-Schritte.
+  function areaLines(area) {
+    const far = m => m >= 1000 ? `${I18n.dec((m / 1000).toFixed(1))} km` : `${m} m`;
+    return [
+      area?.dist != null ? h('div', { class: 'muted dist' }, t('search.distance', { d: far(Math.round(area.dist / 50) * 50), name: area.name })) : null,
+      // Die Sehenswürdigkeit gehört zum Viertel, ihr Abstand zählt ab dessen Zentrum (nicht ab der Unterkunft)
+      area?.poi ? h('div', { class: 'muted poi' }, t(area.poiM != null ? 'area.poiAt' : 'area.poi', { name: area.poi, area: area.name, d: far(Math.round(area.poiM / 50) * 50) })) : null,
+    ];
+  }
+
+  // R7-501: Rabatt-Hinweis mit den Daten, für die er gilt
+  function dealText(kind, sp) {
+    if (kind !== 'lastMinute' && kind !== 'earlyBird') return null;
+    const deal = t('deal.' + kind), day = d => I18n.date(new Date(d + 'T12:00:00'), { day: 'numeric', month: 'short' });
+    return sp?.checkin && sp?.checkout ? t('deal.dates', { deal, from: day(sp.checkin), to: day(sp.checkout) }) : t('deal.noDates', { deal });
+  }
+
+  const SMC = window.StayMatchContent = { readableClass, assistanceNote, reopen, logError, areaLines, spotLine, alive, onStop, setMin, warnText, sourceIcon, dealText, recordQuality, reportStatus, say, isList, ready, isPaused, scamHelp, SCHEMA, migrateListing, rootOf, searchKey, getListing, saveListing, flushListing, allListings, getTrip, tripKey, h, linkTarget, scoreColor, themeClass, panel, lightbox, closeLightbox, overlay, copyText, settings, saveSetting, settingsListeners, keys, T, REPORT_URL, search: null, room: null, start };
   let started = false;
   // R7-76: start() ruft content-listing.js auf. Fehlt genau diese Datei, meldet sich sonst niemand: nach kurzer Zeit selbst prüfen
   const startGuard = setTimeout(() => { if (!started && alive()) start(); }, T.startGuard ?? 3000);
@@ -682,7 +859,14 @@
       if (isList(location.pathname) || P.ROOM_RE.test(location.pathname)) panel('sm-error', t('panel.incomplete.title'), [h('div', { class: 'err' }, t('panel.incomplete.text'))]);
       return;
     }
-    let lastUrl = '', lastKey = '', debounce = null, emptyTimer = null, roomTimer = null;
+    let lastUrl = '', lastKey = '', lastRoom = '', debounce = null, emptyTimer = null, roomTimer = null, waiting = null;
+    // Unterkunft lesen, sobald die Seite so weit ist; spätestens nach 10 s mit dem, was da ist
+    const readRoom = () => {
+      if (!waiting) return;
+      const { id } = waiting;
+      waiting = null; clearTimeout(roomTimer);
+      SMC.room.handle(id).catch(e => logError('room', e));
+    };
     const relevant = () => isList(location.pathname) || P.ROOM_RE.test(location.pathname);
     // R5-113: die Seite nur auf Trefferlisten und Unterkunftsseiten beobachten, sonst ist der Observer abgehängt.
     // Die Skripte bleiben auf der ganzen Domain geladen: Airbnb wechselt ohne Neuladen dorthin.
@@ -702,15 +886,21 @@
       if (location.href !== lastUrl) {
         const key = searchKey();
         lastUrl = location.href;
-        if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => console.debug('StayMatch:', e)); return; }
+        if (key !== lastKey) { lastKey = key; closeLightbox(); SMC.search.reset(); } else if (isList(path)) { SMC.search.handle().catch(e => logError('search', e)); return; }
         clearTimeout(emptyTimer); clearTimeout(roomTimer); // R6-158: kein Raum-Panel für eine schon verlassene Seite
+        waiting = null;
         if (!roomId) document.getElementById('sm-room')?.remove();
         if (!isList(path)) { closeLightbox(); document.getElementById('sm-search')?.remove(); document.getElementById('sm-error')?.remove(); }
-        if (roomId) roomTimer = setTimeout(() => SMC.room.handle(roomId).catch(e => console.debug('StayMatch:', e)), T.roomDelay ?? 2000);
+        if (roomId) {
+          const old = lastRoom ? SMC.room.stamp() : {};
+          waiting = { id: roomId, other: lastRoom && lastRoom !== roomId ? old.title : null, same: lastRoom === roomId ? old.book : null };
+          roomTimer = setTimeout(readRoom, T.roomDelay ?? 10000);
+        }
         else if (isList(path)) emptyTimer = setTimeout(() => SMC.search.checkEmpty(), T.diagDelay ?? 9000);
+        lastRoom = roomId || '';
       }
-      if (isList(path)) SMC.search.handle().catch(e => console.debug('StayMatch:', e));
-      else if (roomId) SMC.room.refresh(roomId);
+      if (isList(path)) SMC.search.handle().catch(e => logError('search', e));
+      else if (roomId) { if (!waiting) SMC.room.refresh(roomId); else if (SMC.room.ready(waiting)) readRoom(); }
     }
     SMC.route = route;
     // Erst wenn die Einstellungen (Pause!) geladen sind: sonst schreibt die Suchseite schon mit den Standardwerten
@@ -720,6 +910,7 @@
       // eigene Änderungen ignorieren
       const ours = n => n?.nodeType === 1 && !!n.closest('[data-staymatch]');
       if (muts.every(m => ours(m.target) || (m.addedNodes.length && [...m.addedNodes].every(ours)))) return;
+      yieldToDialog(); // sofort, nicht erst nach der Wartezeit
       clearTimeout(debounce); debounce = setTimeout(route, T.debounce ?? 700);
     });
     // Seitenwechsel ohne Neuladen: Navigation API (Chrome 102+), sonst Rückfall auf langsames Abfragen
@@ -742,6 +933,11 @@
     document.addEventListener('visibilitychange', onVisibility);
     onStop(() => { clearInterval(poll); window.removeEventListener('popstate', onNav); document.removeEventListener('visibilitychange', onVisibility); });
     onStop(() => { observer.disconnect(); watching = false; clearTimeout(debounce); clearTimeout(emptyTimer); });
+    // Symbol in der Leiste farbig (Backlog 713); nach „Zurück“ aus dem Seitenspeicher erneut, Chrome hat es dann zurückgesetzt
+    const colorIcon = () => { try { chrome.runtime.sendMessage?.({ type: 'sm-airbnb' })?.catch?.(() => {}); } catch {} };
+    colorIcon();
+    window.addEventListener('pageshow', colorIcon);
+    onStop(() => window.removeEventListener('pageshow', colorIcon));
     route(); // auch ein im Hintergrund geöffneter Tab wird einmal gelesen
     if (!document.hidden) startPoll();
     };

@@ -18,4 +18,19 @@ p{margin-top:28px;font-size:26px;color:#a3a3ad;line-height:1.4}
 <div class="row"><div>Wohnung in Gràcia<small>★ 4,86 · 132 € / Nacht</small></div><b>91</b></div>
 <div class="row"><div>Studio nahe Park Güell<small>★ 4,82 · 118 € / Nacht</small></div><b>86</b></div>
 <div class="row"><div>Altbau mit Balkon<small>★ 4,71 · 139 € / Nacht</small></div><b>79</b></div></div>
+<script>
+// Stadtkarte: og.html?city=Rom&lang=de (scripts/og/build-city-og.mjs). Ohne ?city bleibt das allgemeine Bild.
+// Nur Stadtname und die fünf Reisetypen: nichts, was beim nächsten Datenlauf veraltet.
+const q = new URLSearchParams(location.search), city = q.get('city');
+if (city) {
+  const en = q.get('lang') === 'en';
+  const h1 = document.querySelector('h1');
+  h1.replaceChildren(en ? 'Where to stay in' : 'Wo wohnen in', document.createElement('br'), Object.assign(document.createElement('em'), { textContent: city + '?' }));
+  document.querySelector('.l p').textContent = en ? 'Neighbourhoods compared with OpenStreetMap data.' : 'Viertel im Vergleich, aus Daten von OpenStreetMap.';
+  const types = en ? ['Party and nightlife', 'Families', 'Peace and quiet', 'Sightseeing', 'Food and drink'] : ['Party und Nachtleben', 'Familien', 'Ruhe und Erholung', 'Sightseeing', 'Essen und Trinken'];
+  document.querySelector('.card').replaceChildren(
+    Object.assign(document.createElement('div'), { className: 't', textContent: en ? 'Best areas for' : 'Die besten Viertel für' }),
+    ...types.map(x => Object.assign(document.createElement('div'), { className: 'row', textContent: x })));
+}
+</script>
 </body></html>
