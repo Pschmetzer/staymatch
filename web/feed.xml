@@ -28,7 +28,14 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Unterkunftsseite: Lage, Wege, Ausstattung und Bewertungen (IDEEN 406, 408, 410 bis 415)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Viertel-Finder: Zusatzangaben, Typ-Wechsel, Saison (I-75 bis I-85)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertelkarte: vegane und vegetarische Lokale, rollstuhlgerechte Orte sowie rauchfreie und Raucher-Bars, soweit in OpenStreetMap eingetragen.&lt;/li&gt;
+&lt;li&gt;Unter dem Ergebnis steht, wessen Wechsel des Reisetyps Platz 1 ändern würde.&lt;/li&gt;
+&lt;li&gt;Außerhalb der Badesaison zählen Strände und Strandbars in der Wertung weniger.&lt;/li&gt;
+&lt;li&gt;Die Gewichte je Reisetyp stehen in &lt;code&gt;shared/weights.json&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Unterkunftsseite: Lage, Wege, Ausstattung und Bewertungen (IDEEN 406, 408, 410 bis 415)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Die Zahl am Symbol zeigt die guten Treffer der offenen Suchseite. Das Such-Panel lädt wieder.&lt;/li&gt;
 &lt;li&gt;Plugin: „Keine Partys“ ist nur noch ein Hinweis (gilt bei Airbnb überall); vor Ruhezeiten wird eine Party-Gruppe gewarnt.&lt;/li&gt;

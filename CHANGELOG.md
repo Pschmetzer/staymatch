@@ -4,6 +4,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Viertel-Finder: Zusatzangaben, Typ-Wechsel, Saison (I-75 bis I-85)
+- Viertelkarte: vegane und vegetarische Lokale, rollstuhlgerechte Orte sowie rauchfreie und Raucher-Bars, soweit in OpenStreetMap eingetragen.
+- Unter dem Ergebnis steht, wessen Wechsel des Reisetyps Platz 1 ändern würde.
+- Außerhalb der Badesaison zählen Strände und Strandbars in der Wertung weniger.
+- Die Gewichte je Reisetyp stehen in `shared/weights.json`.
+
 ### Unterkunftsseite: Lage, Wege, Ausstattung und Bewertungen (IDEEN 406, 408, 410 bis 415)
 - Plugin: Die Zahl am Symbol zeigt die guten Treffer der offenen Suchseite. Das Such-Panel lädt wieder.
 - Plugin: „Keine Partys“ ist nur noch ein Hinweis (gilt bei Airbnb überall); vor Ruhezeiten wird eine Party-Gruppe gewarnt.
