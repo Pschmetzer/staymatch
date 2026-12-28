@@ -63,6 +63,9 @@ renderWarnWords();
 chrome.storage.local.get('settings').then(r => { $('aiPoints').checked = r.settings?.aiPoints === true; });
 $('aiPoints').onchange = e => setSetting({ aiPoints: e.target.checked ? true : undefined });
 
+chrome.storage.local.get('settings').then(r => { $('sameTab').checked = r.settings?.sameTab === true; });
+$('sameTab').onchange = async e => { await setSetting({ sameTab: e.target.checked ? true : undefined }); $('panelInfo').textContent = t('opts.saved'); };
+
 $('badge').onchange = e => setSetting({ badge: e.target.checked ? undefined : false });
 $('lang').onchange = async e => {
   const v = e.target.value;
@@ -95,7 +98,7 @@ async function readAll() {
 }
 async function exportJson(withPrivate) {
   const { all, listings } = await readAll();
-  const body = { format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings), trip: withPrivate ? all.trip || null : I.sanitizeTrip(all.trip || null), ...(withPrivate ? { friendLikes: all.friendLikes || {} } : {}) };
+  const body = { format: I.FORMAT, version: I.EXPORT_VERSION, exportedAt: new Date().toISOString(), listings: withPrivate ? I.dropReviews(listings) : I.sanitizeListings(listings), trip: withPrivate ? all.trip || null : I.sanitizeTrip(all.trip || null), ...(withPrivate ? { friendLikes: all.friendLikes || {}, pot: all.pot, home: all.home, tasteOff: all.tasteOff } : {}) };
   download('staymatch.json', JSON.stringify(body, null, 2), 'application/json');
   if (withPrivate) await setSetting({ lastBackup: Date.now() });
   $('wipeOut').textContent = withPrivate ? t('opts.backupDone') : t('opts.cleanDone');

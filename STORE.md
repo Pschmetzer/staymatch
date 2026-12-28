@@ -20,6 +20,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 - `storage`: speichert Verlauf, Likes, Notizen und die Reise lokal im Browser (`chrome.storage.local`). Es wird nichts gesendet. Nur wenn man es in den Optionen einschaltet, werden Anzeige-Einstellungen über `chrome.storage.sync` mit dem eigenen Chrome-Konto abgeglichen.
 - `sidePanel`: zeigt die Empfehlungen der letzten Suche in der Seitenleiste, damit sie nichts auf der Seite verdecken.
 - `activeTab`: „Hier merken“ im Popup liest Adresse und Titel des aktuellen Tabs, damit du eine Unterkunft einer anderen Seite mit selbst eingetipptem Preis merken kannst. Kein Zugriff auf den Seiteninhalt.
+- `contextMenus`: Rechtsklick-Eintrag „Mit StayMatch merken“ auf Airbnb-Unterkunftslinks. Kein Zugriff auf Seiteninhalte; gemerkt wird nur der angeklickte Link.
 - `alarms` (optional, erst auf Klick bei „Erinnerung“ in den Optionen): ein lokaler Wecker für die Erinnerung vor Ablauf der kostenlosen Stornierung einer gebuchten Unterkunft, und für „morgen nochmal erinnern“ auf einer Unterkunftsseite.
 - `notifications` (optional, gleicher Klick): zeigt diese Erinnerung als Benachrichtigung. Ohne Erlaubnis gibt es keine Erinnerung. Dieselbe Berechtigung nutzt der Preisalarm (Opt-in in den Optionen): Meldung, wenn eine gemerkte Unterkunft beim erneuten Öffnen günstiger ist.
 - Zugriff auf airbnb-Seiten: liest die geöffnete Such- und Unterkunftsseite, um Preise, Bewertungen und Lage zu bewerten.
@@ -27,7 +28,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 **Datennutzung (Formular):** Es werden keine Nutzerdaten gesammelt, übertragen oder verkauft. Gespeichert wird nur lokal (`chrome.storage.local`): besuchte Unterkünfte, Likes, Notizen, Einstellungen, Reise aus dem Viertel-Finder. Alle drei Zusicherungen (kein Verkauf, keine Nutzung außerhalb des Zwecks, keine Kreditwürdigkeits-Nutzung) ankreuzen.
 **Remote Code:** Nein. Das Plugin lädt und führt keinen Code von außen aus; alle Skripte liegen im Paket. Einzige Netzwerkanfragen: Vorschaubilder der Top-3-Unterkünfte im Panel, geladen vom Bild-Server von Airbnb (Adresse stammt von der Airbnb-Seite, ohne Referrer).
-**KI auf dem Gerät:** Nur auf Klick nutzt das Plugin Chromes eingebaute KI (Prompt API, Summarizer). Verarbeitung im Browser, keine Übertragung durch das Plugin, keine neue Berechtigung; ein Modell lädt Chrome erst nach Zustimmung. Prompts: `extension/prompts/`.
+**KI auf dem Gerät:** Nur auf Klick nutzt das Plugin Chromes eingebaute KI (Prompt API, Summarizer, Translator, Language Detector). Verarbeitung im Browser, keine Übertragung durch das Plugin, keine neue Berechtigung; ein Modell lädt Chrome erst nach Zustimmung. Prompts: `extension/prompts/`.
 **Inkognito:** Das Plugin ist im Inkognito-Fenster nicht aktiv (`incognito: not_allowed`), dort entsteht kein Verlauf.
 **Testanleitung für Prüfer:** Plugin installieren, eine normale Airbnb-Suche öffnen (z. B. Stadt, Datum, Gäste), Panel unten rechts erscheint mit Top 3 und Punkten an den Karten. Eine Unterkunft öffnen: Panel mit 👍/👎 und Notiz. Popup (Symbol in der Leiste): Verlauf, Export. Kein Konto nötig.
 **Bilder:** Das Panel auf der Suchseite zeigt Vorschaubilder der Top 3, das Popup die der Empfehlungen (bis zu 10, abschaltbar); der Browser lädt sie vom Bild-Server von Airbnb (wie die Seite selbst, ohne Referrer), auch für Unterkünfte früher gesammelter Suchseiten. Anfragen an Dritte außer Airbnb gibt es nicht.
@@ -37,7 +38,7 @@ Kein Konto, keine Server, kein Tracking. Das Plugin liest nur Seiten, die du sel
 
 **Vor dem Einreichen:**
 1. Plugin auf echten Airbnb-Seiten laden und testen (Suchseite UND Unterkunftsseite).
-2. Bilder: Screenshots 1280×800 (Panel auf Suchseite, Popup, Viertel-Finder), kleine Werbekachel 440×280 (Pflicht) und optional große Kachel 1400×560. Echte Screenshots mit „Beispiel“ kennzeichnen.
+2. Bilder liegen in `docs/store/`: drei Screenshots 1280×800 (Panel auf Suchseite, Popup, Viertel-Finder), kleine Werbekachel 440×280 (Pflicht) und große Kachel 1400×560 (optional). Suchseite und Popup zeigen das echte Plugin auf einer selbst gebauten Seite, mit „Beispiel“ gekennzeichnet. Neu erzeugen: `npm run check:store && NODE_PATH="$(npm root -g)" node scripts/store/shots.mjs`. Vor dem Hochladen ansehen; die Texte in den Bildern sind deutsch (englische Fassung fehlt).
 3. Länderliste (24 Domains) in `extension/manifest.json` auf getestete Domains kürzen.
 4. `npm run check:store` → baut `web/staymatch-plugin.zip` (ohne `http://localhost` in Manifest und `core.js`) und prüft das Paket: kein `localhost`, Name ≤75 und Kurzbeschreibung ≤132 Zeichen in jeder Sprache, Icons 16/48/128. Dieses ZIP hochladen.
 
@@ -63,6 +64,7 @@ No account, no servers, no tracking. The extension only reads pages you open you
 - `storage`: keeps history, likes, notes and the trip locally in the browser (`chrome.storage.local`). Nothing is sent. Only if switched on in the options, display settings are synced to the user's own Chrome account via `chrome.storage.sync`.
 - `sidePanel`: shows the picks from your last search in the side panel so they do not cover the page.
 - `activeTab`: “Save this page” in the popup reads the address and title of the current tab so you can save a stay from another website with a price you type yourself. No access to page content.
+- `contextMenus`: right-click entry “Save with StayMatch” on Airbnb listing links. No access to page content; only the link you click is saved.
 - `alarms` (optional, only on your click on "Reminder" in the options): a local alarm for the reminder before the free cancellation of a booked stay ends, and for "remind me tomorrow" on a listing page.
 - `notifications` (optional, same click): shows that reminder as a notification. Without your permission there is no reminder. The opt-in price alert uses the same permission: it tells you when a saved stay is cheaper the next time you open it.
 - Access to airbnb pages: reads the open search and listing page to score prices, ratings and location.
@@ -79,5 +81,5 @@ No account, no servers, no tracking. The extension only reads pages you open you
 # Andere Browser (gleiche Codebasis)
 
 - **Edge:** das Chrome-ZIP aus `npm run check:store` unverändert bei https://partner.microsoft.com/dashboard/microsoftedge einreichen.
-- **Firefox:** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip` (nur Manifest und Berechtigungs-Anfrage angepasst). Vor dem Einreichen bei https://addons.mozilla.org/developers/ prüfen: `npx addons-linter dist/staymatch-firefox.zip` (zuletzt 0 Fehler, 0 Warnungen) und in Firefox unter `about:debugging` → „Temporäres Add-on laden“ auf echten Airbnb-Seiten testen. Das ist noch nicht geschehen.
+- **Firefox:** `sh scripts/build-firefox.sh` baut `dist/staymatch-firefox.zip` (nur Manifest und Berechtigungs-Anfrage angepasst). Vor dem Einreichen bei https://addons.mozilla.org/developers/ prüfen: `npx addons-linter dist/staymatch-firefox.zip` (zuletzt 0 Fehler, 2 Warnungen: `sidePanel.open` in `popup.js`, in Firefox nie aufgerufen). Rauchtest in echtem Firefox auf selbst gebauten Seiten: `FIREFOX=… GECKODRIVER=… node scripts/e2e-firefox.mjs` (zuletzt Firefox 162 ohne Oberfläche, alle Prüfungen bestanden: Laden, Suchseite, Popup, Unterkunftsseite, Optionen, Übernahme aus dem Viertel-Finder). Auf echten Airbnb-Seiten ist Firefox noch nicht getestet.
 - **Safari:** `sh scripts/build-safari.sh` (braucht macOS mit Xcode).

@@ -1,5 +1,9 @@
 # Drittanbieter
 
+StayMatch selbst steht unter der [MIT-Lizenz](LICENSE). Fremde Bestandteile und ihre Lizenztexte: Inter ([SIL OFL 1.1](web/fonts/OFL.txt)), Leaflet ([BSD-2-Clause](web/vendor/leaflet/LICENSE)), OpenStreetMap-Daten ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
+
+*StayMatch itself is [MIT licensed](LICENSE). Third-party parts: Inter (SIL OFL 1.1), Leaflet (BSD-2-Clause), OpenStreetMap data (ODbL 1.0).*
+
 | Bestandteil | Lizenz / Regeln | Wo |
 |---|---|---|
 | Inter 4.001 (Schrift, Ausschnitte `latin` und `latin-ext`) | SIL Open Font License 1.1 | `web/fonts/` |
@@ -30,7 +34,7 @@ Wer das Projekt forkt oder die Daten in eine andere App übernimmt, muss diese H
 |---|---|---|
 | Kennung | Der Browser setzt den User-Agent selbst, die Seite kann ihn nicht wählen. Kenntlich wird sie über den `Referer`: `Referrer-Policy: strict-origin-when-cross-origin` (`web/vercel.json`) sendet die Herkunft `https://staymatch.pro/`. | eigener User-Agent `StayMatch-prefetch (+Repository-Adresse)` |
 | Anfragerate | Anfragen nur nach einer Eingabe (Stadt oder Ankerpunkt); vorab geladene Städte fragen nicht an. Eine eigene Drosselung über alle Besucher gibt es nicht. | Pausen zwischen Abfragen und Städten |
-| Zwischenspeichern | **Offen:** Die Ergebnisse der Ortssuche speichert die App nicht selbst. Der Tageszwischenspeicher im Browser gilt für die Overpass-Daten. | Ergebnisse liegen als Dateien in `web/data/` |
+| Zwischenspeichern | Antworten der Ortssuche bleiben 30 Tage im Browser (`web/city-cache.js`, `sm_geo`, höchstens 40; Antworten über 60 000 Zeichen und leere Treffer nicht). Overpass-Daten hat ein eigener Tagesspeicher. | Ergebnisse liegen als Dateien in `web/data/` |
 
 Lizenztexte: Inter in [`web/fonts/OFL.txt`](web/fonts/OFL.txt), Leaflet in [`web/vendor/leaflet/LICENSE`](web/vendor/leaflet/LICENSE), jsdom im npm-Paket. Dieses Projekt ist nicht mit Airbnb verbunden.
 

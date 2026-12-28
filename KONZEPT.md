@@ -74,10 +74,10 @@ flowchart LR
 
 ## Grenzen (ehrlich)
 - Airbnb hat **keine öffentliche API**. Server-Scraping verstößt gegen die Nutzungsbedingungen und wird gesperrt. Deshalb sucht die App Viertel, und die Unterkünfte siehst du auf der Airbnb-Seite selbst.
-- Die Suchlink-Parameter (`checkin`, `checkout`, `adults`, `price_max`, Kartenbereich) sind nicht offiziell dokumentiert und können sich ändern. Ob `price_max` pro Nacht oder gesamt gilt, ist nicht bestätigt.
+- Die Suchlink-Parameter (`checkin`, `checkout`, `adults`, `price_max`, Kartenbereich) sind nicht offiziell dokumentiert und können sich ändern. Ob `price_max` pro Nacht oder gesamt gilt, ist nicht bestätigt (messen: `npm run check:airbnb <Suchadresse mit checkin, checkout und price_max>`).
 - Die Seitenstruktur von Airbnb ändert sich oft. Die Erweiterung nutzt deshalb zuerst die URL und strukturierte Daten (JSON-LD) und lässt fehlende Felder weg.
 - Das Plugin liest nur die Suchseiten, die du selbst öffnest. Beim Blättern sammelt es deren Unterkünfte, die Top 3 gelten für alle gesehenen Seiten dieser Suche. Es läuft nur in Chrome-Browsern am Computer, nicht auf dem Handy.
-- Das Geschmacksprofil fließt nur mit kleinem Gewicht (5 %) in die Plugin-Wertung ein.
+- Das Geschmacksprofil fließt nur mit kleinem Gewicht (etwa 10 %) in die Plugin-Wertung ein.
 - Die öffentlichen OpenStreetMap-Server (Overpass) sind manchmal langsam (bis ca. 1 Minute). Ergebnisse werden einen Tag im Browser zwischengespeichert. Für 18 beliebte Städte liegen die Daten vorab auf der Website (`web/data/`), dort entfällt die Wartezeit ganz.
 
 ## Ideen von bestehenden Tools
@@ -87,6 +87,8 @@ flowchart LR
 - **Lücke im Markt:** Airbnb sortiert nach Preis und Sternen, aber nicht danach, ob Gegend und Unterkunft zu dir passen. Genau das ist der Kern von StayMatch.
 
 ## Roadmap
+Die aktuellen Prioritäten stehen in [ROADMAP.md](ROADMAP.md). Die Liste hier beschreibt die Richtung.
+
 **Als Nächstes für Einzelreisende:**
 - Mehrere Interessen pro Person: umgesetzt (⚙️ je Person, Regler je Kategorie oder Mischung aus zwei Typen). Offen: diese Einstellung auch im Plugin-Popup ändern.
 - Weitere Wünsche, sobald die Daten sie sicher hergeben: Küche, Arbeitsplatz, Self-Check-in, Haustiere (Ausstattung steht erst auf der Unterkunftsseite).

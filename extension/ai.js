@@ -34,9 +34,57 @@
     }
   }
 
+  // Fotos: der Browser lädt das Bild vom Airbnb-Bildserver (wie die Seite selbst), das Modell liest es im Gerät.
+  // crossOrigin: ohne Freigabe des Bildservers darf kein Skript die Pixel lesen, dann zählt das Foto als nicht lesbar.
+  const IMAGE_MS = 20000;
+  async function loadImage(url) {
+    const img = root.document.createElement('img');
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.src = url;
+    let timer;
+    try {
+      await Promise.race([img.decode(), new Promise((_, no) => { timer = setTimeout(() => no(new Error('image timeout')), IMAGE_MS); })]);
+    } finally { clearTimeout(timer); }
+    return root.createImageBitmap(img);
+  }
+  // Ein Foto je Anfrage. → wie ask; value: [{ n, value }] je gelesenem Foto (n ab 1)
+  async function askPhotos(prompt, urls, { consent = false } = {}) {
+    const { options } = prompt.build({ image: null }, I18n.lang());
+    const av = await availability(prompt.api, options);
+    if (av === 'unavailable') return { status: 'unavailable' };
+    if (av !== 'available' && !consent) return { status: 'confirm' };
+    let session;
+    const value = [];
+    try {
+      session = await root[prompt.api].create(options);
+      for (const [i, url] of urls.entries()) {
+        let one, image;
+        try {
+          image = await api.loadImage(url);
+          const { input, promptOptions } = prompt.build({ image }, I18n.lang());
+          one = session.clone ? await session.clone() : session;
+          const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(TIMEOUT_MS) : undefined;
+          const parsed = prompt.parse(String(await one.prompt(input, { ...promptOptions, ...(signal ? { signal } : {}) }) ?? ''));
+          if (parsed != null) value.push({ n: i + 1, value: parsed });
+        } catch (e) {
+          console.debug('StayMatch KI:', e);
+        } finally {
+          try { image?.close?.(); if (one !== session) one?.destroy?.(); } catch {}
+        }
+      }
+      return value.length ? { status: 'done', value } : { status: 'error' };
+    } catch (e) {
+      console.debug('StayMatch KI:', e);
+      return { status: 'error' };
+    } finally {
+      try { session?.destroy?.(); } catch {}
+    }
+  }
+
   // Fläche im Panel: Knopf → (Nachfrage vor dem Laden) → Ergebnis. Der Stand überlebt das Neuzeichnen des Panels.
   const states = new Map();
-  function box({ h, id, label, prompt, data, view }) {
+  function box({ h, id, label, prompt, data, view, run = (d, o) => ask(prompt, d, o), auto = false }) {
     const key = `${id}|${I18n.lang()}|${JSON.stringify(data)}`;
     let s = states.get(key);
     if (!s) states.set(key, s = { status: 'idle' });
@@ -45,7 +93,7 @@
       const target = s.el;
       const go = consent => async () => {
         s.status = 'run'; paint();
-        Object.assign(s, await ask(prompt, data, { consent }));
+        Object.assign(s, await run(data, { consent }));
         paint();
       };
       const muted = x => h('div', { class: 'muted', role: 'status' }, `${MARK} ${x}`);
@@ -62,6 +110,8 @@
     };
     s.el = el;
     paint();
+    // auto: der Klick ist schon passiert (z. B. „Fragen“), darum ohne zweiten Knopf loslegen
+    if (auto && s.status === 'idle') { s.status = 'run'; paint(); run(data, { consent: false }).then(r => { Object.assign(s, r); paint(); }); }
     return el;
   }
   // R7-697: eine Zeile statt einer stillen Lücke. Fragt beide Schnittstellen nach ihrem Stand (lädt nichts);
@@ -86,6 +136,6 @@
     return el;
   }
 
-  root.StayMatchAI = { MARK, supported, availability, ask, box, notice };
-  if (typeof module === 'object' && module.exports) module.exports = root.StayMatchAI;
+  const api = root.StayMatchAI = { MARK, supported, availability, ask, askPhotos, loadImage, box, notice };
+  if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
