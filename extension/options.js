@@ -22,7 +22,7 @@ const setSetting = patch => (q = q.then(async () => {
 }));
 
 // Anzeigen, was gilt; auch wenn der Abgleich (sync.js) die Einstellungen ändert, während die Seite offen ist
-function showSynced(s) { $('badge').checked = s?.badge !== false; $('side').value = s?.panelSide === 'left' ? 'left' : 'right'; $('sync').checked = s?.sync === true; }
+function showSynced(s) { $('badge').checked = s?.badge !== false; $('badgeCount').value = s?.badgeCount === 'likes' ? 'likes' : 'search'; $('side').value = s?.panelSide === 'left' ? 'left' : 'right'; $('sync').checked = s?.sync === true; }
 chrome.storage.local.get('settings').then(r => { showSynced(r.settings); $('remind').checked = r.settings?.remind === true; });
 chrome.storage.onChanged.addListener(ch => {
   const s = ch.settings?.newValue;
@@ -67,6 +67,7 @@ chrome.storage.local.get('settings').then(r => { $('sameTab').checked = r.settin
 $('sameTab').onchange = async e => { await setSetting({ sameTab: e.target.checked ? true : undefined }); $('panelInfo').textContent = t('opts.saved'); };
 
 $('badge').onchange = e => setSetting({ badge: e.target.checked ? undefined : false });
+$('badgeCount').onchange = e => setSetting({ badgeCount: e.target.value === 'likes' ? 'likes' : undefined });
 $('lang').onchange = async e => {
   const v = e.target.value;
   await setSetting({ lang: v === 'de' || v === 'en' ? v : undefined });

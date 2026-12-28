@@ -14,7 +14,12 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-5</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Gruppen: Abstimmen, Quiz, Aufteilen&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Badge und Fotos-Check&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Optionen → Toolbar-Symbol: statt der Treffer der letzten Suche kann die Zahl der 👍 dieser Reise stehen.&lt;/li&gt;
+&lt;li&gt;Die Unterkunftsseite weist darauf hin, wenn in den beschrifteten Fotos kein Badezimmer oder Schlafzimmer vorkommt (ungeprüft an echten Airbnb-Seiten).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Gruppen: Abstimmen, Quiz, Aufteilen&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Abstimmung über Viertel mit Daumen, Rangliste oder 10 Punkten; die Stimmen reisen im Link mit.&lt;/li&gt;
 &lt;li&gt;Neue Seite &lt;code&gt;/wahl&lt;/code&gt;: mehrere Airbnb-Links sammeln, abstimmen und kommentieren, ohne Konto und ohne Server.&lt;/li&gt;

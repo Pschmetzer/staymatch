@@ -21,7 +21,8 @@ a{color:var(--accent)} a:focus-visible,button:focus-visible,input:focus-visible{
 <p class="muted" data-i18n="opts.overlay.note">Ist das Overlay aus, verändert StayMatch auf Airbnb nichts Sichtbares. Geöffnete Unterkünfte stehen weiter im Verlauf. Währung und Preise übernimmt StayMatch von der Airbnb-Seite.</p>
 <span id="ovInfo" class="muted" role="status"></span></section>
 <section id="bd"><h2 data-i18n="opts.toolbar.h">Toolbar-Symbol</h2>
-<label><input type="checkbox" id="badge" checked> <span data-i18n="opts.badge">Zahl der Treffer am Symbol anzeigen</span></label></section>
+<label><input type="checkbox" id="badge" checked> <span data-i18n="opts.badge">Zahl am Symbol anzeigen</span></label><br>
+<label><span data-i18n="opts.badgeCount">Welche Zahl:</span> <select id="badgeCount"><option value="search" data-i18n="opts.badgeCount.search">Treffer der letzten Suche</option><option value="likes" data-i18n="opts.badgeCount.likes">👍 dieser Reise</option></select></label></section>
 <section id="syncSec"><h2 data-i18n="opts.sync.h">Auf mehreren Geräten</h2>
 <label><input type="checkbox" id="sync" aria-describedby="syncNote"> <span data-i18n="opts.sync">Einstellungen über mein Chrome-Konto abgleichen</span></label>
 <p class="muted" id="syncNote" data-i18n="opts.sync.note">Abgeglichen werden nur Anzeige-Einstellungen wie Sprache, Design, Schriftgröße, Panel-Seite und Sortierung. Unterkünfte, Likes, Notizen und die Reise bleiben auf diesem Gerät. Die Übertragung läuft über Google und nur, wenn in Chrome die Synchronisierung an ist.</p>

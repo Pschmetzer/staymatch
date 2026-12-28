@@ -11,6 +11,7 @@
     "dev": "node scripts/dev-server.mjs",
     "pretest": "node scripts/check-test-deps.mjs",
     "test": "node --test tests/*.test.js",
+    "lint": "node scripts/check-syntax.mjs && node tests/node_modules/eslint/bin/eslint.js .",
     "build": "./scripts/build-plugin-zip.sh",
     "check:airbnb": "node scripts/check-airbnb-live.mjs",
     "e2e:search": "node scripts/e2e-saved-search.mjs",

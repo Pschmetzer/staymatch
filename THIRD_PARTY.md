@@ -16,6 +16,7 @@ StayMatch selbst steht unter der [MIT-Lizenz](LICENSE). Fremde Bestandteile und 
 | KI-erzeugte Bilder (BytePlus Lumina, GPT Image 2.5) | [BytePlus ModelArk: Terms and Conditions](https://docs.byteplus.com/en/docs/ModelArk/Terms_and_Conditions); Herkunft je Bild: [web/media/NOTICE.md](web/media/NOTICE.md), Prompts: [LUMINA-PROMPTS.md](LUMINA-PROMPTS.md) | `web/media/` |
 | Icons, Favicon und Vorschaubilder | Im Projekt selbst gestaltet (mit Claude Code), keine fremde Vorlage; MIT wie der Code. Die Schrift in den Vorschaubildern ist Inter (siehe oben). | `extension/icons/*.png` und `web/apple-touch-icon.png` (Zeichen aus `web/favicon.svg`), `web/og.jpg`, `web/og-en.jpg` (aus `scripts/og/*.html`) |
 | jsdom (nur Tests) | MIT | `tests/package.json` |
+| ESLint (nur Entwicklung) | MIT | `tests/package.json` |
 
 ## Weitergabe von Daten: was die ODbL verlangt
 Maßgeblich ist der [Lizenztext](https://opendatacommons.org/licenses/odbl/1-0/); das hier ist die Zusammenfassung für dieses Projekt, keine Rechtsberatung.
