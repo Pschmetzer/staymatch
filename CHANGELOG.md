@@ -4,6 +4,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Wartezeit, Tippfehler, Stadt kurz erklärt, Alter der Preise (IDEEN 846, 848–852, 862)
+- Viertel-Finder: Ist der OpenStreetMap-Server belegt, steht die erwartete Wartezeit in der Ladeanzeige.
+- Viertel-Finder: Bei Tippfehlern in vorab geladenen Städten fragt er „Meintest du …?“.
+- Viertel-Finder: „… kurz erklärt“ zeigt Aufbau der Stadt, Ausgeh-Zeiten im Land und die Aussprache der Viertelnamen.
+- Plugin: Jede Karte im Such-Panel zeigt, wann der Preis gelesen wurde; ab 30 Minuten mit Warnung.
+- Plugin: Der leere Tab „Gefällt mir“ erklärt, wo man 👍 setzt.
+
 ### Plugin: Hinweis auf neue Version, Abstand zu Airbnb
 - Das von Hand geladene Plugin sieht beim Öffnen des Popups höchstens einmal pro Woche auf staymatch.pro nach einer neueren Version und zeigt „Neue Version“. Abschaltbar; aus dem Chrome Web Store installiert fragt es nicht.
 - „Nicht mit Airbnb verbunden“ steht jetzt auch im Panel und im Popup.

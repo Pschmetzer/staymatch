@@ -41,6 +41,15 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Wartezeit, Tippfehler, Stadt kurz erklärt, Alter der Preise (IDEEN 846, 848–852, 862)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Ist der OpenStreetMap-Server belegt, steht die erwartete Wartezeit in der Ladeanzeige.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: Bei Tippfehlern in vorab geladenen Städten fragt er „Meintest du …?“.&lt;/li&gt;
+&lt;li&gt;Viertel-Finder: „… kurz erklärt“ zeigt Aufbau der Stadt, Ausgeh-Zeiten im Land und die Aussprache der Viertelnamen.&lt;/li&gt;
+&lt;li&gt;Plugin: Jede Karte im Such-Panel zeigt, wann der Preis gelesen wurde; ab 30 Minuten mit Warnung.&lt;/li&gt;
+&lt;li&gt;Plugin: Der leere Tab „Gefällt mir“ erklärt, wo man 👍 setzt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ul&gt;
 &lt;li&gt;Das von Hand geladene Plugin sieht beim Öffnen des Popups höchstens einmal pro Woche auf staymatch.pro nach einer neueren Version und zeigt „Neue Version“. Abschaltbar; aus dem Chrome Web Store installiert fragt es nicht.&lt;/li&gt;
 &lt;li&gt;„Nicht mit Airbnb verbunden“ steht jetzt auch im Panel und im Popup.&lt;/li&gt;
 &lt;/ul&gt;

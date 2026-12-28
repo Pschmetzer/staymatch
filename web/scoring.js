@@ -837,6 +837,29 @@
     if (rest.every(x => COUNTRY_WORDS.has(x))) out.push(n(full.split(',')[0]), n(noParen.split(',')[0]));
     return [...new Set(out)].filter(Boolean);
   }
+  // Tippfehler („Barcelno“): nächster Name der Vorab-Städte, sonst null. Ein Buchstabendreher zählt als ein Fehler.
+  // Erst ab 4 Zeichen, ab 8 sind zwei Fehler erlaubt.
+  // Ortsnamen mit Sonderzeichen für die deutsche Seite (als \u-Folgen: Eigennamen, keine zu übersetzenden Texte)
+  const SPELLING = { zurich: 'Z\u00fcrich', zuerich: 'Z\u00fcrich', brussel: 'Br\u00fcssel', bruessel: 'Br\u00fcssel', malaga: 'M\u00e1laga' };
+  function editDistance(a, b) {
+    let two, one = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], two[j - 2] + 1);
+      }
+      two = one; one = row;
+    }
+    return one[b.length];
+  }
+  function suggestCity(input, names) {
+    const q = C.normCity(String(input).split(',')[0]);
+    if (q.length < 4 || names.includes(q)) return null;
+    let best = null, dist = q.length < 8 ? 2 : 3;
+    for (const n of names) { const d = editDistance(q, n); if (d < dist) { best = n; dist = d; } }
+    return best && ((I.lang() !== 'en' && SPELLING[best]) || best.replace(/(^|[ -])(\p{L})/gu, (m, s, c) => s + c.toUpperCase()));
+  }
   // Land (Kleinbuchstaben-ISO) der Vorab-Städte für die Airbnb-Domain
   const CITY_COUNTRY = { wien: 'at', vienna: 'at', barcelona: 'es', madrid: 'es', lissabon: 'pt', lisboa: 'pt', lisbon: 'pt', berlin: 'de', prag: 'cz', praha: 'cz', prague: 'cz', amsterdam: 'nl', paris: 'fr', budapest: 'hu', rom: 'it', roma: 'it', rome: 'it',
     antwerpen: 'be', antwerp: 'be', brussel: 'be', brussels: 'be', bruxelles: 'be', bologna: 'it', malaga: 'es', palma: 'es', salzburg: 'at', warschau: 'pl', warsaw: 'pl', warszawa: 'pl', zurich: 'ch', zuerich: 'ch' };
@@ -1022,6 +1045,22 @@
   // network = kein Kontakt (fetch lehnt mit TypeError ab), server = Dienst antwortet falsch oder zu langsam, empty = nichts gefunden
   const failure = (kind, message, extra) => Object.assign(new Error(message), { kind }, extra);
   const errorKind = e => e && e.kind ? e.kind : e && e.name === 'AbortError' ? 'abort' : 'server';
+  // Sekunden bis zum nächsten freien Platz laut /api/status: 0 = sofort, null = unbekannt
+  function parseOverpassStatus(text) {
+    if (/\b[1-9]\d* slots? available now/.test(text)) return 0;
+    const waits = [...String(text).matchAll(/Slot available after: [^,\n]+, in (\d+) seconds?/g)].map(m => +m[1]);
+    return waits.length ? Math.min(...waits) : null;
+  }
+  // Nur der erste Server wird gefragt (ihn trifft die Abfrage zuerst). Jeder Fehler heißt „unbekannt“, die Abfrage läuft unabhängig davon.
+  async function overpassWait(outer, { f = (...a) => fetch(...a), timeout = 5000 } = {}) {
+    const ctrl = new AbortController(), stop = () => ctrl.abort(), timer = setTimeout(stop, timeout);
+    if (outer) outer.addEventListener('abort', stop, { once: true });
+    try {
+      const r = await f(C.OVERPASS_SERVERS[0].replace(/interpreter$/, 'status'), { signal: ctrl.signal });
+      return r.ok ? parseOverpassStatus(await r.text()) : null;
+    } catch { return null; }
+    finally { clearTimeout(timer); if (outer) outer.removeEventListener('abort', stop); }
+  }
   // Stadt-Cache: Schlüssel je OSM-Objekt, sonst Bounding-Box. Ein Eintrag gilt nur für fast dieselbe Fläche (unter ca. 500 m Abweichung).
   const placeKey = (res, bbox) => res.osm_type && res.osm_id ? `${res.osm_type}/${res.osm_id}` : bbox.map(x => x.toFixed(3)).join(',');
   const sameArea = (c, bbox) => c && (c.b || []).every((x, i) => Math.abs(x - bbox[i]) < 0.005) ? c : null;
@@ -1360,7 +1399,7 @@
     });
   }
 
-  root.StayMatch = { initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, overpassFetch, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
