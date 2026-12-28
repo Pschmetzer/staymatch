@@ -98,13 +98,13 @@
     plName: t('Ort mit Name und Adresse, z. B. Hotel Arts'), plAdd: t('Ort suchen und hinzufügen'),
   };
   const tools = el('div', { id: 'xformTools' }, `
-    <details><summary>${L.wishSum}</summary><div class="body">
+    <details data-step="3"><summary>${L.wishSum}</summary><div class="body">
       <div class="xform"><input type="text" id="wishText" maxlength="300" aria-label="${L.wishAria}" placeholder="${L.wishPh}"><button type="button" class="link" id="wishGo">${L.take}</button></div>
       <p class="hint" id="wishMsg" role="status"></p></div></details>
-    <details><summary>${L.intSum}</summary><div class="body">
+    <details data-step="2"><summary>${L.intSum}</summary><div class="body">
       <div class="xform"><select id="intWho" aria-label="${L.intWho}"></select><input type="text" id="intText" maxlength="300" aria-label="${L.intSum}" placeholder="${L.intPh}"><button type="button" class="link" id="intGo">${L.take}</button></div>
       <p class="hint" id="intMsg" role="status">${L.intHint}</p></div></details>
-    <details><summary>${L.plSum}</summary><div class="body">
+    <details data-step="3"><summary>${L.plSum}</summary><div class="body">
       <p class="hint">${L.plHint}</p>
       <div class="xform"><input type="text" id="placeName" maxlength="80" aria-label="${esc(L.plName)}" placeholder="${esc(L.plName)}"><button type="button" class="link" id="placeAdd">${L.plAdd}</button></div>
       <div class="xform"><input type="file" id="placesFile" accept=".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml" aria-label="${L.plAria}"><button type="button" class="link" id="placesDel" hidden>${L.plDel}</button></div>

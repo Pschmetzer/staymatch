@@ -219,6 +219,8 @@
     '🎉 Party': '🎉 Party', '🌿 Chill': '🌿 Chill', '🏛️ Sightseeing': '🏛️ Sightseeing', '🍝 Foodie': '🍝 Foodie', '👨‍👩‍👧 Familie': '👨‍👩‍👧 Family',
     '🌲 Natur': '🌲 Nature', '🛍️ Shopping': '🛍️ Shopping', '🏃 Sport': '🏃 Sport', '🎭 Kultur': '🎭 Culture', '📸 Fotospots': '📸 Photo spots', '🛒 Alltag': '🛒 Everyday', '✨ Luxus/Komfort': '✨ Luxury/Comfort',
     '🕯️ Romantik': '🕯️ Romance', '🦉 Nachteule': '🦉 Night owl', '🌅 Frühaufsteher': '🌅 Early bird', '🎒 Backpacker': '🎒 Backpacker', '🏘️ Locals': '🏘️ Locals', 'Hotspot (wenig Alltag)': 'Tourist hotspot (little everyday life)',
+    'Auch suchen bei:': 'Also search on:',
+    '{site}: Unterkünfte bei {name} suchen (neuer Tab)': '{site}: search places to stay near {name} (new tab)',
     'So trägst du Bars oder Parks in OpenStreetMap ein': 'How to add bars or parks to OpenStreetMap',
     'Diese Stelle im OSM-Editor öffnen': 'Open this spot in the OSM editor',
     'Auf openstreetmap.org kostenlos ein Konto anlegen und anmelden.': 'Create a free account on openstreetmap.org and log in.',

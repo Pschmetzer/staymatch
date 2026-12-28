@@ -111,6 +111,8 @@ html.mapfull { overflow:hidden; }
 #topActions [hidden] { display:none; } #topBox { width:100%; margin-bottom:10px; } #topMsg:empty { display:none; }
 .poitog { display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:8px; } .poitog label { display:flex; align-items:center; gap:5px; margin:0; font-size:0.75rem; } .poitog input { width:auto; }
 .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.others { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin-top:8px; font-size:0.875rem; }
+@media (max-width:900px) { .others a { display:inline-flex; align-items:center; min-height:44px; } }
 .poimark { width:14px; height:14px; vertical-align:-2px; forced-color-adjust:none; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; } .cmp { display:flex; gap:6px; align-items:center; margin:0; } .cmp input { width:auto; }
 .result:focus-visible { outline-offset:2px; border-radius:20px; }
@@ -183,6 +185,16 @@ label:has(> input[type=checkbox]), summary { min-height:24px; }
   label.blk, .seg label:has(> input[type=checkbox]) { display:flex; gap:8px; }
   label.blk > input, .seg label > input[type=checkbox] { width:auto; flex:none; }
   summary { min-height:44px; padding:12px 0; }
+}
+
+/* IDEEN 130: Formular am Handy in Schritten; am Desktop steht alles untereinander */
+.stepnav, .stepfoot { display:none; }
+@media (max-width:900px) {
+  .stepnav { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-bottom:10px; }
+  .stepnav button { padding:6px 4px; font-size:0.8125rem; overflow-wrap:anywhere; }
+  .stepnav button[aria-current] { background:var(--btn); color:var(--btnText); border-color:var(--btn); font-weight:600; }
+  .stepfoot { display:flex; gap:10px; margin-top:14px; } .stepfoot button { flex:1; }
+  #formBody[data-cur="1"] [data-step]:not([data-step="1"]), #formBody[data-cur="2"] [data-step]:not([data-step="2"]), #formBody[data-cur="3"] [data-step]:not([data-step="3"]) { display:none; }
 }
 
 /* Suchformular im Stil einer Buchungskarte */

@@ -132,11 +132,13 @@ $('checkin').min = ymd(new Date());
 // Kinder und Babys überall gleich begrenzen (Formular, Kopfzeile, Airbnb-Link)
 const guests = () => ({ k: Math.max(0, Math.min(10, Math.floor(+$('kids').value || 0))), y: Math.max(0, Math.min(5, Math.floor(+$('babys').value || 0))) });
 ['kids', 'babys'].forEach(id => $(id).addEventListener('change', () => { const g = guests(); $('kids').value = g.k; $('babys').value = g.y; }));
+const pets = () => Math.max(0, Math.min(5, Math.floor(+$('pets').value || 0))); // nur für die Airbnb-Suche, keine Gäste
+$('pets').addEventListener('change', () => { $('pets').value = pets(); });
 const seniors = () => Math.max(0, Math.min(10, Math.floor(+$('seniors').value || 0))); // Teil der Personen, kein zusätzlicher Gast
 $('seniors').addEventListener('change', () => { $('seniors').value = seniors(); });
 function formState() {
   return { c: $('city').value.trim(), i: $('checkin').value, o: $('checkout').value, b: budgetVal(), bm: $('budgetMode').value, cur: $('currency').value,
-    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), se: seniors(), bd: $('beds').checked, fee: $('fees').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
+    r: $('radius').value, mc: $('maxcenter').value, mt: $('maxtransit').value, mf: $('minfood').value, so: sortMode, an: $('anchor').value.trim().slice(0, 80), ...guests(), pe: pets(), se: seniors(), bd: $('beds').checked, bk: $('onlyBeach').checked, sb: $('onlySubway').checked, fee: $('fees').checked, fx: $('flexOn').checked ? $('flexMonth').value : '', mh: deskMapHidden };
 }
 const saveForm = () => store.set('sm_form', formState());
 // R6-277: am Handy (≤ 900 px) ist die Karte zu, bis jemand „Karte“ wählt (sm_mapm). Am Desktop gilt wie bisher „Karte ausblenden“.
@@ -156,10 +158,12 @@ function applyForm(f, { dates = true } = {}) {
   pick($('radius'), f.r, v => [...$('radius').options].some(o => o.value === String(v))); pick($('maxcenter'), f.mc, v => [...$('maxcenter').options].some(o => o.value === String(v)));
   ['maxtransit', 'minfood'].forEach((id, j) => pick($(id), j ? f.mf : f.mt, v => [...$(id).options].some(o => o.value === String(v))));
   pick($('kids'), Math.max(0, Math.min(10, +f.k || 0)), () => true); pick($('babys'), Math.max(0, Math.min(5, +f.y || 0)), () => true); $('seniors').value = Math.max(0, Math.min(10, Math.floor(+f.se) || 0));
+  pick($('pets'), Math.max(0, Math.min(5, +f.pe || 0)), () => true);
   // R6-267: gewählte Sortierung; sie gilt auch dann, wenn der Luxus-Wunsch eine andere vorwählen würde
   if (/^(fair|avg|transit|center|cheap|upscale|quiet|local|own|p:\d{1,2})$/.test(f.so)) { sortMode = f.so; luxSorted = wishes.includes('luxury'); }
   if (typeof f.an === 'string') $('anchor').value = f.an.slice(0, 80);
   $('beds').checked = !!f.bd;
+  $('onlyBeach').checked = !!f.bk; $('onlySubway').checked = !!f.sb;
   $('fees').checked = !!f.fee;
   $('currency').value = SM.curCode(f.cur);
   window.syncRadiusSeg?.();
@@ -441,9 +445,15 @@ function refreshLinks() {
   saveTrip(lastData.geo, lastView.byTotal, lastView.ppl); renderHead();
   wishes.includes('luxury') ? renderResults() : refreshHrefs(); // R6-317: die Budget-Passung auf den Karten folgt dem Budget
 }
-function refreshHrefs() { lastView.ranked.forEach((a, i) => { const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a); }); dispatchEvent(new Event('staymatch:links')); }
+function refreshHrefs() {
+  lastView.ranked.forEach((a, i) => {
+    const l = document.querySelector(`#area-${i} a.btn`); if (l) l.href = airbnbFor(a);
+    const o = document.querySelector(`#area-${i} .others`); if (o) o.innerHTML = SM.otherSearchesHtml(othersFor(a), a.name);
+  });
+  dispatchEvent(new Event('staymatch:links'));
+}
 let linkTimer = null;
-['checkin', 'checkout', 'budget', 'kids', 'babys', 'seniors'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
+['checkin', 'checkout', 'budget', 'kids', 'babys', 'pets', 'seniors'].forEach(id => $(id).addEventListener('input', () => { updateBudget(); clearTimeout(linkTimer); linkTimer = setTimeout(refreshLinks, 300); }));
 // Fokussiertes Zahlenfeld ändert sich sonst beim Scrollen mit dem Mausrad
 document.querySelectorAll('input[type=number]').forEach(el => el.addEventListener('wheel', () => el.blur(), { passive: true }));
 $('budgetMode').addEventListener('change', () => {
@@ -456,7 +466,7 @@ $('beds').addEventListener('change', refreshLinks);
 $('fees').addEventListener('change', refreshLinks);
 $('currency').addEventListener('change', refreshLinks); // der Betrag bleibt, er gilt in der gewählten Währung
 $('radius').addEventListener('change', () => { saveForm(); renderPeople(); rescore(); }); // die Grenzen im ⚙️-Feld hängen am Umkreis
-['maxcenter', 'maxtransit', 'minfood'].forEach(id => $(id).addEventListener('change', () => { saveForm(); shown = 8; rescore(); }));
+['maxcenter', 'maxtransit', 'minfood', 'onlyBeach', 'onlySubway'].forEach(id => $(id).addEventListener('change', () => { saveForm(); shown = 8; rescore(); }));
 // Ankerpunkt (optional, z. B. „Hauptbahnhof“ oder „Flughafen“): wird in der gesuchten Stadt gesucht; die Nähe zählt zu 20 % in die Wertung,
 // dazu der Ankunftswert mit Gepäck. Ohne Treffer bleibt er aus (Hinweis), die Suche selbst scheitert nie daran.
 let anchorPt = null, anchorCtrl = null;
@@ -853,7 +863,7 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
   showAlert(''); markCity(false);
-  if (!city || !people.length) { showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); if (!city) markCity(true); return; }
+  if (!city || !people.length) { window.smShowStep?.($(city ? 'people' : 'city')); showAlert(t('Bitte Stadt und mindestens eine Person angeben.')); if (!city) markCity(true); return; }
   if (!ready) saveForm();
   dispatchEvent(new Event('staymatch:run'));
   runCtrl = new AbortController();
@@ -887,7 +897,7 @@ function showChoices(choices) {
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     box.hidden = true;
-    if (b.hasAttribute('data-none')) { $('city').focus(); $('city').select(); }
+    if (b.hasAttribute('data-none')) { window.smShowStep?.($('city')); $('city').focus(); $('city').select(); }
     else {
       // Gewählten Ort ins Feld übernehmen („Paris, Texas“): sonst speichern Formular und Teilen-Link nur „Paris“ und die Suche landet wieder in Frankreich
       $('city').value = choiceLabel(choices[+b.dataset.i]); saveForm();
@@ -991,6 +1001,9 @@ function emptyChoices() {
   if (+$('maxcenter').value) out.push([t('Zentrumsfilter aufheben'), () => loosen('maxcenter', '0')]);
   if (+$('maxtransit').value) out.push([t('Bahn-Filter aufheben'), () => loosen('maxtransit', '0')]);
   if (+$('minfood').value) out.push([t('Restaurant-Filter aufheben'), () => loosen('minfood', '0')]);
+  const uncheck = id => { $(id).checked = false; loosen(id, 'on'); };
+  if ($('onlyBeach').checked) out.push([t('Strand-Filter aufheben'), () => uncheck('onlyBeach')]);
+  if ($('onlySubway').checked) out.push([t('U-Bahn-Filter aufheben'), () => uncheck('onlySubway')]);
   return out;
 }
 function removeVetoes() {
@@ -1004,6 +1017,7 @@ function openVetoes(p) {
   if (i < 0) return;
   openTune.add(p); renderPeople();
   if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
+  window.smShowStep?.($('people'));
   const el = $('people').children[i];
   const box = el?.querySelector('[data-veto][data-l="2"]') || el?.querySelector('[data-veto][data-l="3"]'); // „Nie“ vor „Muss“
   if (box) { box.focus(); box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
@@ -1075,7 +1089,8 @@ function computeRest(r) {
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
   // Harte Filter (R6-264): ohne Bahn im Messbereich fällt ein Viertel beim Bahn-Filter weg
   const maxT = +$('maxtransit').value, minF = +$('minfood').value;
-  const withData = eligible.withData.filter(a => (!maxT || (a.nearest.transit != null && a.nearest.transit <= maxT)) && a.counts.food >= minF);
+  const beach = $('onlyBeach').checked, subway = $('onlySubway').checked;
+  const withData = SM.placeFilter(eligible.withData.filter(a => (!maxT || (a.nearest.transit != null && a.nearest.transit <= maxT)) && a.counts.food >= minF), pois, { beach, subway });
   const emptyNote = empty.length ? ' ' + t('Für {cats} hat OpenStreetMap hier kaum Daten; das zählt beim Ausblenden nicht mit.', { cats: empty.map(k => lab(SM.CATEGORIES[k].label)).join(', ') }) : '';
   const noDaily = areas[0]?.norm.noData && ppl.some(p => p.w.daily) ? ' ' + t('Für „Alltag“ (Supermarkt, Bäcker, Apotheke) liegen hier noch keine Daten vor; das fließt nicht in die Wertung ein.') : '';
   const okAll = withData.filter(a => !a.vetoes.length);
@@ -1109,7 +1124,9 @@ function computeRest(r) {
       return;
     }
     say($('status'), onlyFav ? t('Noch keine Favoriten. Markiere Viertel mit dem Herz.') : '');
-    if (!onlyFav) showAlert(vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ oder „Muss“ heraus oder mach daraus „lieber nicht“.')
+    const absent = subway && !pois.some(p => p.tags && p.tags.railway === 'subway_entrance') ? t('In OpenStreetMap ist hier keine U-Bahn verzeichnet.') + ' '
+      : beach && !pois.some(p => p.tags && p.tags.natural === 'beach') ? t('In OpenStreetMap ist hier kein Strand verzeichnet.') + ' ' : '';
+    if (!onlyFav) showAlert(absent ? absent + t('Hebe den Filter auf.') : (beach || subway) && !vetoed ? t('Kein Viertel passt zum Strand- oder U-Bahn-Filter.') : vetoed ? t('Alle Viertel sind durch ein Veto ausgeschlossen.') + vetoNote + ' ' + t('Nimm ein „Nie“ oder „Muss“ heraus oder mach daraus „lieber nicht“.')
       : t('Keine passenden Viertel mit genug Orten gefunden. Versuche eine größere Stadt, einen größeren Umkreis, weniger strenge Entfernung zum Zentrum oder einen anderen Ortsnamen.'));
     // ppl ist eine Kopie von people in gleicher Reihenfolge
     const culprits = vetoed ? riding().filter((p, i) => withData.some(a => a.vetoes.some(v => v.name === ppl[i].name))).slice(0, 3) : [];
@@ -1208,7 +1225,12 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
 function airbnbFor(a, o = {}) {
   const { ppl, geo, r } = lastView || { ppl: people, geo: { name: $('city').value.trim() }, r: radius() }, b = budgetNums(), n = o.adults || SM.heads(ppl), price = searchNight(b.perNight && b.perNight * n / SM.heads(ppl)), g = o.adults ? {} : guests();
   return SM.airbnbUrl({ lang: LANG, cc: SM.cityCountry(lastData && lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: o.name ?? (a.grid ? '' : a.name), city: geo.name, checkin: o.checkin || $('checkin').value, checkout: o.checkout || $('checkout').value, flexMonth: $('flexOn').checked && !o.checkin ? $('flexMonth').value : '', flexNights: stayN, adults: n,
-    children: g.k, infants: g.y, minBedrooms: $('beds').checked ? (o.adults ? Math.ceil(n / 2) : bedroomsFor(n, g.k)) : 0, priceMaxNight: price, priceMinNight: luxMinNight(price, wishes), currency: $('currency').value, wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r, ...o });
+    children: g.k, infants: g.y, pets: o.adults ? 0 : pets(), minBedrooms: $('beds').checked ? (o.adults ? Math.ceil(n / 2) : bedroomsFor(n, g.k)) : 0, priceMaxNight: price, priceMinNight: luxMinNight(price, wishes), currency: $('currency').value, wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r, ...o });
+}
+function othersFor(a) {
+  const { ppl, geo } = lastView, b = budgetNums(), flex = $('flexOn').checked;
+  return SM.otherSearches({ name: a.name, city: geo.name, checkin: flex ? '' : $('checkin').value, checkout: flex ? '' : $('checkout').value, adults: ppl.length, children: guests().k, infants: guests().y,
+    perPersonNight: b.perPersonNight, backpacker: ppl.some(p => !p.custom && (p.type === 'backpacker' || p.type2 === 'backpacker')) });
 }
 // R6-274: Anker „#a=gracia“. wantArea wartet auf die erste Liste, linked bleibt hervorgehoben (auch nach dem Neuzeichnen).
 let wantArea = SM.hashAnchor(location.hash), linked = '';
@@ -1243,7 +1265,7 @@ function renderResults() {
   const keyOf = el => { const c = el.querySelector('input[data-k]'); return c && c.dataset.k; };
   const before = new Map(); $('results').querySelectorAll('article').forEach(el => { const k = keyOf(el); if (k) before.set(k, el.getBoundingClientRect().top); });
   const focused = document.activeElement && document.activeElement.matches('#results article') ? document.activeElement.querySelector('input[data-k]').dataset.k : '';
-  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode, lux }) + '</li>'; }).join('');
+  $('results').innerHTML = lastView.ranked.map((a, i) => { const k = areaKey(a); return '<li>' + SM.cardHtml(a, i, lastView, { url: airbnbFor(a), others: othersFor(a), key: k, fav: favs.has(k), cmp: cmp.includes(k), sortMode, lux }) + '</li>'; }).join('');
   $('results').querySelectorAll('[data-w]').forEach(el => el.style.setProperty('--w', el.dataset.w + '%')); // Balkenbreiten per CSSOM: die CSP verbietet style=
   $('results').querySelectorAll('article').forEach((el, i) => el.classList.toggle('linked', areaKey(lastView.ranked[i]) === linked));
   // Neuzeichnen nimmt der fokussierten Karte (Kartenpin, Anker-Link) sonst den Fokus

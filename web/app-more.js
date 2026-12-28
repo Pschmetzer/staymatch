@@ -482,7 +482,7 @@
     if ((key === '/' || key === 'n') && !$('f').hidden) { // im Gast-Modus (app-gast) ist das Formular zu
       e.preventDefault();
       if ($('formBody').classList.contains('collapsed')) $('formToggle').click();
-      if (key === '/') { $('city').focus(); $('city').select(); }
+      if (key === '/') { window.smShowStep?.($('city')); $('city').focus(); $('city').select(); }
       else $('addPerson').click(); // fokussiert den neuen Namen selbst
       return;
     }
