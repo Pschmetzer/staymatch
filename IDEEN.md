@@ -881,20 +881,20 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 731. [x] 🟠 Knopf „Letzte Suche öffnen“ (`lastSearch.url` ist gespeichert, wird aber nicht genutzt). (S) Status: erledigt, bereits auf main (Reiter „Empfehlungen“: Link „Suche wieder öffnen“ aus lastSearch.url, nur Airbnb-Suchadressen) [dc-task:1358501413]
 732. [x] 🟠 Speicherverbrauch anzeigen (`chrome.storage.local.getBytesInUse`). (S) Status: PR, erste Zeile unter „Was ist gespeichert?“ (getBytesInUse) [dc-task:3832835368]
 733. [x] 🟠 Preisverlauf als kleine Linie. (S) Status: PR, kleine Linie je Eintrag im Popup-Verlauf (nur Preise derselben Reise, ab zwei) [dc-task:0798531805]
-734. 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S)
-735. 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S)
-736. 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S)
-737. 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S)
+734. [x] 🟠 Größere Klickflächen für die Fußleisten-Knöpfe (12 px, eng beieinander). (S) Status: PR, Knöpfe und Link in der Fußleiste mindestens 32×32 px, bricht bei Bedarf um [dc-task:1009204825]
+735. [x] 🟠 Tabs mit Pfeiltasten bedienbar, `aria-controls` und `tabpanel`. (S) Status: erledigt, bereits auf main (popup.html/popup.js: role=tablist/tab/tabpanel, aria-controls, Pfeiltasten, Pos1, Ende) [dc-task:3219528216]
+736. [x] 🟠 Bilder mit `referrerpolicy="no-referrer"` laden. (S) Status: erledigt, bereits auf main (beide Bild-Stellen in popup.js und content-search.js setzen referrerpolicy="no-referrer"; die Kartenkacheln brauchen laut OSM-Regeln einen Referrer und bleiben) [dc-task:2137557479]
+737. [x] 🟢 Kleine Statistik: „47 angesehen, 6 👍, Ø 132 €/Nacht“. (S) Status: PR, Zeile im Popup unter „Merkliste kopieren“; zählt nur besuchte Unterkünfte, Ø je Währung [dc-task:1137543754]
 
 ## J. Datenschutz und Recht 🔵
-738. 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S)
-739. 🔵 Kontakt für Datenschutzfragen nur über öffentliche GitHub-Issues ist ungünstig. Eine E-Mail-Adresse zusätzlich. (S)
-740. 🔵 `STORE.md`: Der Chrome Web Store verlangt eine „Single Purpose“-Beschreibung. Vorab formulieren. (S)
-741. 🔵 `STORE.md`: Werbekachel 440×280 fehlt in der Liste der Bilder. (S)
-742. 🔵 Viertel-Werte als offene Daten veröffentlichen? Dann gilt ODbL „Share-Alike“. Vorher entscheiden. (S)
+738. [x] 🔵 `PRIVACY.md`: Speicherdauer fehlt. Das Plugin speichert unbegrenzt. Optionale automatische Löschung nach 12 Monaten. (S) Status: erledigt, bereits auf main (PRIVACY.md „Speicherdauer“; Optionen: Verlauf automatisch löschen nach 6 oder 12 Monaten, `extension/retention.js`) [dc-task:2876673627]
+739. [rejected: braucht eine echte E-Mail-Adresse vom Betreiber, sie wird nicht erfunden; siehe ENTSCHEIDUNGEN-runde7.md Punkt 9. PRIVACY.md nennt inzwischen die vertrauliche GitHub-Meldung als nicht öffentlichen Weg] 🔵 Kontakt für Datenschutzfragen nur über öffentliche GitHub-Issues ist ungünstig. Eine E-Mail-Adresse zusätzlich. (S) [dc-task:0671782640]
+740. [x] 🔵 `STORE.md`: Der Chrome Web Store verlangt eine „Single Purpose“-Beschreibung. Vorab formulieren. (S) Status: erledigt, bereits auf main (STORE.md „Single Purpose“, Deutsch und Englisch) [dc-task:2792643429]
+741. [x] 🔵 `STORE.md`: Werbekachel 440×280 fehlt in der Liste der Bilder. (S) Status: erledigt, bereits auf main (STORE.md „Vor dem Einreichen“, Punkt 2: Werbekachel 440×280) [dc-task:2610872948]
+742. [rejected: keine Bauaufgabe, die Entscheidung liegt beim Betreiber. Stand: web/data/ steht schon unter ODbL mit Share-Alike (NOTICE.md); die Stadtseiten zeichnen „Viertel-Wertungen“ im JSON-LD bereits als Dataset mit ODbL-Lizenz aus (scripts/build-city-pages.mjs, datasetLd), ohne Download] 🔵 Viertel-Werte als offene Daten veröffentlichen? Dann gilt ODbL „Share-Alike“. Vorher entscheiden. (S) [dc-task:1344880763]
 
 ## K. Tests, CI, Code 📦
-743. 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S)
+743. [x] 🟠 `reviewHints` aus `content.js` in eine eigene Datei ohne `chrome.*` und mit den Fällen aus B testen (nicht laut, nicht nur sauber, Straßenlärm). (S) Status: PR, die Funktion liegt schon in `extension/hints.js` (ohne `chrome.*`), die drei Fälle stehen in `tests/parse-rank-hints.test.js`; `hints.js` ließ sich zwischenzeitlich nicht laden, auf main inzwischen behoben [dc-task:3774604478]
 744. [x] 🟠 Test für `safeUrl` mit fremder Domain. (S) Status: PR, tests/dc-safe-url.test.js prüft safeUrl direkt mit fremden Domains [dc-task:2715371329]
 745. [x] 🟠 Test Teilen-Link hin und zurück, mit Umlauten und Emoji im Namen. (S) Status: erledigt, bereits auf main (tests/scoring-share-link.test.js: Umlaute, ß und Emoji im Namen, hin und zurück) [dc-task:2455199543]
 746. [x] 🟠 Test für `fromState` mit einem selbst gebauten, gekürzten JSON (keine Airbnb-Kopie). (S) Status: erledigt, bereits auf main (tests/parse.test.js und tests/parse-rank-pool.test.js testen fromState mit selbst gebautem JSON) [dc-task:2160866164]
@@ -903,7 +903,7 @@ Legende: 🔴 Fehler · 🟠 Verbesserung · 🔵 Recht/Datenschutz · 🟢 Feat
 749. [x] 🟠 Eigenschafts-Test: Gruppenwert liegt immer zwischen Minimum und Maximum der Personen. (S) Status: PR (tests/scoring-group-bounds.test.js) [dc-task:2348686856]
 750. [x] 🟠 Goldener Test: Mini-Stadt mit 5 Vierteln → erwartete Reihenfolge. (S) Status: PR (tests/scoring-golden.test.js) [dc-task:3522358558]
 751. [x] 🟠 CI: HTML prüfen (`html-validate`) für `index.html`, `app.html`, `popup.html`. (S) — Status: PR (CI-Schritt `npm run check:html-validate`; in popup.html sind drei Regeln ausgesetzt, weil offene PRs die Datei ändern). [dc-task:4205862437]
-752. 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S) [dc-task:2768180539] [x] Erledigt: schon auf main, `.github/scripts/check-domains.mjs` prüft das in `npm run check` (CI), tests/core.test.js gleicht die `bridge.js`-Treffer mit `STAYMATCH_ORIGINS` und `APP_URL` ab.
+752. [x] 🟠 CI: Domains in `manifest.json`, `bridge.js`-Treffern und `APP_URL` müssen zusammenpassen. (S) Status: erledigt, schon auf main: `.github/scripts/check-domains.mjs` prüft das in `npm run check` (CI), tests/core.test.js gleicht die `bridge.js`-Treffer mit `STAYMATCH_ORIGINS` und `APP_URL` ab. [dc-task:2768180539]
 753. [x] 🟠 CI: ZIP-Inhalt prüfen (keine versteckten Dateien, keine Tests). (S) Status: PR (check-zip.mjs stand schon; in CI ist es jetzt ein eigener Schritt, damit eine andere rote Prüfung es nicht überspringt) [dc-task:2152387738]
 754. 🟠 CI: Toten Links in README, PRIVACY und STORE nachgehen. (S)
 755. 🟠 CI: Tests auf Node 22 und 24. (S)

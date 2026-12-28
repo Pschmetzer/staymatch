@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Popup: Bilanz und größere Knöpfe
+- Popup: Eine Zeile zeigt, wie viele Unterkünfte du angesehen hast, wie viele 👍 haben und den Durchschnittspreis je Nacht.
+- Popup: Die Knöpfe der Fußleiste haben größere Klickflächen.
+
 ### Presse, Footer, Budget-Hinweis (IDEEN 696 bis 703)
 - Neue Presse-Seite mit Logo, Screenshots und Kurztext (Deutsch und Englisch).
 - Die Startseite zeigt im Footer Version und Datum des letzten Updates.
