@@ -54,7 +54,31 @@
 
 
 
-  // Radien in Metern
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+>  // Radien in Metern
   const RADIUS = {
     area: 800, // Umkreis eines Viertels (Orte zählen, Airbnb-Kartenausschnitt, Highlights)
     diverse: 1200, // Mindestabstand zwischen zwei empfohlenen Vierteln
@@ -82,6 +106,7 @@
     'airbnb.pl', 'airbnb.be', 'airbnb.dk', 'airbnb.se', 'airbnb.no', 'airbnb.fi', 'airbnb.ie', 'airbnb.gr', 'airbnb.cz', 'airbnb.com.au', 'airbnb.ca',
     'airbnb.co.nz', 'airbnb.mx', 'airbnb.com.br',
     'airbnb.com.ro', 'airbnb.hu', 'airbnb.co.kr', 'airbnb.jp', 'airbnb.com.tr', 'airbnb.com.ar', 'airbnb.cl', 'airbnb.com.sg', 'airbnb.co.in', 'airbnb.is', 'airbnb.ae'];
+
 
 
 

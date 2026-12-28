@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const C = createRequire(import.meta.url)('../shared/core.js');
 
-export const VERSION = 2; // Feld v: Schema der Datei (2: spaltenweise mit Wörterbuch, R6-305)
+export const VERSION = C.FILE_VERSION; // Feld v: Schema der Datei (2: spaltenweise mit Wörterbuch, R6-305)
 export const MIN_ROWS = 200; // darunter gilt eine Antwort als Teilergebnis
 export const MIN_SHARE = 0.7; // neue Datei braucht mindestens 70 % der Zeilen der alten (sonst --force)
 // 5 Nachkommastellen ≈ 1 m. 4 Stellen wären kleiner, verschmelzen aber unbenannte Orte in dedupePois (8 m) und ändern Wertungen.
@@ -42,6 +42,8 @@ export function normalizeRows(fields, rows, bbox) {
   for (const r0 of rows) {
     if (r0.length !== fields.length) { stats.empty++; continue; }
     const r = r0.map(x => (x == null ? '' : x));
+    // Website nur als Merker 1 („gepflegter Eintrag“). Öffnungszeiten von Bars und Restaurants zählen mit, bevor sie unten wegfallen.
+    if ('website' in I) r[I.website] = r[I.website] || ('opening_hours' in I && r[I.opening_hours] && ['bar', 'pub', 'biergarten', 'nightclub', 'restaurant', 'fast_food'].includes(r[I.amenity])) ? 1 : '';
     // R7-711: Öffnungszeiten braucht nur die Montags-Warnung (Museen, Galerien, Attraktionen), sonst spart die Datei den Platz
     if ('opening_hours' in I && !/^(museum|gallery|attraction)$/.test(r[I.tourism])) r[I.opening_hours] = '';
     const lat = round(r[0], COORD_DIGITS), lon = round(r[1], COORD_DIGITS);
@@ -60,7 +62,7 @@ export function normalizeRows(fields, rows, bbox) {
     if ('playground' in I && !['splash_pad', 'water'].includes(r[I.playground])) r[I.playground] = ''; // R7-724: nur Wasser zählt
     if ('admin_level' in I && !['9', '10'].includes(r[I.admin_level])) r[I.admin_level] = '';
     const isArea = (('place' in I && r[I.place]) || ('admin_level' in I && r[I.admin_level])) && r[I.name];
-    const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`));
+    const hasCat = tagCols.some(i => fields[i] !== 'place' && r[i] && known.has(`${fields[i]}=${r[i]}`)) || C.isNotableWorship({ amenity: r[I.amenity], wikidata: r[I.wikidata] });
     if (!isArea && !hasCat) { stats.empty++; continue; }
     if (r[I.name] && r[I.name].length > NAME_WARN) stats.longNames.push(r[I.name]);
     out.push(r);
@@ -101,20 +103,80 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
-// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced? }
+// ---- Verwaltungsgrenze (R5-153): die Box um Paris oder Barcelona enthält auch Umland und Meer. ----
+// Welche Städte danach gefiltert werden, steht in scripts/boundaries.json (Stadt → Wikidata-Nummer).
+export const BOUNDARY_MARGIN = 1000; // Orte so weit jenseits der Grenze zählen für die Viertel am Rand noch mit (Umkreis 800 m)
+
+export function boundaryQuery(qid) {
+  if (!/^Q\d+$/.test(qid)) throw new Error('keine Wikidata-Nummer: ' + qid);
+  return `[out:json][timeout:90];rel["boundary"="administrative"]["wikidata"="${qid}"];out geom;`;
+}
+
+// Antwort → Teilstücke [a, b] der Grenze (bevorzugt die Gemeinde, admin_level 8). Wirft, wenn die Grenze nicht geschlossen ist:
+// eine Teilantwort würde sonst halbe Städte wegschneiden.
+export function boundarySegments(elements) {
+  const rels = (elements || []).filter(e => e.type === 'relation' && e.members);
+  const rel = rels.find(e => e.tags?.admin_level === '8') || rels[0];
+  if (!rel) throw new Error('Verwaltungsgrenze nicht gefunden');
+  const segs = [], ends = new Map();
+  for (const m of rel.members) {
+    if (m.type !== 'way' || !['outer', 'inner', ''].includes(m.role || '')) continue;
+    const g = m.geometry;
+    if (!g || g.length < 2 || g.some(p => !p)) throw new Error('Verwaltungsgrenze unvollständig');
+    for (const p of [g[0], g[g.length - 1]]) ends.set(`${p.lat},${p.lon}`, (ends.get(`${p.lat},${p.lon}`) || 0) + 1);
+    for (let i = 1; i < g.length; i++) segs.push([g[i - 1], g[i]]);
+  }
+  if (!segs.length || [...ends.values()].some(n => n % 2)) throw new Error('Verwaltungsgrenze nicht geschlossen');
+  return segs;
+}
+
+// Strahl nach Osten: ungerade Zahl von Schnittpunkten = innen (Löcher zählen damit als außen)
+export function insideBoundary(segs, lat, lon) {
+  let inside = false;
+  for (const [a, b] of segs)
+    if ((a.lat > lat) !== (b.lat > lat) && lon < a.lon + (lat - a.lat) / (b.lat - a.lat) * (b.lon - a.lon)) inside = !inside;
+  return inside;
+}
+
+function nearBoundary(segs, lat, lon, max) {
+  const kx = mLon(lat), ky = mLat;
+  return segs.some(([a, b]) => {
+    const ax = (a.lon - lon) * kx, ay = (a.lat - lat) * ky, dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky;
+    const f = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(ax + f * dx, ay + f * dy) <= max;
+  });
+}
+
+// Viertel nur innerhalb der Grenze; übrige Orte auch bis BOUNDARY_MARGIN davor. clipped = entfernte Zeilen.
+export function clipToBoundary(fields, rows, segs) {
+  const iP = fields.indexOf('place'), out = [];
+  for (const r of rows) {
+    const lat = +r[0], lon = +r[1];
+    if (insideBoundary(segs, lat, lon)) out.push(r);
+    else if (nearBoundary(segs, lat, lon, BOUNDARY_MARGIN)) {
+      if (!C.PLACE_TYPES.includes(r[iP])) out.push(r);
+      else { const c = r.slice(); c[iP] = ''; out.push(c); }
+    }
+  }
+  return { rows: out, clipped: rows.length - out.length };
+}
+
+// Ganze Datei bauen. meta: { t, city, center: [lat, lon], bbox, source, ms, queryHash, extras?, reduced?, boundary?, clip? }
+// boundary: Wikidata-Nummer der Grenze (steht in der Datei); clip: ihre Teilstücke (nur beim Abruf)
 // reduced: ['unnamedGarden'] lässt unbenannte Gärten weg (meist private Gärten, bis zu 60 % der Zeilen; spart Platz im Brotli-Budget)
 export function buildCity(meta, fields, rows) {
   const bbox = meta.bbox.map(x => round(x, BBOX_DIGITS));
   const reduced = meta.reduced && meta.reduced.length ? [...meta.reduced] : null;
   const ex = applyAreasExtra(fields, rows, meta.extras, meta.center);
-  let src = ex.rows;
+  let src = ex.rows, clipped = 0;
+  if (meta.clip) ({ rows: src, clipped } = clipToBoundary(fields, src, meta.clip));
   if (COASTAL.includes(meta.key)) ({ fields, rows: src } = markCoast(fields, src));
   if (reduced && reduced.includes('unnamedGarden')) {
     const iL = fields.indexOf('leisure'), iN = fields.indexOf('name');
     src = src.filter(r => !(r[iL] === 'garden' && !String(r[iN] || '').trim()));
   }
   const { rows: clean, stats } = normalizeRows(fields, src, bbox);
-  Object.assign(stats, { extra: ex.stats });
+  Object.assign(stats, { extra: ex.stats, clipped });
   // B10: beim Abruf verworfene Zeilen festhalten (meta.dropped = Zahl aus dem Parser); beim Neuaufbereiten bleibt der alte Stand
   const dropped = typeof meta.dropped === 'number' ? { columns: meta.dropped, empty: stats.empty, outside: stats.outside } : meta.dropped;
   const d = {
@@ -123,6 +185,7 @@ export function buildCity(meta, fields, rows) {
     bbox, fields: [...fields], license: LICENSE, attribution: ATTRIBUTION,
     source: meta.source || null, ms: meta.ms ?? null, queryHash: meta.queryHash || null,
     ...(reduced ? { reduced } : {}),
+    ...(meta.boundary ? { boundary: meta.boundary } : {}),
     ...(dropped ? { dropped } : {}),
     rows: clean,
   };
@@ -167,7 +230,7 @@ const BAR_AMENITIES = ['bar', 'pub', 'biergarten', 'nightclub'];
 const FAME_TAGS = [...C.CATEGORIES.sights.tags, ...C.CATEGORIES.photo.tags];
 export function fameIds(fields, rows) {
   const I = Object.fromEntries(fields.map((f, i) => [f, i])), ids = new Set();
-  for (const r of rows) if (/^Q\d+$/.test(r[I.wikidata]) && FAME_TAGS.some(([k, v]) => r[I[k]] === v)) ids.add(r[I.wikidata]);
+  for (const r of rows) if (/^Q\d+$/.test(r[I.wikidata]) && (FAME_TAGS.some(([k, v]) => r[I[k]] === v) || r[I.amenity] === 'place_of_worship')) ids.add(r[I.wikidata]);
   return [...ids];
 }
 // Antwort von wbgetentities (props=sitelinks) → { Q-Nummer: Anzahl Wikipedia- und Schwesterprojekt-Seiten }

@@ -19,7 +19,7 @@
     const nights = state.lastSearch?.nights;
     const night = l.monthly || l.totalPrice == null ? null : !l.isTotal ? l.totalPrice : nights ? l.totalPrice / nights : null;
     // was die Unterkunftsseite schon genauer weiß, bleibt stehen; eine Stimme ist kein Besuch
-    const card = { title: l.title || l.kind, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, image: l.image, url: l.url,
+    const card = { title: l.title || l.kind, kind: l.kind, locality: l.locality, rating: l.rating, reviewCount: l.reviewCount, image: l.image, url: l.url?.split('?')[0], // ohne Reisedaten merken, die veralten
       pricePerNight: night == null ? null : Math.round(night), currency: night == null ? null : l.currency };
     const add = Object.fromEntries(Object.entries(card).filter(([k, v]) => v != null && old[k] == null));
     const visit = old.visits !== 0 && old.lastSeen && !old.visitAt ? { visitAt: old.lastSeen } : {};

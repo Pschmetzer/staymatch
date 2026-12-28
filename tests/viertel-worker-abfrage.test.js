@@ -13,6 +13,7 @@ test('Abfrage: jeder Tag aus CATEGORIES steht in der Abfrage, und jeder Wert der
   const fromCats = new Set();
   for (const cat of Object.values(C.CATEGORIES)) for (const [k, v] of cat.tags) fromCats.add(`${k}=${v}`);
   for (const [k, v] of C.EXTRA_TAGS) if (k !== 'place') fromCats.add(`${k}=${v}`); // nur angezeigt, nie gewertet
+  fromCats.add('amenity=place_of_worship'); // B14: nur mit Wikidata-Eintrag, siehe isNotableWorship
   const inQuery = new Set();
   for (const m of q.matchAll(/\["(\w+)"(=|~)"([^"]+)"\]/g)) {
     if (['place', 'boundary', 'admin_level'].includes(m[1])) continue; // Viertel-Quellen, keine Orte

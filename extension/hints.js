@@ -368,6 +368,9 @@
   const heavy = e => (!e.pos && e.id === 'Geruch/Feuchtigkeit' ? 3 : 1);
   const weight = e => heavy(e) * e.n;
   // Treffer je Kennung zählen: { pos, id, negated, n } (Reihenfolge: häufigste zuerst, gewichtet). Anzeigetexte entstehen erst in reviewHints (Sprache zur Aufrufzeit).
+  // R7-602: „mit Rollstuhl“ ist nur dann ein Beleg, wenn der Satz nichts Gegenteiliges sagt (lieber kein Beleg als ein falscher)
+  const WHEEL_FINE = /(?:kein\w*\s+(?:großes\s+)?|ohne\s+(?:jede\s+)?)probleme?|problemlos|no (?:big )?(?:problem|issue)s?|without (?:any )?(?:problem|issue|difficult)\w*|sans (?:aucun )?(?:problème|souci)|sin (?:ningún )?problemas?|senza (?:alcun )?problem\w*|zonder problemen|bez (?:żadnych )?problemów/gi;
+  const WHEEL_BAD = U(/unmöglich|schwierig|schwer\b|mühsam|leider|impossible|difficult|struggl\p{L}*|unfortunately|couldn't|can't|cannot|impossible|difficile|malheureusement|imposible|difícil|lamentablemente|impossibile|purtroppo|onmogelijk|moeilijk|helaas|niemożliw\p{L}*|trudn\p{L}*|niestety/);
   function hintCounts(text) {
     // Zeilenumbruch beendet den Satz: sonst verneint „Mai 2026“ aus dem Kopf (italienisch „mai“ = nie) die erste Textzeile
     const sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
@@ -384,6 +387,7 @@
         // R7: Verneinung auch im Treffer selbst („Gastgeber war nicht freundlich“, „WLAN war nicht schlecht“)
         const negated = flip && (NEG.test(before) || NEG.test(m[0]) || NOT_AFTER.test(after));
         const isPos = negated ? !pos : pos;
+        if (label === 'wheelchair') { const rest = s.replace(WHEEL_FINE, ' '); if (NEG.test(rest) || WHEEL_BAD.test(rest)) continue; }
         if (DROP_IF_NEGATED.includes(label) && NEG.test(before.trim().split(/\s+/).slice(-2).join(' '))) continue;
         if (label === 'Bett unbequem' && !isPos && !BED_WORD.test(before + m[0] + s.slice(m.index + m[0].length).split(CLAUSE_G)[0])) continue;
         if (!isPos && CALMED.test(s.slice(m.index + m[0].length))) continue;
@@ -560,8 +564,6 @@
   // R8: „jüngste“ stimmt nur, wenn die Texte neueste zuerst kommen. Airbnb sortiert standardmäßig nach Relevanz:
   // ohne opts.newestFirst (der Aufrufer muss die Sortierung kennen) gibt es keine Aussage über „zuletzt“.
   const renovated = (texts, recent = 5, opts = {}) => !!opts?.newestFirst && (texts || []).slice(0, recent).some(t => RENOV.test(t));
-  // Datum einer Bewertung aus ihrem Kopf („März 2026“, „vor 2 Wochen“); der erste Treffer zählt, der Text danach nicht
-  // Backlog 188: in wie vielen Bewertungen steht ein Mangel? „3 von 20 erwähnen Lärm“ – gezählt auf dem Gerät, ohne KI.
   // R7-536: Bewertungen je Monat und längste Lücke. Nur wenn ALLE Bewertungen gelesen und auf den Monat datiert sind:
   // Airbnb zeigt nach Relevanz eine Auswahl, daraus folgt weder ein Beginn noch eine Lücke. „vor 2 Jahren“ ist zu grob.
   const MONTH_MS = 30.44 * 864e5;
@@ -663,5 +665,14 @@
     });
   }
 
-  root.StayMatchHints = { groupReviews, wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, isSafety, safety, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews, politeReviews };
+  // Backlog 411: Bewertungen von Gruppen („mit Freunden“, „zu fünft“, „our group“). „friendly“ oder „Freunden empfehlen“ zählt nicht.
+  const GROUP_REVIEW = U(/\b(?:mit\s+(?:(?:\d+|ein\p{L}*\s+paar|meinen|unseren|zwei|drei|vier|fünf)\s+)?(?:freund(?:en|innen)|freund\*innen|kumpels|mädels|jungs)|freundes?gruppe|freundesrunde|(?:unsere|als|eine)\s+gruppe|gruppe\s+von|gruppenreise|zu\s+(?:dritt|viert|fünft|sechst|siebt|acht)|jga|junggesell\p{L}*abschied|with\s+(?:(?:my|our|some|a\s+few|\d+)\s+)?friends|group\s+of|our\s+group|as\s+a\s+group|(?:entre|avec)\s+(?:des\s+)?amis|con\s+(?:unos\s+)?amigos|grupo\s+de\s+amigos|(?:con|tra)\s+(?:degli\s+)?amici|met\s+(?:een\s+groep\s+)?vrienden)\b/);
+  const groupReviews = texts => (texts || []).filter(x => GROUP_REVIEW.test(String(x)));
+  // Stichworte nur aus diesen Bewertungen
+  function groupKeywords(texts, now = Date.now()) {
+    const list = groupReviews(texts);
+    return { n: list.length, hints: list.length ? reviewHintData(list.join('\n'), list, now) : [] };
+  }
+
+  root.StayMatchHints = { groupReviews, groupKeywords, wordHits, BASEMENT, reviewHints, reviewHintData, readHint, hintLabel, returningGuests, warnings, isSafety, safety, findWarning, HINTS, criticalShare, noiseTimes, guestMix, ownGroup, languages, monoShort, numberFacts, renovated, renovationOutdated, reviewDensity, keywordTrend, hostReplies, reviewDate, reviewMentions, hintName, seasonReviews, politeReviews };
 })(typeof window !== 'undefined' ? window : globalThis);
