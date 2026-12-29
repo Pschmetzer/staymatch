@@ -178,6 +178,7 @@ Regeln:
 | `scripts/check-syntax.mjs` | Syntax aller JavaScript-Dateien (`npm run check:js`). |
 | `scripts/bump-version.mjs` | Neue Versionsnummer an allen Stellen setzen und den CHANGELOG-Kopf anlegen. |
 | `scripts/check-test-deps.mjs` | Läuft vor `npm test`: bricht ab, wenn jsdom fehlt (sonst würden DOM-Tests still übersprungen). |
+| `scripts/vor-push.mjs` | Der Befehl vor dem Push (`npm run vor-push`): nur Prüfungen und Tests zu geänderten Dateien. |
 | `scripts/check-airbnb-live.mjs` | Liest der Parser eine echte Suchseite noch? Von Hand, nicht in der CI. |
 | `scripts/deploy.sh` | Auslieferung nach Vercel (nur Projektinhaberin bzw. -inhaber). |
 | `scripts/og/` | Vorlage für das Vorschaubild beim Teilen. |
