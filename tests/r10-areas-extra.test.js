@@ -65,6 +65,7 @@ test('wien: historische Mikro-Viertel sind weg, Bezirke und gebräuchliche Grät
   const have = new Set(d.rows.filter(r => r[2] && r[3]).map(r => r[3]));
   for (const n of ['Hungelbrunn', 'Laurenzergrund', 'Strozzigrund', 'Schottenfeld', 'Karl-Wrba-Hof']) assert.ok(!have.has(n), n);
   for (const n of ['Innere Stadt', 'Neubau', 'Leopoldstadt', 'Spittelberg', 'Karmeliterviertel', 'Naschmarkt']) assert.ok(have.has(n), n);
+  assert.ok(d.fields.includes('slope'), 'Hangneigung bleibt erhalten');
 });
 
 test('Rom (R8-D12, R8-D13): keine Vororte über 6 km, alle 22 Rioni vorhanden', () => {
