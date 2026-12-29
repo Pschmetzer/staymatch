@@ -4,6 +4,14 @@
 
 Schön, dass du helfen willst! Was als Nächstes wichtig ist, steht in der [ROADMAP.md](ROADMAP.md), das Konzept in [KONZEPT.md](KONZEPT.md). Neue Ideen und Fehler gehören in die [Issues](https://github.com/Pschmetzer/staymatch/issues). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
+## Stand je Idee
+
+Ein erledigter oder abgelehnter Punkt wird nicht in den Ideen-Dateien abgehakt, sondern bekommt eine eigene Datei in [docs/ideen-stand/](docs/ideen-stand/README.md). So stoßen zwei Zweige nicht zusammen.
+
+## Erzeugte Dateien und Merges
+
+Welche Dateien erzeugt sind, steht in [.gitattributes](.gitattributes). Git setzt dort keine Konfliktmarken (`merge=union`), der Zwischenstand ist aber unbrauchbar. **Nach jedem Merge oder Rebase** deshalb `npm run neu` und das Ergebnis mit committen. Die Zusammenführung im Browser auf GitHub kennt diese Regel womöglich nicht: dann lokal mergen.
+
 ## Ideen-Dateien
 
 Diese Dateien sind das Archiv des bisherigen Backlogs. Bestehende Nummern bleiben, neu nummeriert wird nicht. Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
@@ -170,6 +178,7 @@ Regeln:
 | `scripts/check-syntax.mjs` | Syntax aller JavaScript-Dateien (`npm run check:js`). |
 | `scripts/bump-version.mjs` | Neue Versionsnummer an allen Stellen setzen und den CHANGELOG-Kopf anlegen. |
 | `scripts/check-test-deps.mjs` | Läuft vor `npm test`: bricht ab, wenn jsdom fehlt (sonst würden DOM-Tests still übersprungen). |
+| `scripts/vor-push.mjs` | Der Befehl vor dem Push (`npm run vor-push`): nur Prüfungen und Tests zu geänderten Dateien. |
 | `scripts/check-airbnb-live.mjs` | Liest der Parser eine echte Suchseite noch? Von Hand, nicht in der CI. |
 | `scripts/deploy.sh` | Auslieferung nach Vercel (nur Projektinhaberin bzw. -inhaber). |
 | `scripts/og/` | Vorlage für das Vorschaubild beim Teilen. |

@@ -11,10 +11,16 @@
   <icon>https://staymatch.pro/favicon.svg</icon>
   <entry>
     <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
-    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-10</id>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-11</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Wünsche und Reise-Hinweise (R7-581 bis R7-590)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Offline-Karte und Stadtseiten (IDEEN 327, 335, 336)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: „Offline-Karte speichern“ lädt das Viertel als SVG-Datei mit Stationen, Sehenswürdigkeiten und Lokalen (ohne Straßen).&lt;/li&gt;
+&lt;li&gt;Stadtseiten: neue Rangliste „Beste Viertel für Gruppen“.&lt;/li&gt;
+&lt;li&gt;Stadtseiten: jede Rangliste lässt sich als Text mit Link teilen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Wünsche und Reise-Hinweise (R7-581 bis R7-590)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: Hinweis, wenn die Reise in die Schulferien deines Bundeslandes fällt (Bundesland in den Optionen wählen).&lt;/li&gt;
 &lt;li&gt;Plugin: Bei Familien und ab 5 Nächten zählt die Waschmaschine von selbst als Wunsch.&lt;/li&gt;
@@ -22,17 +28,14 @@
 &lt;li&gt;Plugin: Das Profil „Allein“ prüft zusätzlich sichere Gegend laut Bewertungen, Station in der Nähe und Antwortzeit.&lt;/li&gt;
 &lt;li&gt;Plugin: Bei Schlüsselbox und frühem Sonnenuntergang Hinweis, Box und Eingang vorher zu fotografieren.&lt;/li&gt;
 &lt;li&gt;Plugin: „Dein 9-Uhr-Termin zu Hause ist dort …“ und Hinweis auf eine Zeitumstellung im Reisezeitraum.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Behoben (R6-486)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Startseite: Die Städtevorschläge in der Schnellsuche nennen jetzt alle 18 vorab geladenen Städte statt 10.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Plugin-Datenschutz (R7-97, R7-99)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Die Plakette an den Karten nennt beim Überfahren und für den Screenreader nur noch Passt-Wert und Preis. Gründe und Warnungen stehen im Panel.&lt;/li&gt;
-&lt;li&gt;Erweiterungsseiten laden keine eingebetteten Objekte mehr (&lt;code&gt;object-src &apos;none&apos;&lt;/code&gt;).&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Barrierefreiheit (R7-746)&lt;/h3&gt;
+&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>StayMatch: Unveröffentlicht (Stand 2026-12-26)</title>
+    <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-10</id>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
+    <content type="html">&lt;h3&gt;Barrierefreiheit (R7-746)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Neue Seite „Erklärung zur Barrierefreiheit“ (DE und EN): was geprüft ist, was fehlt und wie du Barrieren meldest.&lt;/li&gt;
 &lt;/ul&gt;</content>
@@ -42,11 +45,7 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-9</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Behoben (R7-56)&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;Plugin: „Filter zurücksetzen“ erscheint auch, wenn nur Dealbreaker alle Unterkünfte ausschließen, und hebt sie mit auf.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Startseite: Vergleich und Workation-Beispiel&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Startseite: Vergleich und Workation-Beispiel&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Der Vergleich „Nur Airbnb“ und „Mit StayMatch“ ist eine kurze Tabelle.&lt;/li&gt;
 &lt;li&gt;Die Karte „Workation“ zeigt, wie die WLAN-Warnung des Plugins aussieht.&lt;/li&gt;
@@ -673,6 +672,13 @@
 &lt;li&gt;Plugin: Der Gästemix wird mit deiner Gruppe verglichen; bei vollständig geladenen Bewertungen auch Bewertungen pro Monat und lange Pausen.&lt;/li&gt;
 &lt;li&gt;Plugin: Kurze Texte in nur einer Sprache verstärken den Hinweis auf auffällige Bewertungen; verlorene Plaketten werden mit Datum gemeldet.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h3&gt;Datenqualität und Datenschutz (R8-D12 bis R8-E4)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Rom ohne Vororte über 6 km, Amsterdam ohne unbenannte Gärten, namenlose Spielplatz-Teilflächen zählen nur einmal. Dadurch ändern sich Wertungen und Stadtseiten.&lt;/li&gt;
+&lt;li&gt;Viertelkarten zeigen neben dem Namen die deutsche oder englische Schreibweise, wenn OpenStreetMap eine liefert (bisher nur bei live geladenen Orten).&lt;/li&gt;
+&lt;li&gt;„Teilen“ schreibt den Link nicht mehr in die Adresszeile; die Markdown-Tabelle maskiert Namen.&lt;/li&gt;
+&lt;li&gt;Website: CSP ohne &apos;unsafe-inline&apos; auch für Stile.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h3&gt;Startseite (R7-395, R7-397, R7-399)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.&lt;/li&gt;
@@ -714,6 +720,19 @@
 &lt;li&gt;Plugin: Die gesammelten Suchseiten liegen im Sitzungsspeicher und verschwinden beim Schließen des Browsers.&lt;/li&gt;
 &lt;li&gt;Plugin: Likes aus dem alten Speicherformat werden beim Update umgezogen, nicht erst beim Öffnen des Popups.&lt;/li&gt;
 &lt;li&gt;Plugin: Aus dem Viertel-Finder werden nur bekannte Wünsche und Typen übernommen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Behoben (R7-56)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Plugin: „Filter zurücksetzen“ erscheint auch, wenn nur Dealbreaker alle Unterkünfte ausschließen, und hebt sie mit auf.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Plugin-Datenschutz (R7-97, R7-99)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Die Plakette an den Karten nennt beim Überfahren und für den Screenreader nur noch Passt-Wert und Preis. Gründe und Warnungen stehen im Panel.&lt;/li&gt;
+&lt;li&gt;Erweiterungsseiten laden keine eingebetteten Objekte mehr (&lt;code&gt;object-src &apos;none&apos;&lt;/code&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Behoben (R6-486)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Startseite: Die Städtevorschläge in der Schnellsuche nennen jetzt alle 18 vorab geladenen Städte statt 10.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Plugin-Parser (R6-92 bis R6-101)&lt;/h3&gt;
 &lt;ul&gt;

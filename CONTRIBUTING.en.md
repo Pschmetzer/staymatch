@@ -4,6 +4,14 @@
 
 Great that you want to help! What matters next is in [ROADMAP.md](ROADMAP.md), the concept in [KONZEPT.md](KONZEPT.md) (both German). New ideas and bugs go into [issues](https://github.com/Pschmetzer/staymatch/issues). Please follow the [code of conduct](CODE_OF_CONDUCT.md). Contributions in German or English are welcome.
 
+## Status per idea
+
+A finished or rejected item is not ticked in the idea files. It gets its own small file in [docs/ideen-stand/](docs/ideen-stand/README.md), so two branches never clash.
+
+## Generated files and merges
+
+[.gitattributes](.gitattributes) lists the generated files. Git puts no conflict markers there (`merge=union`), but the intermediate result is unusable. So **after every merge or rebase** run `npm run neu` and commit the result. Merging in the browser on GitHub may not know this rule: merge locally then.
+
 ## Idea files
 
 These files are the archive of the earlier backlog. Existing numbers stay, nothing is renumbered. The numbers repeat between files, so quote them with a prefix, e.g. `R6-448`.
@@ -129,7 +137,7 @@ No framework, no runtime dependencies, no server, no build step for users. Devel
 | `shared/` | **Single source** for shared code: `core.js` (categories, types, distance, text normalisation, Overpass/Nominatim queries, decoding rows, detecting neighbourhoods, constants, domains), `i18n.js` (translation engine `t(key, vars)`; the German and English texts are in `extension/strings.js`) and `glossary.js` (terms of listings, multilingual). |
 | `web/` | Static web app (Vercel uploads only this folder). `scoring.js` = neighbourhood scoring; neighbourhood finder in `app.js`. It has its own translation file `web/i18n.js`. |
 | `extension/` | Chrome extension (MV3, loadable unpacked). Content scripts and their order: `extension/manifest.json`. |
-| `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (city data), `build-city-pages.mjs` (city pages DE/EN, overviews, sitemap), `build-web.mjs` (minified `dist/`), `build-feed.mjs` (Atom feed), `dev-server.mjs`, ZIP build, deploy. |
+| `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (city data), `build-city-pages.mjs` (city pages DE/EN, overviews, sitemap), `build-web.mjs` (minified `dist/`), `build-feed.mjs` (Atom feed), `dev-server.mjs`, `vor-push.mjs` (`npm run vor-push`, checks before pushing), ZIP build, deploy. |
 | `tests/` | `node --test tests/*.test.js` |
 
 Rules:

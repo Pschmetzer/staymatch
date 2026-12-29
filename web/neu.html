@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="StayMatch: Änderungen" href="/feed.xml">
 <link rel="preload" href="/fonts/inter-4.001-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/legal.css?v=ca846175">
+<link rel="stylesheet" href="/legal.css?v=8c28131b">
 <script src="/theme-legal.js"></script>
 </head><body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -18,6 +18,21 @@
 <h1>Was ist neu</h1>
 <p>Neue Funktionen und Korrekturen an Plugin, Viertel-Finder und Website. Ohne Mailadresse abonnieren: <a href="/feed.xml">Atom-Feed</a>.</p>
 <h2>Noch ohne Versionsnummer (Stand 26.12.2026)</h2>
+<h3>Offline-Karte und Stadtseiten</h3>
+<ul>
+<li>Viertel-Finder: „Offline-Karte speichern“ lädt das Viertel als SVG-Datei mit Stationen, Sehenswürdigkeiten und Lokalen (ohne Straßen).</li>
+<li>Stadtseiten: neue Rangliste „Beste Viertel für Gruppen“.</li>
+<li>Stadtseiten: jede Rangliste lässt sich als Text mit Link teilen.</li>
+</ul>
+<h3>Wünsche und Reise-Hinweise</h3>
+<ul>
+<li>Plugin: Hinweis, wenn die Reise in die Schulferien deines Bundeslandes fällt (Bundesland in den Optionen wählen).</li>
+<li>Plugin: Bei Familien und ab 5 Nächten zählt die Waschmaschine von selbst als Wunsch.</li>
+<li>Viertel-Finder: Spielplätze mit Café daneben heben die Wertung in der Kategorie „Kinder“; Stadtseiten neu erzeugt.</li>
+<li>Plugin: Das Profil „Allein“ prüft zusätzlich sichere Gegend laut Bewertungen, Station in der Nähe und Antwortzeit.</li>
+<li>Plugin: Bei Schlüsselbox und frühem Sonnenuntergang Hinweis, Box und Eingang vorher zu fotografieren.</li>
+<li>Plugin: „Dein 9-Uhr-Termin zu Hause ist dort …“ und Hinweis auf eine Zeitumstellung im Reisezeitraum.</li>
+</ul>
 <h3>Barrierefreiheit</h3>
 <ul>
 <li>Neue Seite „Erklärung zur Barrierefreiheit“ (DE und EN): was geprüft ist, was fehlt und wie du Barrieren meldest.</li>
@@ -600,6 +615,13 @@
 <li>Plugin: Der Gästemix wird mit deiner Gruppe verglichen; bei vollständig geladenen Bewertungen auch Bewertungen pro Monat und lange Pausen.</li>
 <li>Plugin: Kurze Texte in nur einer Sprache verstärken den Hinweis auf auffällige Bewertungen; verlorene Plaketten werden mit Datum gemeldet.</li>
 </ul>
+<h3>Datenqualität und Datenschutz</h3>
+<ul>
+<li>Viertel-Finder: Rom ohne Vororte über 6 km, Amsterdam ohne unbenannte Gärten, namenlose Spielplatz-Teilflächen zählen nur einmal. Dadurch ändern sich Wertungen und Stadtseiten.</li>
+<li>Viertelkarten zeigen neben dem Namen die deutsche oder englische Schreibweise, wenn OpenStreetMap eine liefert (bisher nur bei live geladenen Orten).</li>
+<li>„Teilen“ schreibt den Link nicht mehr in die Adresszeile; die Markdown-Tabelle maskiert Namen.</li>
+<li>Website: CSP ohne 'unsafe-inline' auch für Stile.</li>
+</ul>
 <h3>Startseite</h3>
 <ul>
 <li>Unter „Wie wir rechnen“ steht die Formel in Klartext, der Code-Link zeigt auf die Unterkunfts-Wertung.</li>
@@ -641,6 +663,19 @@
 <li>Plugin: Die gesammelten Suchseiten liegen im Sitzungsspeicher und verschwinden beim Schließen des Browsers.</li>
 <li>Plugin: Likes aus dem alten Speicherformat werden beim Update umgezogen, nicht erst beim Öffnen des Popups.</li>
 <li>Plugin: Aus dem Viertel-Finder werden nur bekannte Wünsche und Typen übernommen.</li>
+</ul>
+<h3>Behoben</h3>
+<ul>
+<li>Plugin: „Filter zurücksetzen“ erscheint auch, wenn nur Dealbreaker alle Unterkünfte ausschließen, und hebt sie mit auf.</li>
+</ul>
+<h3>Plugin-Datenschutz</h3>
+<ul>
+<li>Die Plakette an den Karten nennt beim Überfahren und für den Screenreader nur noch Passt-Wert und Preis. Gründe und Warnungen stehen im Panel.</li>
+<li>Erweiterungsseiten laden keine eingebetteten Objekte mehr (<code>object-src 'none'</code>).</li>
+</ul>
+<h3>Behoben</h3>
+<ul>
+<li>Startseite: Die Städtevorschläge in der Schnellsuche nennen jetzt alle 18 vorab geladenen Städte statt 10.</li>
 </ul>
 <h3>Plugin-Parser</h3>
 <ul>
