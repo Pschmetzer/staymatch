@@ -417,7 +417,7 @@
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(ms)).map(x => [x.type, +x.value]));
     return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / 6e4) * 6e4) / 6e4);
   }
-  const clock = (zone, ms) => new Intl.DateTimeFormat(I18n.locale(), { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+  const zoneClock = (zone, ms) => new Intl.DateTimeFormat(I18n.locale(), { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
   // Sonnenuntergang am Ort als Zeitpunkt (UTC ms): Sonnenmittag mit Zeitgleichung plus halbe Tageslänge; null bei Polartag/-nacht
   function sunset(lat, lon, date) {
     const h = dayLength(lat, date), day = Date.parse(String(date).slice(0, 10));
@@ -435,7 +435,7 @@
       const diff = zoneOffset(there, nine) - zoneOffset(home, nine);
       if (diff) {
         const local = 540 + diff, shift = local < 0 ? tr('extras.tz.prevDay') : local >= 1440 ? tr('extras.tz.nextDay') : '';
-        out.push(tr('extras.tz.nine', { time: clock(there, nine), shift }));
+        out.push(tr('extras.tz.nine', { time: zoneClock(there, nine), shift }));
       }
       for (let i = 1; i <= Math.min(nights || 0, 60); i++) {
         const a = day + (i - 0.5) * 864e5, b = a + 864e5;
@@ -758,7 +758,7 @@
     if (zone) {
       const down = x.lockbox ? sunset(ctx.lat, ctx.lon, ctx.checkin) : null;
       // vor 18 Uhr dunkel: dann ist eine Ankunft nach Sonnenuntergang gut möglich (die Ankunftszeit selbst kennt niemand)
-      if (down != null && +clock(zone, down).slice(0, 2) < 18) info.push(tr('extras.darkCheckin', { time: clock(zone, down) }));
+      if (down != null && +zoneClock(zone, down).slice(0, 2) < 18) info.push(tr('extras.darkCheckin', { time: zoneClock(zone, down) }));
       info.push(...timeZoneNotes(ctx.homeZone || Intl.DateTimeFormat().resolvedOptions().timeZone, zone, ctx.checkin, ctx.nights));
     }
     // Gastgeber

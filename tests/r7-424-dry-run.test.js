@@ -28,7 +28,7 @@ test('prefetch --dry-run: Bericht, keine Änderung an web/data, Pause zwischen d
       return { ok: true, status: 200, text: async () => text };
     };
   `);
-  const snapshot = () => [...fs.readdirSync(data).map(f => path.join(data, f)), path.join(root, 'scripts', 'cities.json')]
+  const snapshot = () => [...fs.readdirSync(data, { recursive: true }).map(f => path.join(data, f)).filter(f => fs.statSync(f).isFile()).sort(), path.join(root, 'scripts', 'cities.json')]
     .map(f => f + '\n' + fs.readFileSync(f, 'utf8'));
   const before = snapshot();
   const r = spawnSync(process.execPath, ['--require', preload, path.join(root, 'scripts', 'prefetch-cities.mjs'), '--dry-run', '--force', 'salzburg', 'palma'],
