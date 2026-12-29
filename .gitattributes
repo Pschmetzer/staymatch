@@ -1,0 +1,37 @@
+# Erzeugte Dateien: nach einem Merge schreibt „npm run neu“ sie vollständig neu.
+# merge=union: Git setzt hier keine Konfliktmarken; der Zwischenstand ist egal, weil er überschrieben wird.
+# Teilweise erzeugte Dateien (index.html, en.html, Datenschutz, page404.js) stehen bewusst nicht hier.
+# Stadtseiten, Übersichten, Methodik, Infoseiten, Sitemap, llms.txt (scripts/build-city-pages.mjs)
+web/staedte/*.html merge=union
+web/en/cities/*.html merge=union
+web/staedte.html merge=union
+web/en/cities.html merge=union
+web/methodik.html merge=union
+web/en/methodology.html merge=union
+web/werkzeugvergleich.html merge=union
+web/en/compare-tools.html merge=union
+web/arbeitsblatt-fairness.html merge=union
+web/en/worksheet-fairness.html merge=union
+web/reisezeit.html merge=union
+web/en/when-to-go.html merge=union
+web/glossar.html merge=union
+web/en/glossary.html merge=union
+web/checkliste.html merge=union
+web/en/checklist.html merge=union
+web/mehrheit.html merge=union
+web/en/majority.html merge=union
+web/sitemap.xml merge=union
+web/llms.txt merge=union
+# scripts/build-feed.mjs, build-twins.mjs, build-app-en.mjs
+web/feed.xml merge=union
+web/neu.html merge=union
+web/twins.json merge=union
+web/en/app.html merge=union
+# Kopien aus shared/ und web/data/ferien/ (scripts/sync-core.mjs)
+web/core.js merge=union
+extension/core.js merge=union
+extension/glossary.js merge=union
+extension/i18n.js merge=union
+extension/ferien.js merge=union
+# Liste, in die jeder Zweig oben etwas einträgt: beide Einträge behalten
+CHANGELOG.md merge=union

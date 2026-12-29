@@ -4,6 +4,14 @@
 
 Schön, dass du helfen willst! Was als Nächstes wichtig ist, steht in der [ROADMAP.md](ROADMAP.md), das Konzept in [KONZEPT.md](KONZEPT.md). Neue Ideen und Fehler gehören in die [Issues](https://github.com/Pschmetzer/staymatch/issues). Bitte beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md).
 
+## Stand je Idee
+
+Ein erledigter oder abgelehnter Punkt wird nicht in den Ideen-Dateien abgehakt, sondern bekommt eine eigene Datei in [docs/ideen-stand/](docs/ideen-stand/README.md). So stoßen zwei Zweige nicht zusammen.
+
+## Erzeugte Dateien und Merges
+
+Welche Dateien erzeugt sind, steht in [.gitattributes](.gitattributes). Git setzt dort keine Konfliktmarken (`merge=union`), der Zwischenstand ist aber unbrauchbar. **Nach jedem Merge oder Rebase** deshalb `npm run neu` und das Ergebnis mit committen. Die Zusammenführung im Browser auf GitHub kennt diese Regel womöglich nicht: dann lokal mergen.
+
 ## Ideen-Dateien
 
 Diese Dateien sind das Archiv des bisherigen Backlogs. Bestehende Nummern bleiben, neu nummeriert wird nicht. Die Nummern wiederholen sich zwischen den Dateien. Nenne sie deshalb mit Präfix, z. B. `R6-448`.
