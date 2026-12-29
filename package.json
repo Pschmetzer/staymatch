@@ -9,6 +9,7 @@
   "scripts": {
     "setup": "git config core.hooksPath .githooks",
     "dev": "node scripts/dev-server.mjs",
+    "vor-push": "node scripts/vor-push.mjs",
     "pretest": "node scripts/check-test-deps.mjs",
     "test": "node --test tests/*.test.js",
     "lint": "node scripts/check-syntax.mjs && node tests/node_modules/eslint/bin/eslint.js .",

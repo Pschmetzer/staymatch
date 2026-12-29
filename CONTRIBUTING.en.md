@@ -137,7 +137,7 @@ No framework, no runtime dependencies, no server, no build step for users. Devel
 | `shared/` | **Single source** for shared code: `core.js` (categories, types, distance, text normalisation, Overpass/Nominatim queries, decoding rows, detecting neighbourhoods, constants, domains), `i18n.js` (translation engine `t(key, vars)`; the German and English texts are in `extension/strings.js`) and `glossary.js` (terms of listings, multilingual). |
 | `web/` | Static web app (Vercel uploads only this folder). `scoring.js` = neighbourhood scoring; neighbourhood finder in `app.js`. It has its own translation file `web/i18n.js`. |
 | `extension/` | Chrome extension (MV3, loadable unpacked). Content scripts and their order: `extension/manifest.json`. |
-| `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (city data), `build-city-pages.mjs` (city pages DE/EN, overviews, sitemap), `build-web.mjs` (minified `dist/`), `build-feed.mjs` (Atom feed), `dev-server.mjs`, ZIP build, deploy. |
+| `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (city data), `build-city-pages.mjs` (city pages DE/EN, overviews, sitemap), `build-web.mjs` (minified `dist/`), `build-feed.mjs` (Atom feed), `dev-server.mjs`, `vor-push.mjs` (`npm run vor-push`, checks before pushing), ZIP build, deploy. |
 | `tests/` | `node --test tests/*.test.js` |
 
 Rules:
