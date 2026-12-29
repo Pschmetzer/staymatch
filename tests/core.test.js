@@ -67,7 +67,7 @@ test('Runde-5-Presets: Gewichte für jede Kategorie, aus Text erkannt', () => {
 // Eingefroren: so sieht die Abfrage aus (bei neuen Kategorien bewusst anpassen, dann Städte neu vorladen)
 test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () => {
   const b = '41.3170,2.0770,41.4580,2.2280';
-  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,"diet:vegan","diet:vegetarian",smoking,lgbtq,wikidata,religion,bells,aeroway,ref,admin_level,"name:de","name:en",fee,stars,website;true;"|")][timeout:90];(
+  const old = `[out:csv(::lat,::lon,place,name,amenity,leisure,tourism,historic,natural,railway,public_transport,shop,highway,playground,opening_hours,wheelchair,dog,"diet:vegan","diet:vegetarian",smoking,lgbtq,wikidata,religion,bells,aeroway,ref,admin_level,"name:de","name:en",fee,stars,website;true;"\t")][timeout:90];(
     nwr["place"~"^(suburb|neighbourhood|quarter|borough|square)$"](${b});
     relation["boundary"="administrative"]["admin_level"~"^(9|10)$"](${b});
     nwr["amenity"~"^(bar|pub|biergarten|cafe|restaurant|fast_food|marketplace|theatre|cinema|arts_centre|music_venue|casino|nightclub|pharmacy|atm|place_of_worship|library|university)$"](${b});
@@ -75,7 +75,7 @@ test('Overpass-Abfrage aus CATEGORIES ist gleich der eingefrorenen Abfrage', () 
     nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hostel|apartment|guest_house|hotel)$"](${b});
     nwr["historic"~"^(monument|castle|memorial|ruins|palace)$"](${b});
     nwr["natural"="beach"](${b});
-    node["railway"~"^(station|subway_entrance|tram_stop)$"](${b});
+    node["railway"~"^(station|subway_entrance|tram_stop|halt|funicular)$"](${b});
     node["public_transport"="station"](${b});
     nwr["shop"~"^(mall|department_store|jewelry|fashion|boutique|supermarket|bakery|laundry)$"](${b});
     nwr["highway"="pedestrian"](${b});

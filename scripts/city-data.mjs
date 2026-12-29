@@ -111,6 +111,26 @@ export function applyAreasExtra(fields, rows, extras, center) {
   return { rows: out, stats };
 }
 
+// Overpass liefert denselben Ort oft als Knoten und als Fläche: Zeilen mit gleichem Namen und gleichen Tags im Umkreis von
+// MERGE_NEAR werden eine (die erste bleibt, „hat Wikidata“ wandert mit). Unbenannte Zeilen bleiben. Nur beim Abruf, damit
+// --reprocess vorhandene Dateien und ihre Wertung nicht verändert; ältere Dateien sind nach dem nächsten Datenlauf bereinigt.
+const MERGE_NEAR = 30;
+export function mergeDuplicates(fields, rows) {
+  const iN = fields.indexOf('name'), iW = fields.indexOf('wikidata');
+  const seen = new Map(), out = [];
+  for (const r of rows) {
+    const name = String(r[iN] || '').replace(/\s+/g, ' ').trim();
+    if (!name) { out.push(r); continue; }
+    const key = JSON.stringify([name, ...r.filter((_, i) => i > 1 && i !== iN && i !== iW)]);
+    const same = seen.get(key) || seen.set(key, []).get(key);
+    const at = { lat: +r[0], lon: +r[1] };
+    const i = same.find(j => C.distM(at, { lat: +out[j][0], lon: +out[j][1] }) < MERGE_NEAR);
+    if (i === undefined) { same.push(out.length); out.push(r.slice()); }
+    else if (iW >= 0 && r[iW]) out[i][iW] = r[iW];
+  }
+  return { rows: out, merged: rows.length - out.length };
+}
+
 // ---- Verwaltungsgrenze (R5-153): die Box um Paris oder Barcelona enthält auch Umland und Meer. ----
 // Welche Städte danach gefiltert werden, steht in scripts/boundaries.json (Stadt → Wikidata-Nummer).
 export const BOUNDARY_MARGIN = 1000; // Orte so weit jenseits der Grenze zählen für die Viertel am Rand noch mit (Umkreis 800 m)
@@ -363,12 +383,10 @@ export function centreFor(bbox, hit) {
   return [lat, lon];
 }
 
-// Overpass-Abfrage mit Tabulator statt „|“ als Trenner: Namen mit „|“ gehen so nicht mehr verloren.
-// Gleiche Abfrage wie shared/core.js (overpassQuery), nur der Trenner ist ausgetauscht.
+// Overpass-Abfrage mit Tabulator als Trenner (Namen mit „|“ bleiben ganz). Seit shared/core.js liefert C.overpassQuery schon den Tabulator,
+// daher nur noch die Abfrage aus dem Kern (der Trenner wird dort gesetzt, nicht mehr hier ersetzt).
 export function overpassQueryTab(bbox) {
-  const q = C.overpassQuery(bbox);
-  if (!q.includes(';true;"|")')) throw new Error('overpassQuery: Trenner „|“ nicht gefunden, Abfrage geändert?');
-  return q.replace(';true;"|")', ';true;"\t")');
+  return C.overpassQuery(bbox);
 }
 
 // Gegenstück zu parseOverpassCsv (core.js) für tabulatorgetrennte Antworten. Zeilen mit falscher Spaltenzahl werden gezählt.

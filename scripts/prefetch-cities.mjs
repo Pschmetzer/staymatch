@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants as zc } from 'node:zlib';
-import { buildCity, serializeKeepingStamp, summary, queryHash, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS, mappersQuery, countMappers, boundaryQuery, boundarySegments, insideBoundary } from './city-data.mjs';
+import { buildCity, serializeKeepingStamp, summary, queryHash, mergeDuplicates, overpassQueryTab, parseOverpassTsv, MIN_ROWS, MIN_SHARE, NAME_WARN, LICENSE, ATTRIBUTION, expand, enrichQuery, applyEnrichment, fameIds, sitelinkCounts, EXTRA_COLUMNS, mappersQuery, countMappers, boundaryQuery, boundarySegments, insideBoundary } from './city-data.mjs';
 import { applySlopes, loadElevation } from './slope.mjs';
 
 // gemeinsamer Kern (gleiche Abfrage, gleiche Felder, gleiche Ortsauswahl wie die Web-App)
@@ -89,7 +89,7 @@ async function overpass(bbox) {
   for (let round = 0; round < 2; round++) for (const url of SERVERS) {
     try {
       const t0 = Date.now();
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(overpassQueryTab(bbox)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(C.overpassQuery(bbox)), headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
       const t = await r.text();
       if (r.ok && t.startsWith('@lat')) return { text: t, source: new URL(url).host, ms: Date.now() - t0 };
       last = new Error(`${url}: ${r.status}`);
@@ -238,7 +238,8 @@ async function main(args) {
           ? { name: old.city, lat: old.center[0], lon: old.center[1], bbox: old.bbox }
           : await geocode(key).then(async g => { await sleep(1500); return g; });
         const res = await overpass(geo.bbox);
-        const { rows, dropped } = parseOverpassTsv(res.text);
+        const parsed = parseOverpassTsv(res.text), dropped = parsed.dropped;
+        const rows = mergeDuplicates(FIELDS, parsed.rows).rows; // Ortsdubletten (gleicher Name, nahe beieinander) je Abruf einmal
         if (dropped) console.warn(`  ${dropped} Zeilen mit falscher Spaltenzahl (z. B. Tabulator im Namen) verworfen`);
         // Neue Städte reduziert aufbauen (Budget); vorhandene behalten ihr Format, damit sich ihre Wertung nicht ändert
         const reduced = old ? old.reduced : (NO_REDUCE ? null : ['unnamedGarden']);

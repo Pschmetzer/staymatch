@@ -787,12 +787,31 @@ function keepAwake() {
 
 // Schritt-Meldung für die Statuszeile; der kurze Titel steht in der Ladeanzeige
 const stepMsg = (n, title, slow) => t('Schritt {n} von 3: {txt}', { n, txt: slow ? t('{txt}, kann bis zu 2 Minuten dauern', { txt: title }) : title });
+// Vorab-Daten, die älter sind, bekommen einen Hinweis mit Angebot zum Live-Laden (R6-199)
+const PRE_OLD = 120 * 864e5;
+// Hinweis über den Ergebnissen: andere Stadt im Feld, älterer Rückfallstand oder alte Vorab-Daten
+function renderStale() {
+  const box = $('stale'), L = state.lastData, other = !!L && cityId($('city').value) !== L.input;
+  const age = L && !L.staleNote && L.oldSince ? t('Diese Daten sind vom {date} und damit über 4 Monate alt.', { date: new Date(L.oldSince).toLocaleDateString(LOC) }) : '';
+  const pseudo = L && L.areas.some(a => a.pseudo) ? t('OpenStreetMap kennt hier keine Viertel. Wir vergleichen stattdessen Gegenden rund um bekannte Orte.') : '';
+  const text = !L ? '' : other ? t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: L.geo.name })
+    : [pseudo, L.staleNote || age].filter(Boolean).join(' ');
+  box.hidden = !text;
+  if (box.dataset.text === text) return; // Live-Region: nur bei neuem Inhalt ansagen, Fokus auf dem Knopf bleibt
+  box.dataset.text = text; box.textContent = text;
+  if (age && !other) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'link'; b.textContent = t('Jetzt live laden');
+    b.onclick = () => run(null, false, null, true);
+    box.append(' ', b);
+  }
+}
 // 1. Daten laden. null: mehrere Orte gefunden, die Person wählt erst.
-async function loadData(city, pick, signal, ready) {
+async function loadData(city, pick, signal, ready, live) {
   // 1) vorab geladene Stadt (sofort, ohne Anfrage an OpenStreetMap-Server)
   let geo, rows = null, at = Date.now(), staleNote = '', cacheKey = null, moved;
   if (ready && !indexData) indexData = await loadIndex().catch(() => null); // sonst bekäme eine Vorab-Stadt nach dem Neuladen einen anderen Speicherschlüssel
-  const pre = ready || (pick ? null : await prefetched(city, signal));
+  const pre = ready || (pick || live ? null : await prefetched(city, signal));
   let meta = null;
   if (pre) { geo = pre.geo; rows = pre.rows; at = pre.at || at; meta = pre.meta; cacheKey = pre.key || null; }
   // 2) sonst: Ort suchen (bei mehreren gleich wichtigen Treffern nachfragen) und Daten holen (Tageszwischenspeicher im Browser)
@@ -832,28 +851,23 @@ async function loadData(city, pick, signal, ready) {
       else staleNote = t('Die Server sind gerade nicht erreichbar. Wir zeigen gespeicherte Daten vom {date}.', { date: new Date(at).toLocaleDateString(LOC) });
     }
   }
-  return { geo, rows, at, meta, staleNote, snapshot: (!!pre && !cacheKey) || !!moved, cacheKey };
+  return { geo, rows, at, meta, staleNote, snapshot: (!!pre && !cacheKey) || !!moved, cacheKey, oldSince: pre && Date.now() - at > PRE_OLD ? at : 0 };
 }
 // 2. Bewerten: Viertel und Orte aus den Zeilen bauen und als lastData merken (compute() rechnet die Wertung).
-function prepareData(city, { geo, rows, at, meta, staleNote, snapshot }, ready) {
+function prepareData(city, { geo, rows, at, meta, staleNote, snapshot, oldSince }, ready) {
   const { areas, grid, pois, extras, beaches } = SM.buildData(rows, geo); // dieselben Orte als Punkt und Gebäude, Bahnhofseingänge: nur einmal zählen
   if (!areas.length) throw noRetry(t('Keine Viertel in OpenStreetMap gefunden – andere Stadt versuchen.'));
   // Speicherschlüssel je Stadt, nicht je Eingabe (R6-208): Datei der Vorab-Stadt, sonst gefundener Ortsname mit Lage („Paris, Texas“ bleibt getrennt)
   const q = indexData && cityFile(indexData, city) ? cityId(city) : `${normCity(geo.name)}@${(+geo.lat).toFixed(1)},${(+geo.lon).toFixed(1)}`;
-  setState({ lastData: { areas, grid, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot } });
+  setState({ lastData: { areas, grid, pois, extras, beaches, geo, label: city, q, input: cityId(city), qOld: normCity(city), at, meta, staleNote, snapshot, oldSince } });
   // nach dem Neuladen (geschah schon bei der Suche) und beim Live-Rückfall einer Vorab-Stadt bleibt Gespeichertes unangetastet
   state.lastData.keepStored = !!ready || (!state.lastData.snapshot && !!(indexData && cityFile(indexData, city)));
   if (!staleNote) migrateKeys(state.lastData); // älterer Rückfallstand darf gespeicherte Favoriten und Stimmen nicht umschreiben
 }
 // 3. Anzeigen: Hinweise setzen, rechnen lassen, zur Liste springen.
 async function showData(signal, city, ready, cacheKey) {
-  const { geo, staleNote } = state.lastData;
   setState({ cmp: [], lastView: null, shown: 8 }); renderMap.key = null;
-  // Hat sich die Stadt im Feld während der Suche geändert, bleibt der Hinweis „Ergebnisse gehören zur alten Stadt“
-  const staleNow = cityId($('city').value) !== state.lastData.input;
-  $('stale').hidden = !staleNow;
-  if (staleNow) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: geo.name });
-  else if (staleNote) { $('stale').hidden = false; $('stale').textContent = staleNote; }
+  renderStale(); // Hinweise: andere Stadt im Feld („Ergebnisse gehören zur alten Stadt“), älterer Rückfallstand, alte Vorab-Daten
   await resolveAnchor(true, signal);
   if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
   await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
@@ -875,7 +889,7 @@ function markCity(bad) {
   c.setAttribute('aria-invalid', String(bad)); bad ? c.setAttribute('aria-describedby', 'errMsg') : c.removeAttribute('aria-describedby');
   if (bad) { if ($('formBody').classList.contains('collapsed')) $('formToggle').click(); c.focus(); }
 }
-async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischenspeicher (nach dem Neuladen), ohne neue Abfrage
+async function run(pick, auto, ready, live) { // ready: letzter Stand aus dem Zwischenspeicher (nach dem Neuladen), ohne neue Abfrage; live: Vorab-Daten auslassen („Jetzt live laden“)
   if ($('go').disabled) return; // läuft schon (z. B. Enter während der Suche)
   const city = $('city').value.trim();
   $('retry').hidden = true; $('choices').hidden = true; $('choices').innerHTML = '';
@@ -888,7 +902,7 @@ async function run(pick, auto, ready) { // ready: letzter Stand aus dem Zwischen
   setBusy(true, stepMsg(1, t('Suche Stadt')), t('Suche Stadt'));
   // Alte Ergebnisse bleiben stehen, bis neue da sind (bei einem Fehler gehen sie nicht verloren)
   try {
-    const loaded = await loadData(city, pick, signal, ready);
+    const loaded = await loadData(city, pick, signal, ready, live);
     if (!loaded) return;
     setBusy.set(stepMsg(3, t('Bewerte Viertel')), 3, false, t('Bewerte Viertel'));
     prepareData(city, loaded, ready);
@@ -1241,7 +1255,7 @@ function renderWhatIf(byTotal, all, ppl, r) { // all: auch die per Veto ausgesch
 
 function airbnbFor(a, o = {}) {
   const { ppl, geo, r, stay } = state.lastView || { ppl: people, geo: { name: $('city').value.trim() }, r: radius(), stay: stayNow() }, b = stay.budget, n = o.adults || SM.heads(ppl), price = searchNight(b.perNight && b.perNight * n / SM.heads(ppl)), g = o.adults ? {} : stay;
-  const link = { lang: LANG, cc: SM.cityCountry(state.lastData && state.lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: o.name ?? (a.grid ? '' : a.name), city: geo.name, checkin: o.checkin || $('checkin').value, checkout: o.checkout || $('checkout').value, flexMonth: $('flexOn').checked && !o.checkin ? $('flexMonth').value : '', flexNights: stayN, adults: n,
+  const link = { lang: LANG, cc: SM.cityCountry(state.lastData && state.lastData.qOld || geo.name), lat: a.lat, lon: a.lon, name: o.name ?? (a.pseudo || a.grid ? '' : a.name), city: geo.name, checkin: o.checkin || $('checkin').value, checkout: o.checkout || $('checkout').value, flexMonth: $('flexOn').checked && !o.checkin ? $('flexMonth').value : '', flexNights: stayN, adults: n,
     children: g.k, infants: g.y, pets: o.adults ? 0 : pets(), minBedrooms: $('beds').checked ? (o.adults ? Math.ceil(n / 2) : bedroomsFor(n, g.k)) : 0, priceMaxNight: price, priceMinNight: luxMinNight(price, wishes), currency: $('currency').value, wholeOnly: wishes.includes('whole'), superhost: wishes.includes('trusted'), wifi: wishes.includes('wifi'), radius: r, ...o };
   return SM.airbnbUrl(window.SMApp?.linkOpts ? window.SMApp.linkOpts(link) : link); // app-stay.js ergänzt Sofortbuchung u. a.
 }
@@ -1698,11 +1712,7 @@ $('restart').onclick = () => {
 // Stadt im Feld geändert, Ergebnisse gehören aber zur alten Stadt
 $('city').addEventListener('input', () => {
   $('choices').hidden = true; saveForm(); markCity(false);
-  const stale = state.lastData && cityId($('city').value) !== state.lastData.input;
-  const note = !stale && state.lastData && state.lastData.staleNote; // Hinweis zum älteren Stand bleibt, solange die Ergebnisse passen
-  $('stale').hidden = !stale && !note;
-  if (stale) $('stale').textContent = t('Die Ergebnisse unten gehören zu „{city}“. Mit „Passende Viertel finden“ suchst du die neue Stadt.', { city: state.lastData.geo.name });
-  else if (note) $('stale').textContent = note;
+  renderStale();
 });
 // Deeplink von der Startseite: ?c=Lissabon&i=2026-05-01&o=2026-05-05&n=2&t=party,chill&w=luxury
 {
