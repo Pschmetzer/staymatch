@@ -26,7 +26,7 @@ const set = (w, id, v) => { $(w, id).value = v; $(w, id).dispatchEvent(new w.Eve
 const check = (w, el, on = true) => { el.checked = on; el.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const titles = w => [...w.document.querySelectorAll('#results h3')].map(h => h.textContent);
 const buttons = w => [...w.document.querySelectorAll('#emptyActions button')];
-const count = w => +/^(\d+) Viertel/.exec($(w, 'status').textContent)[1];
+const count = w => +/(?:^|von )(\d+) Viertel/.exec($(w, 'status').textContent)[1];
 
 test('R6-263: Hotels werden erst beim Einschalten abgefragt; Fehler lassen sich wiederholen', dom, async () => {
   let fail = true; const asked = [];
@@ -70,7 +70,7 @@ test('R6-265/266: leere Liste bietet Knöpfe; „Vetos lösen“ fokussiert den 
   for (const l of ['Vetos von Tom lösen', 'Umkreis 1,2 km', 'Zentrumsfilter aufheben', 'Bahn-Filter aufheben', 'Restaurant-Filter aufheben', 'Alle Vetos entfernen']) assert.ok(labels.includes(l), l);
   assert.ok(!labels.includes('Vetos von Lena lösen'));
   buttons(w)[0].click();
-  assert.match(w.document.activeElement.getAttribute('aria-label'), /^Grenze .+ für Tom: nie$/);
+  assert.match(w.document.activeElement.getAttribute('aria-label'), /^Grenze .+ für Tom: nie( \(ab \d+\))?$/); // Zusatz: Schwelle, ab der „nie“ greift
   buttons(w).find(b => b.textContent === 'Alle Vetos entfernen').click();
   await until(() => titles(w).length);
   assert.equal($(w, 'emptyActions'), null);
@@ -114,6 +114,9 @@ test('R6-271: vier Viertel nebeneinander, das fünfte verdrängt das älteste', 
   pick(4);
   assert.deepEqual([...w.document.querySelectorAll('.cmp-table thead th')].map(x => x.textContent), names.slice(1, 5));
   assert.equal(w.document.querySelector('#area-0 input[data-k]').checked, false);
+  // R7-219: die Meldung überlebt die neue Vergleichs-Meldung und steht auch sichtbar über der Tabelle
+  assert.ok($(w, 'cmpMsg').textContent.includes(`${names[0]} aus dem Vergleich genommen.`), $(w, 'cmpMsg').textContent);
+  assert.equal(w.document.querySelector('#compare .hint').textContent, `${names[0]} aus dem Vergleich genommen.`);
   assert.equal(w.document.querySelector('.cmp-scroll').getAttribute('tabindex'), '0');
 });
 

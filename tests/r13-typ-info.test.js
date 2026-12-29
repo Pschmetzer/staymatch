@@ -11,7 +11,7 @@ const SM = require(path.join(web, 'core.js'));
 test('Chrome-Tipp steht nicht unter den Ladetipps und erscheint nur mit Ergebnissen', () => {
   const tips = /<ul id="ldTips"[^>]*>([\s\S]*?)<\/ul>/.exec(html)[1];
   assert.ok(!/Chrome/.test(tips));
-  assert.match(app, /const extCheck = \(\) => \{\s*if \(document\.documentElement\.dataset\.staymatchExtension\) \{\s*if \(!lastView\) return;/);
+  assert.match(app, /const extCheck = \(\) => \{\s*if \(document\.documentElement\.dataset\.staymatchExtension\) \{\s*if \(!state\.lastView\) return;/);
 });
 
 test('Jeder Typ hat eine Kurzbeschreibung (auch „Ruhig“) und ein Gewichte-Fenster', () => {

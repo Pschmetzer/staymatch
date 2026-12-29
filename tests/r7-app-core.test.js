@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../web/core.js');
-const { bootApp: boot, search, hasDom } = require('./helpers/app-dom.js');
+const { bootApp: boot, search, until, hasDom } = require('./helpers/app-dom.js');
 
 // Fenster am Ende schließen: offene Staffel-Timer der Overpass-Abfrage (20/40 s) halten den Testlauf sonst auf
 const wins = [];
@@ -15,7 +15,7 @@ const HIT = [{ lat: '50', lon: '10', boundingbox: ['49.95', '50.05', '9.95', '10
 
 // Zeile in FIELDS-Reihenfolge; Werte werden wie bei Overpass bei Komma/Anführungszeichen in "…" gesetzt
 const q = v => /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-function row(lat, lon, tags) { return C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : q(tags[f] || '')).join('|'); }
+function row(lat, lon, tags) { return C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : q(tags[f] || '')).join('\t'); }
 function cityRows({ transit = 0 } = {}) {
   const r = [];
   const areas = [['Nordviertel', 50.01, 10], ['Südviertel', 49.99, 10], ['Ostviertel', 50, 10.015]];
@@ -34,7 +34,7 @@ function cityRows({ transit = 0 } = {}) {
   r.push(row(50.0102, 10.0001, { amenity: 'bar', name: 'Bar, Café' }));
   r.push(row(50.0103, 10.0001, { place: 'locality', name: 'Flur' })); // Flur ohne Kategorie: weder Viertel noch Ort
   for (let i = 0; i < transit; i++) r.push(row(49.96 + i * 0.0012, 9.96 + i * 0.0012, { railway: 'tram_stop', name: `Halt ${i}` }));
-  return '@lat|@lon|' + C.FIELDS.slice(2).join('|') + '\n' + r.join('\n') + '\n';
+  return '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t') + '\n' + r.join('\n') + '\n';
 }
 // Netz: Nominatim liefert einen Treffer, Overpass die CSV oben
 const live = (csv, extra) => async (u, opt, local) => {
@@ -47,7 +47,7 @@ const isOverpass = u => C.OVERPASS_SERVERS.includes(u);
 test('Nominatim: App fragt über C.nominatimUrl mit 5 Treffern (für die Auswahl bei Mehrdeutigkeit)', dom, async () => {
   const w = bootApp({ fetch: live(cityRows()) });
   await search(w, CITY);
-  assert.ok(w.requests.includes(C.nominatimUrl(CITY, null, 5)), w.requests.join('\n'));
+  assert.ok(w.requests.includes(C.nominatimUrl(CITY, 'de', 5)), w.requests.join('\n'));
   assert.ok(w.SMApp.data(), 'Ergebnis geladen');
 });
 
@@ -71,7 +71,9 @@ test('Overpass live: C.parseOverpassCsv entfernt CSV-Anführungszeichen, auch im
   const key = Object.keys(w.localStorage).find(k => k.startsWith('sm_osm4_'));
   const cached = JSON.parse(w.localStorage.getItem(key));
   assert.deepEqual(cached.fields, C.FIELDS);
-  assert.ok(cached.rows.some(r => r[C.FIELDS.indexOf('name')] === 'Bar, Café'));
+  const rows = cached.text.split('\uE001').map(l => l.split('\uE000'));
+  assert.ok(rows.some(r => r[C.FIELDS.indexOf('name')] === 'Bar, Café'));
+  assert.ok(!cached.text.includes('\uE000\uE001') && !cached.rows, 'R7-165: Text ohne leere Spalten am Zeilenende');
 });
 
 test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfrage', dom, async () => {
@@ -87,10 +89,22 @@ test('Tageszwischenspeicher: Zeilen über C.rowsToTags, keine neue Overpass-Abfr
   assert.ok(pois.every(p => Object.values(p.tags).every(v => v !== '')), 'leere Zellen fallen weg');
 });
 
+test('Tageszwischenspeicher: Einträge im alten Format (rows) bleiben lesbar', dom, async () => {
+  const w1 = bootApp({ fetch: live(cityRows()) });
+  await search(w1, CITY);
+  const key = Object.keys(w1.localStorage).find(k => k.startsWith('sm_osm4_'));
+  const { t, n, fields, text } = JSON.parse(w1.localStorage.getItem(key));
+  const rows = text.split('\uE001').map(l => l.split('\uE000'));
+  const w = bootApp({ storage: { [key]: { t, n, fields, rows } }, fetch: live('kaputt') });
+  await search(w, CITY);
+  assert.ok(!w.requests.some(isOverpass), 'kein Overpass-Aufruf');
+  assert.equal(w.SMApp.data().areas.length, 3);
+});
+
 // Vorab-Datei mit eigenem Zentrum (Feld center) bzw. ohne → Mitte der Box
-function prefetchHandler(center) {
-  const csv = cityRows().trim().split('\n').slice(1).map(l => l.split('|').map(x => x.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')));
-  const file = { v: 1, t: Date.now(), city: 'Zentrumstadt', center, bbox: [49.95, 9.95, 50.05, 10.05], fields: C.FIELDS, rows: csv };
+function prefetchHandler(center, t = Date.now()) {
+  const csv = cityRows().trim().split('\n').slice(1).map(l => l.split('\t').map(x => x.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')));
+  const file = { v: 1, t, city: 'Zentrumstadt', center, bbox: [49.95, 9.95, 50.05, 10.05], fields: C.FIELDS, rows: csv };
   return async u => {
     if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
     if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => file };
@@ -118,6 +132,57 @@ test('Umkreis: Auswahl der Person gilt, C.autoRadius (Stadtseiten) überstimmt s
   const { pois } = w.SMApp.data();
   assert.equal(C.autoRadius(pois), 800, 'autoRadius der Stadtseiten = App-Standard, nicht die Auswahl der Person');
   assert.equal(w.SMApp.view().r, 500);
+});
+
+test('R6-199: über 120 Tage alte Vorab-Daten: Hinweis mit Knopf, der live nachlädt', dom, async () => {
+  const pre = prefetchHandler(null, Date.now() - 130 * 864e5);
+  const w = bootApp({ fetch: live(cityRows(), pre) });
+  await search(w, CITY.replace('Testhausen', 'Zentrumstadt'));
+  const box = w.document.getElementById('stale');
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /über 4 Monate alt/);
+  box.querySelector('button').click();
+  for (let i = 0; i < 100 && !box.hidden; i++) await new Promise(r => setTimeout(r, 20));
+  assert.ok(w.requests.some(isOverpass), 'live geladen');
+  assert.equal(box.hidden, true);
+});
+
+test('R6-199: frische Vorab-Daten ohne Hinweis', dom, async () => {
+  const w = bootApp({ fetch: prefetchHandler(null) });
+  await search(w, 'Zentrumstadt');
+  assert.equal(w.document.getElementById('stale').hidden, true);
+});
+
+test('R6-201: Ort ohne Viertel-Knoten: Gegenden rund um bekannte Orte statt Fehler', dom, async () => {
+  const csv = cityRows().split('\n').filter(l => !l.includes('\tsuburb\t')).join('\n'); // je Gegend über 10 Orte
+  const w = bootApp({ fetch: live(csv) });
+  await search(w, CITY);
+  const { areas } = w.SMApp.data();
+  assert.ok(areas.length >= 2 && areas.every(a => a.pseudo && a.name.startsWith('Rund um ')), Array.from(areas, a => a.name).join());
+  assert.match(w.document.getElementById('stale').textContent, /keine Viertel/);
+  const link = w.document.querySelector('#results a[href*="airbnb"]');
+  assert.ok(link && !link.href.includes('Rund%20um'), 'Airbnb-Suche nur mit der Stadt');
+});
+
+test('R7-426: Vorab-Datei mit unbekannter Version → live laden, gespeicherte Favoriten bleiben, auch nach dem Neuladen', dom, async () => {
+  // eins fehlt im Live-Ergebnis, zwei gleichnamige würden beim Umschreiben zu einem verschmelzen
+  const favs = ['Altviertel@50.0300', 'Nordviertel@50.0100', 'Nordviertel@50.0110'];
+  const fetch = live(cityRows(), async u => {
+    if (u === '/data/index.json') return { ok: true, status: 200, json: async () => ({ zentrumstadt: 'zentrumstadt.json' }) };
+    if (u === '/data/zentrumstadt.json') return { ok: true, status: 200, json: async () => ({ v: C.FILE_VERSION + 1, fields: C.FIELDS }) };
+  });
+  const stored = w => JSON.parse(w.localStorage.getItem('sm_fav'));
+  const w = bootApp({ storage: { sm_fav: JSON.stringify({ zentrumstadt: favs }) }, fetch });
+  await search(w, 'Zentrumstadt');
+  assert.ok(w.requests.some(isOverpass), 'live geladen');
+  assert.deepEqual(stored(w), { zentrumstadt: favs });
+
+  const storage = Object.fromEntries(Object.keys(w.localStorage).map(k => [k, w.localStorage.getItem(k)]));
+  const w2 = bootApp({ storage, fetch });
+  await until(() => w2.SMApp.view());
+  assert.ok(!w2.requests.some(isOverpass), 'aus dem Zwischenspeicher');
+  assert.equal(w2.SMApp.data().q, 'zentrumstadt');
+  assert.deepEqual(stored(w2), { zentrumstadt: favs });
 });
 
 test('Ladeanzeige: empfangene Datenmenge statt geschätzter Restzeit [dc-task:0970369475]', dom, async () => {

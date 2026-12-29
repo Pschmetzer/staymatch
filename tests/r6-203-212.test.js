@@ -60,14 +60,14 @@ const dom = { skip: !hasDom && 'jsdom fehlt (npm ci --prefix tests)' };
 // Ort ohne Vorab-Datei: Nominatim und Overpass aus dem Test
 function fakeOsm() {
   const C = globalThis.StayMatchCore;
-  const row = o => C.FIELDS.map(f => o[f] ?? '').join('|');
+  const row = o => C.FIELDS.map(f => o[f] ?? '').join('\t');
   const rows = [];
   for (const [i, name] of ['Alfa', 'Beta'].entries()) {
     const lat = 37.39 + i * 0.02, lon = -5.99;
     rows.push(row({ lat, lon, place: 'suburb', name }));
     for (let j = 0; j < 15; j++) rows.push(row({ lat: lat + j * 0.0002, lon, name: `M${i}-${j}`, tourism: 'museum' }));
   }
-  const csv = ['@lat|@lon', ...rows].join('\n');
+  const csv = ['@lat\t@lon', ...rows].join('\n');
   return async u => {
     if (u.includes('nominatim')) { const hit = [{ lat: '37.39', lon: '-5.99', display_name: 'Sevilla, España', boundingbox: ['37.3', '37.5', '-6.1', '-5.9'], importance: 0.7 }]; return { ok: true, status: 200, json: async () => hit, text: async () => JSON.stringify(hit) }; }
     if (u.includes('interpreter')) return { ok: true, status: 200, text: async () => csv };

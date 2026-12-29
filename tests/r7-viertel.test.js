@@ -26,6 +26,14 @@ test('Jede Vorab-Stadt liefert für jeden Typ allein mindestens 5 Viertel (Shopp
   }
 });
 
+test('Preislage in Vorab-Städten: Barri Gòtic ist €€€, Sant Andreu am Rand € (R7-240)', () => {
+  const d = load('barcelona.json'), { areas, pois } = SM.buildData(d.rows);
+  SM.scoreAreas(areas, pois, 800); SM.annotateCentre(areas, d.geo);
+  const tier = name => areas.find(a => a.name === name)?.tier;
+  assert.equal(tier('el Gòtic'), 3);
+  assert.equal(tier('Sant Andreu'), 1);
+});
+
 test('eligibleAreas: Kategorie ohne Daten in der Stadt entscheidet nicht mit und wird gemeldet', () => {
   const mk = (n, shop) => Array.from({ length: n }, (_, i) => ({ counts: { party: 5, chill: 5, sights: 5, food: 5, transit: 1, shop: i < shop ? 3 : 0, sport: 0, kids: 0 }, centerDist: 0 }));
   const ppl = withW([{ name: 'x', type: 'shopping' }]);
@@ -136,6 +144,33 @@ test('App startet mit kaputtem localStorage (Vorlagen, Personen, Formular)', dom
   await search(w, 'Wien');
   assert.ok($('results').children.length > 0, $('status').textContent);
   assert.deepEqual(w.errors, []);
+});
+
+test('setState: ändert den gemeinsamen Zustand, unbekannte Schlüssel werfen (R7-242)', dom, () => {
+  const w = bootApp();
+  const view = { ranked: [] };
+  w.SMApp.setState({ lastView: view });
+  assert.equal(w.SMApp.view(), view);
+  assert.throws(() => w.SMApp.setState({ lastVeiw: null }), /Unbekannter Zustand: lastVeiw/);
+});
+
+test('Gäste und Budget stehen in lastView; Kopfzeile und Airbnb-Links lesen sie von dort (R7-243)', dom, async () => {
+  const w = bootApp(), $ = id => w.document.getElementById(id);
+  await search(w, 'Wien');
+  const href = () => $('results').querySelector('a.btn').href;
+  assert.equal(w.SMApp.view().stay.k, 0);
+  $('budget').value = '4000'; $('kids').value = '3';
+  assert.equal(w.SMApp.view().stay.k, 0, 'tippen allein ändert die Ansicht nicht');
+  $('kids').dispatchEvent(new w.Event('input'));
+  await until(() => w.SMApp.view().stay.k === 3);
+  assert.equal(w.SMApp.view().stay.budget.total, 4000);
+  assert.ok(href().includes('children=3'), href());
+  assert.ok($('resSummary').textContent.includes('3 Kinder'), $('resSummary').textContent);
+  const src = fs.readFileSync(path.join(web, 'app.js'), 'utf8');
+  for (const fn of ['airbnbFor', 'renderHead', 'renderResults']) {
+    const body = src.slice(src.indexOf(`function ${fn}(`)).split('\n}\n')[0];
+    assert.doesNotMatch(body, /\b(guests|budgetNums)\(\)/, fn);
+  }
 });
 
 test('Shopping allein in Wien zeigt Viertel (Städtedaten haben jetzt die Spalte shop)', dom, async () => {
@@ -376,7 +411,7 @@ test('sm_trip nur mit Plugin; Teilen-Link trägt den Kartenzustand und bleibt bi
   await search(w, 'Wien');
   assert.equal(w.localStorage.getItem('sm_trip'), null, 'ohne Plugin keine Namen im Speicher');
   w.document.documentElement.dataset.staymatchExtension = '1';
-  await tick(20);
+  await until(() => w.localStorage.getItem('sm_trip'));
   assert.ok(JSON.parse(w.localStorage.getItem('sm_trip')).areas.length > 0, 'Plugin erkannt: nachgeholt');
   const st = { c: 'Wien', b: 500, bm: 'total', r: '800', mc: '0', k: 0, y: 0, fairness: 0.6, people: [{ name: 'Gast', type: 'chill' }], wishes: [], m: ['party'], mw: 'g' };
   const w2 = bootApp({ url: 'http://localhost/app#t=' + SM.shareEncode(st) });
@@ -417,4 +452,36 @@ test('Teilen-Link: die eigene Gruppe wird vorher als „Vorherige Gruppe“ gesi
   w2.location.hash = '#t=' + SM.shareEncode(st);
   await until(() => w2.document.getElementById('people').querySelector('input').value === 'Gast');
   assert.equal(w2.localStorage.getItem('sm_prevgroup'), null);
+});
+
+test('⚙️ Regler: „Eigene Werte“ erscheint sofort, das Mischtyp-Feld hat die Marke „überschrieben“ (R7-160)', dom, async () => {
+  const w = bootApp({ storage: { sm_people: [{ name: 'Lena', type: 'party', type2: 'chill' }] } });
+  const q = s => w.document.querySelector('#people ' + s);
+  await until(() => q('.tunebtn'));
+  q('.tunebtn').click();
+  assert.equal(q('[data-cust]').hidden, true);
+  const r = q('input[type=range]');
+  r.value = '-5'; r.dispatchEvent(new w.Event('input'));
+  assert.equal(q('[data-cust]').hidden, false); // ohne Neuaufbau; die Marke schaltet app.css daran
+  assert.equal(q('[data-mix]').value, 'chill');
+  assert.match(q('.mix small').textContent, /überschrieben/);
+  assert.match(fs.readFileSync(path.join(web, 'app.css'), 'utf8'), /\[data-cust\]:not\(\[hidden\]\)\) \.mix.*small \{ display:block/);
+});
+
+test('dedupePois: idempotent, und die Anzahl je Kategorie hängt nicht von der Reihenfolge ab (R7-251)', () => {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = xs => xs[Math.floor(rnd() * xs.length)];
+  const count = list => list.reduce((n, p) => (n[p.cat] = (n[p.cat] || 0) + 1, n), {});
+  // Dicht gepackt (ca. 450 × 350 m), damit Ketten knapp unter und über den Grenzen entstehen
+  for (let run = 0; run < 50; run++) {
+    const pois = Array.from({ length: 120 }, () => ({
+      lat: 41.4 + rnd() * 0.004, lon: 2.16 + rnd() * 0.004, cat: pick(['party', 'transit', 'food', 'chill']),
+      name: pick([undefined, 'A', 'B']), tags: pick([{}, { wikidata: 'Q1' }, { leisure: 'garden' }, { leisure: 'park', area: '5000' }]),
+    }));
+    const fresh = () => pois.map(p => ({ ...p, tags: { ...p.tags } })); // dedupePois ergänzt tags der behaltenen Orte
+    const once = SM.dedupePois(fresh());
+    assert.deepEqual(SM.dedupePois(once), once, `Lauf ${run}: idempotent`);
+    const shuffled = fresh().map(p => [rnd(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    for (const order of [fresh().reverse(), shuffled]) assert.deepEqual(count(SM.dedupePois(order)), count(once), `Lauf ${run}: Reihenfolge`);
+  }
 });

@@ -147,6 +147,10 @@ test('Qualität: zählt fehlende Felder', () => {
   assert.deepEqual(q, { n: 3, noPrice: 2, noRating: 1, noBeds: 2, noTitle: 0, noCoords: 0 });
 });
 
+test('R7-123: „Laut Beschreibung“ ist eine Präposition, kein Lärm', () => {
+  assert.deepEqual(H.reviewHints('Laut Beschreibung gibt es einen Balkon.'), []);
+});
+
 test('R6-172: nach mergePool behalten Treffer früherer Seiten image und images', () => {
   const pic = n => `https://a0.muscache.com/im/pictures/${n}.jpg`;
   const L = (id, extra) => ({ id, title: 'T' + id, ...extra });
