@@ -21,3 +21,12 @@ test('highlightGroups: Sehenswürdigkeiten zuerst, Cafés hinter Parks (Wikidata
   const got = S.highlightGroups(a, pois, ['chill', 'sights'], 800).map(([k, l]) => [k, l.map(p => p.name)]);
   assert.deepEqual(got, [['sights', ['Dom']], ['chill', ['Bekanntes Café', 'Park', 'Café nah']]]);
 });
+
+test('R4-920: Restaurants nur bei klarem Essens-Wunsch, nie eine Kategorie, die niemand will', () => {
+  const used = ['party', 'chill', 'sights', 'food', 'transit', 'clubs'];
+  const person = (w) => ({ w });
+  assert.deepEqual(S.highlightCats(['sights'], used, [person(S.PRESETS.foodie.w)]), ['sights', 'food']);
+  assert.deepEqual(S.highlightCats(['sights'], used, [person(S.PRESETS.sights.w)]), ['sights']);
+  assert.deepEqual(S.highlightCats([], used, [person({ party: -1, chill: 1, food: 0.5 })]), ['chill']);
+  assert.ok(S.highlightCats(['party'], used, [person(S.PRESETS.nightowl.w)]).includes('clubs'));
+});
