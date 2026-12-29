@@ -17,7 +17,8 @@
     <content type="html">&lt;h3&gt;Kaffee richtig erkannt (R7-665)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: „Keine Kaffeemaschine“ zählt nicht mehr als Kaffeemaschine.&lt;/li&gt;
-    <content type="html">&lt;h3&gt;Passendes in der Nähe (R4-920)&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Passendes in der Nähe (R4-920)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: „In der Nähe“ nennt Restaurants und Clubs, wenn jemand sie klar will, und keine Kategorie, die niemand will.&lt;/li&gt;
 &lt;/ul&gt;
