@@ -43,5 +43,6 @@
       "SuggestSkills"
     ]
   },
-  "skillListingBudgetFraction": 0.002
+  "skillListingBudgetFraction": 0.002,
+  "promptCacheTtl": "5m"
 }
