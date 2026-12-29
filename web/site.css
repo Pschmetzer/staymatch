@@ -327,18 +327,18 @@ footer a { text-decoration: underline; text-underline-offset: 2px; }
 .intro.mb0 { margin-bottom: 0; }
 .bars.span-all { grid-column: 1 / -1; }
 .sub b.accent-t { color: var(--accent); }
-.road.r1 { left: -10%; top: 40%; width: 130%; height: 14px; transform: rotate(-14deg); }
-.road.r2 { left: 55%; top: -10%; width: 12px; height: 130%; transform: rotate(18deg); }
-.road.r3 { left: -10%; top: 76%; width: 80%; height: 9px; transform: rotate(8deg); }
-.dot.p1 { left: 28%; top: 18%; }
-.dot.p2 { left: 39%; top: 23%; }
-.dot.p3 { left: 25%; top: 32%; }
-.dot.p4 { left: 32%; top: 14%; }
-.dot.p5 { left: 43%; top: 30%; }
-.dot.p6 { left: 14%; top: 56%; }
-.dot.p7 { left: 18%; top: 62%; }
-.dot.p8 { left: 24%; top: 70%; }
-.dot.p9 { left: 74%; top: 66%; }
+.road.r1 { inset-inline-start: -10%; top: 40%; width: 130%; height: 14px; transform: rotate(-14deg); }
+.road.r2 { inset-inline-start: 55%; top: -10%; width: 12px; height: 130%; transform: rotate(18deg); }
+.road.r3 { inset-inline-start: -10%; top: 76%; width: 80%; height: 9px; transform: rotate(8deg); }
+.dot.p1 { inset-inline-start: 28%; top: 18%; }
+.dot.p2 { inset-inline-start: 39%; top: 23%; }
+.dot.p3 { inset-inline-start: 25%; top: 32%; }
+.dot.p4 { inset-inline-start: 32%; top: 14%; }
+.dot.p5 { inset-inline-start: 43%; top: 30%; }
+.dot.p6 { inset-inline-start: 14%; top: 56%; }
+.dot.p7 { inset-inline-start: 18%; top: 62%; }
+.dot.p8 { inset-inline-start: 24%; top: 70%; }
+.dot.p9 { inset-inline-start: 74%; top: 66%; }
 
 /* R6-388: schmaler fester Knopf am Handy; die Leiste oben blendet ihren Knopf dort aus */
 .mcta { display: none; }
