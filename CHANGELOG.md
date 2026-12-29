@@ -4,6 +4,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Kaffee richtig erkannt (R7-665)
+- Plugin: „Keine Kaffeemaschine“ zählt nicht mehr als Kaffeemaschine.
 ### Passendes in der Nähe (R4-920)
 - Viertel-Finder: „In der Nähe“ nennt Restaurants und Clubs, wenn jemand sie klar will, und keine Kategorie, die niemand will.
 ### Zeitraum ändern (R4-906)

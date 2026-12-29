@@ -141,7 +141,8 @@
   // ---------- Ausstattung (Wunsch-Merkmale; true nur bei Treffer, sonst unbekannt) ----------
   // „Nicht verfügbar: Rauchmelder“ oder „Kein Rauchmelder“ ist kein Treffer
   const NOT_AVAIL = /(?:nicht verfügbar|nicht vorhanden|unavailable|not included|non disponible|no disponible)\s*:?\s*$/i;
-  const NO_WORD = /(?:kein\w*|ohne|no|sans|sin|senza)\s+(?:(?:exterior|outdoor|indoor|security|zusätzlichen?)\s+)*$/i;
+  // Wortanfang: „no“ am Ende von „Kino“ verneint nichts. Zusammensetzung: „keine Nespresso-Kaffeemaschine“ verneint auch den zweiten Teil.
+  const NO_WORD = /(?<!\p{L})(?:kein\p{L}*|ohne|no|sans|sin|senza)\s+(?:(?:exterior|outdoor|indoor|security|zusätzlichen?)\s+)*(?:[\p{L}\p{N}]+-)*$/iu;
   function present(t, re) {
     const s = S(t);
     const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
@@ -218,7 +219,8 @@
     if (present(t, /(?<![\p{L}\p{N}])A\/?C(?![\p{L}\p{N}])/u)) out.ac = true; // „AC“ nur großgeschrieben, wie in parse.js
     return out;
   }
-  const coffee = t => { const s = S(t); const hit = COFFEE.find(([re]) => re.test(s)); return hit ? tr(hit[1]) : null; };
+  // R7-665: „keine Kaffeemaschine“ ist kein Treffer (present() wie bei der übrigen Ausstattung)
+  const coffee = t => { const hit = COFFEE.find(([re]) => present(t, re)); return hit ? tr(hit[1]) : null; };
   // Küche in drei Stufen
   function kitchenLevel(f, t) {
     if (f.oven && (f.stove || f.dishwasher)) return 'full';

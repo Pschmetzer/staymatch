@@ -56,6 +56,10 @@ test('R7E Ausstattung: „Nicht verfügbar“ zählt nicht, Küche in Stufen, Ka
   assert.equal(f.extinguisher, undefined);
   assert.equal(f.co, true);
   assert.equal(X.coffee('Nespresso-Maschine'), 'Kapselmaschine');
+  for (const t of ['Keine Kaffeemaschine', 'No coffee maker', 'Ohne Nespresso', 'Nicht verfügbar: Kaffeemaschine']) assert.equal(X.coffee(t), null, t);
+  assert.equal(X.coffee('Kein Nespresso, aber French Press'), 'French Press');
+  assert.equal(X.coffee('Keine Nespresso-Kaffeemaschine'), null);
+  assert.equal(X.roomExtras({ desc: 'Das Kino', amen: 'Kaffeemaschine' }).coffee, 'Filterkaffee');
   assert.equal(X.kitchenLevel(X.features('Backofen, Herd, Spülmaschine'), ''), 'full');
   assert.equal(X.kitchenLevel(X.features('Kochnische mit Mikrowelle'), ''), 'basic');
   const x = X.roomExtras({ amen: 'Badewanne\nNicht verfügbar: Rauchmelder\nKinderbett\nStufenloser Zugang\nHaltegriffe\nAußenkamera' });
