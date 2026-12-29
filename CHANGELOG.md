@@ -4,6 +4,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Offline-Karte und Stadtseiten (IDEEN 327, 335, 336)
+- Viertel-Finder: „Offline-Karte speichern“ lädt das Viertel als SVG-Datei mit Stationen, Sehenswürdigkeiten und Lokalen (ohne Straßen).
+- Stadtseiten: neue Rangliste „Beste Viertel für Gruppen“.
+- Stadtseiten: jede Rangliste lässt sich als Text mit Link teilen.
+
 ### Wünsche und Reise-Hinweise (R7-581 bis R7-590)
 - Plugin: Hinweis, wenn die Reise in die Schulferien deines Bundeslandes fällt (Bundesland in den Optionen wählen).
 - Plugin: Bei Familien und ab 5 Nächten zählt die Waschmaschine von selbst als Wunsch.

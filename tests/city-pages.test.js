@@ -25,11 +25,11 @@ test('Stadtseite: Titel, canonical, ODbL-Hinweis, keine Fremdhosts außer OSM-Li
     assert.match(h, /<title>Wo übernachten in .+\? Beste Viertel.+<\/title>/);
     assert.ok(h.includes(`rel="canonical" href="https://staymatch.pro/staedte/${f.replace('.html', '')}"`), f);
     assert.ok(h.includes('OpenStreetMap') && h.includes('ODbL'), f + ' ohne Quellenangabe');
-    const n = (h.match(/<li><b>/g) || []).length; // kleine Städte (Salzburg) haben zu wenig Viertel mit Mindestabstand für volle 5
+    const n = (h.replace(/<section id="gruppen">[\s\S]*?<\/section>/, '').match(/<li><b>/g) || []).length; // kleine Städte (Salzburg) haben zu wenig Viertel mit Mindestabstand für volle 5
     const top = Object.values(rankCity(JSON.parse(fs.readFileSync(path.join(dataDir, f.replace('.html', '.json')), 'utf8'))).top);
     assert.ok(top.every(list => list.length >= 3 && list.length <= 5), f + ': je Reisetyp 3 bis 5 Viertel');
     assert.equal(n, top.reduce((sum, list) => sum + list.length, 0), f + ': Listeneinträge wie in rankCity');
-    assert.ok(![...h.matchAll(/<script[^>]*>/gi)].some(m => !m[0].includes('application/ld+json') && !m[0].includes('src="/theme-legal.js"')), f + ' nur JSON-LD und das eigene Theme-Skript');
+    assert.ok(![...h.matchAll(/<script[^>]*>/gi)].some(m => !m[0].includes('application/ld+json') && !m[0].includes('src="/theme-legal.js"') && !m[0].includes('src="/stadt-share.js"')), f + ' nur JSON-LD, Theme- und Teilen-Skript');
     const hosts = new Set([...h.matchAll(/https?:\/\/([^/"' ]+)/g)].map(m => m[1]));
     // github.com nur als Link zur Vorlage der Stadt-Patenschaft (R7-733)
     for (const m of h.matchAll(/https:\/\/github\.com[^"]*/g)) assert.equal(m[0], 'https://github.com/Pschmetzer/staymatch/issues/new?template=stadt-pate.yml', f);
@@ -74,6 +74,18 @@ test('Stadtseiten und Übersicht: kein Inline-<style>, Regeln stehen in legal.cs
   const pages = ['staedte', 'en/cities'].flatMap((d) => fs.readdirSync(path.join(web, d)).map((f) => `${d}/${f}`)).concat('staedte.html', 'en/cities.html');
   for (const f of pages) assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), /<style|\sstyle=/, f);
   assert.match(fs.readFileSync(path.join(web, 'legal.css'), 'utf8'), /\.stadt \.bars\{/);
+});
+
+test('I-335: Gruppen-Rangliste auf Deutsch und Englisch, absteigend und deckungsgleich mit dem JSON-LD', () => {
+  for (const [f, title] of [['staedte/barcelona.html', 'Beste Viertel in Barcelona für Gruppen'], ['en/cities/barcelona.html', 'Best neighborhoods in Barcelona for groups']]) {
+    const h = fs.readFileSync(path.join(root, 'web', f), 'utf8');
+    const sec = h.match(/<section id="gruppen">([\s\S]*?)<\/section>/)[1];
+    assert.ok(sec.includes(`<h2>${title}</h2>`) && h.includes('href="#gruppen"'), f);
+    const rows = [...sec.matchAll(/<li><b>(.*?)<\/b> <span class="pts">(\d+) /g)];
+    assert.ok(rows.length >= 3 && rows.every((r, i) => !i || +rows[i - 1][2] >= +r[2]), f);
+    const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(n => n.name === title);
+    assert.equal(ld.itemListElement.length, rows.length, f);
+  }
 });
 
 test('Stadt-Patenschaft: Einladung ohne Eintrag, Name (maskiert) mit Eintrag, nur bekannte Städte (R7-733)', async () => {
