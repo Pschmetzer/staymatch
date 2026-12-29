@@ -17,7 +17,8 @@
     <content type="html">&lt;h3&gt;Passendes in der Nähe (R4-920)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: „In der Nähe“ nennt Restaurants und Clubs, wenn jemand sie klar will, und keine Kategorie, die niemand will.&lt;/li&gt;
-    <content type="html">&lt;h3&gt;Zeitraum ändern (R4-906)&lt;/h3&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Zeitraum ändern (R4-906)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: Ein anderer Zeitraum wertet die Viertel neu, wenn sich dadurch die Gewichte ändern.&lt;/li&gt;
 &lt;/ul&gt;
