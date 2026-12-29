@@ -32,6 +32,7 @@
     "build:web": "node scripts/build-web.mjs",
     "check:build": "node scripts/build-web.mjs --check",
     "feed": "node scripts/build-feed.mjs",
+    "neu": "node scripts/sync-core.mjs && node scripts/build-city-pages.mjs && node scripts/build-feed.mjs && node scripts/build-twins.mjs && node scripts/build-app-en.mjs",
     "check:vendor": "node .github/scripts/check-vendor.mjs",
     "check:zip": "node .github/scripts/check-zip.mjs",
     "check:store": "npm run build --silent && npm run check:zip && node .github/scripts/check-domains.mjs --store web/staymatch-plugin.zip",
