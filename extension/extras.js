@@ -218,7 +218,8 @@
     if (present(t, /(?<![\p{L}\p{N}])A\/?C(?![\p{L}\p{N}])/u)) out.ac = true; // „AC“ nur großgeschrieben, wie in parse.js
     return out;
   }
-  const coffee = t => { const s = S(t); const hit = COFFEE.find(([re]) => re.test(s)); return hit ? tr(hit[1]) : null; };
+  // R7-665: „keine Kaffeemaschine“ ist kein Treffer (present() wie bei der übrigen Ausstattung)
+  const coffee = t => { const hit = COFFEE.find(([re]) => present(t, re)); return hit ? tr(hit[1]) : null; };
   // Küche in drei Stufen
   function kitchenLevel(f, t) {
     if (f.oven && (f.stove || f.dishwasher)) return 'full';

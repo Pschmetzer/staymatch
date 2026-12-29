@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionssc
 
 ## [Unveröffentlicht] - 2026-12-26
 
+### Kaffee richtig erkannt (R7-665)
+- Plugin: „Keine Kaffeemaschine“ zählt nicht mehr als Kaffeemaschine.
+
 ### Offline-Karte und Stadtseiten (IDEEN 327, 335, 336)
 - Viertel-Finder: „Offline-Karte speichern“ lädt das Viertel als SVG-Datei mit Stationen, Sehenswürdigkeiten und Lokalen (ohne Straßen).
 - Stadtseiten: neue Rangliste „Beste Viertel für Gruppen“.
