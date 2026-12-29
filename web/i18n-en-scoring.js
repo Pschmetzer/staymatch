@@ -31,7 +31,6 @@
     'Ankunft mit Gepäck': 'Arrival with luggage',
     '{d} zum Ankerpunkt{mi}, mit Gepäck ≈ {m} Min. zu Fuß (grobe Schätzung)': '{d}{mi} to the anchor point, ≈ {m} min on foot with luggage (rough estimate)',
     'Person': 'Person',
-    'Rund um {name}': 'Around {name}',
     'Person {n}': 'Person {n}',
     'sehr gut': 'very good',
     'gut': 'good',
