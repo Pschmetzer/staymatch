@@ -17,6 +17,9 @@
     <content type="html">&lt;h3&gt;Kaffee richtig erkannt (R7-665)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Plugin: „Keine Kaffeemaschine“ zählt nicht mehr als Kaffeemaschine.&lt;/li&gt;
+    <content type="html">&lt;h3&gt;Zeitraum ändern (R4-906)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Ein anderer Zeitraum wertet die Viertel neu, wenn sich dadurch die Gewichte ändern.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Offline-Karte und Stadtseiten (IDEEN 327, 335, 336)&lt;/h3&gt;
 &lt;ul&gt;
