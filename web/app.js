@@ -458,7 +458,7 @@ function updateBudget() {
 function refreshLinks() {
   updateBudget(); saveForm(); updateDates();
   if (!state.lastView) return;
-  if (SM.seasonChanged($, FLEX, state.lastData)) return compute(); // anderer Reisemonat
+  if (SM.seasonChanged($, FLEX, state.lastData) || stayKey() !== state.stayKey) return compute(); // anderer Reisemonat oder andere Gewichte
   state.lastView.stay = stayNow();
   saveTrip(state.lastData.geo, state.lastView.byTotal, state.lastView.ppl); renderHead();
   wishes.includes('luxury') ? renderResults() : refreshHrefs(); // R6-317: die Budget-Passung auf den Karten folgt dem Budget
@@ -1105,6 +1105,8 @@ function compute() {
     .then(() => { if (token === computeToken && data === state.lastData) computeRest(r); })
     .catch((e) => { console.error(e); showAlert(t('Die Neuberechnung ist fehlgeschlagen. Die Liste unten kann veraltet sein. Seite neu laden oder die Suche erneut starten.')); });
 }
+// R4-906: Nächtezahl und Wochentage ändern die Gewichte; refreshLinks() erkennt daran, ob neu gewertet werden muss
+const stayKey = () => JSON.stringify(riding().map(p => SM.stayWeights(p, SM.weightsOf(p), budgetNums().n, tripStart())));
 function computeRest(r) {
   const { areas, pois, geo } = state.lastData;
   showAlert('');
@@ -1117,6 +1119,7 @@ function computeRest(r) {
   const ppl = riding().map(p => { const w = hush(SM.stayWeights(p, SM.weightsOf(p), budgetNums().n, tripStart())); return { ...p, stay: budgetNums().n, name: p.name.trim() || t('Person {n}', { n: people.indexOf(p) + 1 }), hill: wishes.includes('stairs'), w: taste ? T.withTaste(w, taste) : w }; }); // Kurztrip/lange Reise passt Gewichte leicht an
   for (const a of areas) { a.group = SM.groupScore(a.norm, ppl, fairness); a.vetoes = SM.vetoes(a.norm, ppl, a.counts, a.nearest, r); }
   // Viertel ohne nennenswerte Infrastruktur ausblenden, auch ohne die Orte, die die Gruppe sucht. Viertel mit Veto und zu weit vom Zentrum ebenso.
+  state.stayKey = stayKey();
   const eligible = SM.eligibleAreas(areas, ppl, (+$('maxcenter').value || 0) * 1000), { relevant, empty } = eligible;
   // Harte Filter (R6-264): ohne Bahn im Messbereich fällt ein Viertel beim Bahn-Filter weg
   const maxT = +$('maxtransit').value, minF = +$('minfood').value;

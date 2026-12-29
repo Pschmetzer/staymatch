@@ -14,7 +14,11 @@
     <id>tag:staymatch.pro,2026:changelog:unveroeffentlicht-11</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <link rel="alternate" type="text/html" href="https://github.com/Pschmetzer/staymatch/blob/main/CHANGELOG.md"/>
-    <content type="html">&lt;h3&gt;Offline-Karte und Stadtseiten (IDEEN 327, 335, 336)&lt;/h3&gt;
+    <content type="html">&lt;h3&gt;Zeitraum ändern (R4-906)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Viertel-Finder: Ein anderer Zeitraum wertet die Viertel neu, wenn sich dadurch die Gewichte ändern.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Offline-Karte und Stadtseiten (IDEEN 327, 335, 336)&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;Viertel-Finder: „Offline-Karte speichern“ lädt das Viertel als SVG-Datei mit Stationen, Sehenswürdigkeiten und Lokalen (ohne Straßen).&lt;/li&gt;
 &lt;li&gt;Stadtseiten: neue Rangliste „Beste Viertel für Gruppen“.&lt;/li&gt;
