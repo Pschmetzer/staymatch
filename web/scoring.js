@@ -1361,6 +1361,14 @@
     const aria = escapeHtml(t('Profil des Viertels: {list}', { list: CORE_CATS.map(k => `${cl(k)} ${txt(k)}`).join(', ') }));
     return `<svg class="radar" viewbox="0 0 260 172" role="img" aria-label="${aria}"><path class="grid" d="${[0.5, 1].map(ring).join('')}${CORE_CATS.map((k, i) => `M130 88L${pt(i, 1)}`).join('')}"></path><path class="area" d="${ring(val)}"></path>${labels}</svg>`;
   }
+  // R4-920: „In der Nähe“ nur, was jemand in der Gruppe sucht. Essen mögen fast alle etwas; Restaurants zeigen wir erst bei klarem Wunsch.
+  const HL_FOOD = 0.7;
+  function highlightCats(relevant, usedCats, ppl) {
+    const wants = (k, min) => ppl.some(p => (p.w[k] || 0) >= min);
+    const base = relevant.length ? relevant : usedCats.filter(k => k !== 'transit' && k !== 'food' && k !== 'car' && ppl.some(p => p.w[k] > 0));
+    const extra = [['food', HL_FOOD], ['clubs', 0.3]].filter(([k, min]) => usedCats.includes(k) && !base.includes(k) && wants(k, min)).map(([k]) => k);
+    return [...base, ...extra];
+  }
   // v: Ansicht (ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant, byTotal); o: { url, key, fav, cmp, sortMode }
   const typeIcon = p => root.StayMatch.isQuiet(p) ? '🤫' : p.custom ? '⚙️' : PRESETS[p.type]?.label.split(' ')[0] || '';
   const byScore = (a, ppl) => ppl.map((p, j) => ({ p, j, s: a.group.scores[j] })).sort((x, y) => x.s - y.s);
@@ -1368,7 +1376,7 @@
     const { ranked, pois, ppl, r, pool, stats, medCentre, awards, minDist, relevant } = v, solo = ppl.length === 1;
     const best = v.byTotal[0] ? v.byTotal[0].group.total : 0;
     const usedCats = Object.keys(CATEGORIES).filter(k => !skipped(a.norm, k) && ppl.some(p => p.w[k]));
-    const hlCats = relevant.length ? relevant : usedCats.filter(k => k !== 'transit' && k !== 'food');
+    const hlCats = highlightCats(relevant, usedCats, ppl);
     const groups = highlightGroups(a, pois, hlCats, r);
     // Chips nicht nur über Farbe: Symbol dazu. Anklicken zeigt, woraus der Wert besteht. Allein: Aufschlüsselung direkt.
     // IDEEN 672: unzufriedenste Person zuerst (wie die Gründe darunter), davor das Typ-Emoji. data-p bleibt die Stelle in der Gruppe.
@@ -1485,7 +1493,7 @@
     });
   }
 
-  root.StayMatch = { placeFilter, otherSearches, otherSearchesHtml, initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, areaAlt, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
+  root.StayMatch = { highlightCats, placeFilter, otherSearches, otherSearchesHtml, initialsOf, typeIcon, byScore, persona, missReasons, missAdjust, CURRENCIES, curCode, sleepSens, setVisited, minPlaces, withPlaces, refFloor, personColor, AVATARS, personBadge, shortName, downside, strengths, escapeHtml, LABELS, cardHtml, budgetSplit, typeSummary, suggestCity, overpassFetch, overpassWait, parseOverpassStatus, placeKey, sameArea, failure, errorKind, tripOf, tripExpired, shareEncode, shareDecode, shareLink, shareRead, eligibleAreas, cityKeys, cityCountry, airbnbHost, fromFile, buildData, gridAreas, gridNote, gap, convertBudget, dedupePois, annotateCentre, annotateBonus, annotateSea, seenPrice, isBudget, isFamily, cityPriceIndex, isSecretTip, median, quantile, remapKeys, cityStats, budgetFit, quietWish, shownShare, compareFacts, verdict, summary, highlightGroups, breakdown, whatIfWithout, awards, sortAreas, parseGroup, groupText, areaSlug, hashAnchor, placeName, areaAlt, cleanWeights, weightsOf, cleanPerson, cleanFairness, vetoes, thinData, thinMin, thinShare, lowScore, compareAreas, placeChoices, isDestination, isRegion, VETO_LIMIT, vetoLimit, weakness, pickDiverse, CATEGORIES, PRESETS, categoriesOf, distM, scoreAreas, personScore, groupScore, combine, rankOrder, byFair, setMode, getMode, cleanMode, heads, share, BIG_GROUP, nights, airbnbUrl };
   // ---- Runde 7: Zusatzfunktionen des Viertel-Finders (reine Rechnung; Anzeige in app-extra.js) ----
   const KEYS = Object.keys(CATEGORIES);
   const wOf = p => p.w || weightsOf(p);
