@@ -58,6 +58,16 @@ test('areas-extra.json: gültig, Ergänzungen liegen in den Daten innerhalb der 
   }
 });
 
+// D11: Wiener Vorstädte und Siedlungen stehen nicht mehr als eigene Viertel in der Liste
+test('wien: historische Mikro-Viertel sind weg, Bezirke und gebräuchliche Grätzel bleiben', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const d = D.expand(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'wien.json'), 'utf8')));
+  const have = new Set(d.rows.filter(r => r[2] && r[3]).map(r => r[3]));
+  for (const n of ['Hungelbrunn', 'Laurenzergrund', 'Strozzigrund', 'Schottenfeld', 'Karl-Wrba-Hof']) assert.ok(!have.has(n), n);
+  for (const n of ['Innere Stadt', 'Neubau', 'Leopoldstadt', 'Spittelberg', 'Karmeliterviertel', 'Naschmarkt']) assert.ok(have.has(n), n);
+  assert.ok(d.fields.includes('slope'), 'Hangneigung bleibt erhalten');
+});
+
 test('Rom (R8-D12, R8-D13): keine Vororte über 6 km, alle 22 Rioni vorhanden', () => {
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'web', 'data', 'rom.json'), 'utf8'));
   const centre = { lat: d.center[0], lon: d.center[1] };

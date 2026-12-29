@@ -1,4 +1,4 @@
-// StayMatch – gemeinsamer Kern für Web-App, Plugin und Skripte.
+// GENERIERT aus shared/core.js – nicht bearbeiten! Änderungen in shared/core.js, dann: node scripts/sync-core.mjs | StayMatch – gemeinsamer Kern für Web-App, Plugin und Skripte.
 // NUR HIER bearbeiten, danach `node scripts/sync-core.mjs` (kopiert nach web/ und extension/).
 // Das Plugin bekommt nur, was es braucht: Blöcke zwischen @web-only-start und @web-only-end fehlen in extension/core.js.
 // Klassisches Skript (MV3-Content-Scripts können keine ES-Module): setzt globalThis.StayMatchCore,
@@ -25,7 +25,7 @@
     // Laute Clubs getrennt von Bars (R6-281). Neue Kategorien nur HINTEN anhängen: Teilen-Links speichern eigene Regler der Reihe nach
     clubs: { label: 'Clubszene', short: 'Clubs', icon: '🪩', tags: [['amenity', 'nightclub']] },
     // Versorgung für Selbstkocher und Familien (R6-282)
-    daily: { label: 'Alltag', short: 'Versorgung', icon: '🛒', tags: [['shop', 'supermarket'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
+    daily: { label: 'Alltag', short: 'Versorgung', icon: '🛒', tags: [['shop', 'supermarket'], ['shop', 'convenience'], ['shop', 'kiosk'], ['shop', 'bakery'], ['amenity', 'pharmacy']] },
     // Etappen-Viertel für Roadtrips (R7-626): Autobahn-Anschlussstellen und Parkhäuser; gewertet nach dem Weg zur nächsten Auffahrt
     car: { label: 'Auto', short: 'Auffahrten/Parkhäuser', icon: '🚗', tags: [['highway', 'motorway_junction'], ['amenity', 'parking']] },
   };

@@ -75,7 +75,7 @@ Legende:
 8. **D8** [BUG] Budapest: Lakótelep-Siedlungen als Viertel. Datei:Zeile —. [x] Namen mit „lakótelep“, „lakópark“ und „lakókert“ zählen nicht mehr als Viertel (neu: `match` in scripts/areas-extra.json). Status: PR [dc-task:1581814617]
 9. **D9** [BUG] Budapest: „Pest“ als ganze Ostseite. Datei:Zeile —. [x] Status: PR #296 (mit D7 erledigt: „Pest“ und „Buda“ sind kein Viertel mehr). [dc-task:1589569077]
 10. **D10** [BUG] Amsterdam: Gebäudenamen als Viertel (Verdi, Gershwin, Mahler u. a.). Datei:Zeile —. [x] Zuidas-Gebäudenamen (Verdi, Gershwin, Mahler u. a.) und Studentenwohnanlagen zählen nicht mehr als Viertel. Status: PR [dc-task:0286514478]
-11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. in Arbeit (PR folgt)
+11. **D11** [BUG] Wien: historische Mikro-Viertel. Datei:Zeile —. [x] Vorstädte, Siedlungen und Höfe zählen nicht mehr als Viertel (`drop` in `areas-extra.json`, 226 → 92 Viertelzeilen), gebräuchliche Grätzel bleiben. Status: PR [dc-task:3934259721]
 12. **D12** [BUG] Rom: 149 Viertel inklusive Vororte. Datei:Zeile —. [x] Vororte über 6 km zählen nicht mehr (`maxKm` in `areas-extra.json`, 145 → 70 Viertelnamen). Status: PR [dc-task:1738343392]
 13. **D13** [BUG] Rom: Rioni-Ebene fehlt. Datei:Zeile —. [x] schon erledigt: alle 22 Rioni stehen in `web/data/rom.json` (Test `r10-areas-extra`). [dc-task:2596102428]
 14. **D14** [BUG] Amsterdam: 10.146 von 10.222 Gärten sind unbenannt. Datei:Zeile —. [x] Amsterdam ohne unbenannte Gärten (`reduce` in `areas-extra.json`, 18064 → 7918 Zeilen). Status: PR [dc-task:0121245057]
