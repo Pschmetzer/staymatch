@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
+## [Unveröffentlicht] - 2026-12-29
+
+### Frist auch im Wunsch-Link (IDEEN 792)
+- Viertel-Finder: Die Entscheidungs-Frist steht jetzt auch im Wunsch-Link; wer ihn öffnet, sieht den Countdown.
+
 ## [Unveröffentlicht] - 2026-12-26
 
 ### Kaffee richtig erkannt (R7-665)

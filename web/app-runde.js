@@ -123,15 +123,18 @@
 
   // Joker aus dem Link warten, bis die Gruppe und die Stadt geladen sind
   let waiting = [];
-  function takeLink() {
-    if (!root.location.hash.startsWith('#t=')) return;
-    const x = api.readExtra(root.location.hash);
+  // Teilen-Link (#t=) und Wunsch-Link (#p=); den Wunsch-Link räumt gruppe.js aus der Adresse und reicht ihn hierher
+  function takeLink(hash) {
+    if (!/^#[tp]=/.test(hash)) return;
+    const x = api.readExtra(hash);
     if (x.date) A.store.set('sm_deadline', { d: x.date, c: null });
-    waiting = x.jokers;
+    if (hash.startsWith('#t=')) waiting = x.jokers;
     show();
   }
-  root.addEventListener('hashchange', takeLink);
-  takeLink();
+  R.wishExtra = () => api.linkExtra(current(), []);
+  R.readWish = takeLink;
+  root.addEventListener('hashchange', () => takeLink(root.location.hash));
+  takeLink(root.SMWishHash || root.location.hash);
   R.onRender(() => {
     const s = read();
     if (s && s.c == null && A.view()) A.store.set('sm_deadline', { d: s.d, c: A.cityId($('city').value) });

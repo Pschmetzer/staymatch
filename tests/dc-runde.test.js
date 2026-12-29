@@ -66,6 +66,35 @@ test('Frist: steht im Teilen-Link, wer ihn öffnet, sieht den Countdown und die 
   guest.close();
 });
 
+// gruppe.js vor app-runde.js, wie in app.html
+const bootWish = (opt = {}) => {
+  const w = H.bootApp({ storage: { sm_people: TWO }, ...opt });
+  for (const f of ['gruppe.js', 'app-runde.js']) w.eval(fs.readFileSync(path.join(H.web, f), 'utf8') + `\n//# sourceURL=${f}`);
+  return w;
+};
+
+test('Frist: steht auch im Wunsch-Link, wer ihn öffnet, sieht den Countdown', { skip }, async () => {
+  const w = bootWish(), $ = id => w.document.getElementById(id);
+  const day = new w.Date(w.Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+  $('dlDate').value = day;
+  $('dlDate').onchange();
+  await $('grpCopy').onclick();
+  const url = $('grpUrl').value;
+  assert.match(url, new RegExp(`#p=[\\w-]+&f=${day}$`));
+  w.close();
+
+  // beim Laden (gruppe.js läuft vor app-runde.js) und bei einem später geöffneten Link
+  const guest = bootWish({ storage: {}, url: 'http://localhost/app' + url.slice(url.indexOf('#')) });
+  const later = bootWish({ storage: {} });
+  later.location.hash = url.slice(url.indexOf('#'));
+  for (const g of [guest, later]) {
+    await H.until(() => /noch [45] Tage/.test(g.document.getElementById('dlBanner').textContent));
+    assert.equal(g.location.hash, '');
+    assert.deepEqual(g.errors, []);
+    g.close();
+  }
+});
+
 test('Frist: kaputter Anhang wird ignoriert, abgelaufene Frist wird gesagt', () => {
   const w = boot({ storage: { sm_people: TWO, sm_deadline: { d: '2001-01-05', c: null } } });
   const api = w.SMRunde.api;
