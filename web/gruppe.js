@@ -136,7 +136,7 @@
   fillWho(); grp.addEventListener('toggle', fillWho); grp.addEventListener('focusin', fillWho);
 
   $('grpCopy').onclick = async () => {
-    const p = A.people()[+who.value] || A.people()[0], url = location.origin + location.pathname + '#p=' + encodePerson(p);
+    const p = A.people()[+who.value] || A.people()[0], url = location.origin + location.pathname + '#p=' + encodePerson(p) + (root.SMRunde?.wishExtra?.() || ''); // Frist (IDEEN 792, app-runde.js)
     const box = $('grpUrl'); box.hidden = false; box.value = url;
     try { await navigator.clipboard.writeText(url); msg.textContent = '✅ ' + t('Link von {name} kopiert. Schick ihn an die Person, die die Gruppe zusammenführt.', { name: p.name }); }
     catch { box.select(); msg.textContent = t('Kopieren nicht möglich. Kopiere den Link aus dem Feld.'); }
@@ -159,6 +159,7 @@
   function fromHash() { // geöffneter Wunsch-Link: Person übernehmen, Fragment danach entfernen (sonst käme sie bei jedem Neuladen wieder)
     if (!/^#p=/.test(location.hash)) return;
     const toks = tokensFrom(location.hash);
+    if (root.SMRunde?.readWish) root.SMRunde.readWish(location.hash); else root.SMWishHash = location.hash; // app-runde.js lädt später
     history.replaceState(null, '', location.pathname + location.search);
     grp.open = true;
     importTokens(toks);
