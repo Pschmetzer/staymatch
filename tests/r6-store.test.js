@@ -45,3 +45,16 @@ test('--store: zu langer Name, zu lange Beschreibung und falsche Icons werden ge
   assert.match(r.stderr, /Icon 128×128 fehlt/);
   assert.doesNotMatch(r.stderr, /\(de\)/);
 });
+
+test('--store: STORE.md nennt genau die festen Datenschutz-URLs (R6-479)', t => {
+  const dir = tmpDir(t);
+  fs.cpSync(path.join(root, 'extension'), path.join(dir, 'extension'), { recursive: true });
+  const doc = fs.readFileSync(path.join(root, 'STORE.md'), 'utf8');
+  const check = text => {
+    fs.writeFileSync(path.join(dir, 'STORE.md'), text);
+    return spawnSync('node', [script, '--store', 'extension'], { cwd: dir, encoding: 'utf8' }).stderr;
+  };
+  assert.doesNotMatch(check(doc), /STORE\.md/);
+  assert.match(check(doc.replace('https://staymatch.pro/datenschutz\n', 'https://staymatch.pro/datenschutz (falls live)\n')), /STORE\.md: „Datenschutz-URL“/);
+  assert.match(check(doc.replace(/^\*\*Privacy policy URL:.*\n/m, '')), /„Privacy policy URL“.*fehlt/);
+});

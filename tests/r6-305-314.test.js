@@ -81,7 +81,7 @@ test('R6-307: Karte baut Schichten nur bei geänderter Rangliste oder Karten-Opt
 });
 
 test('R6-308: Gesamtwert hat eine Rückfallfarbe und bleibt beim Drucken und im Kontrastmodus sichtbar', () => {
-  const css = read('app.html');
+  const css = read('app.css'); // CSS liegt seit R6-234 in app.css
   assert.match(css, /\.score \{[^}]*color:var\(--accent\)/);
   assert.match(css, /@supports[^\n]*\.score \{[^}]*color:transparent/);
   assert.match(css, /@media print \{ \.result \.score \{[^}]*color:#000/);
@@ -89,7 +89,7 @@ test('R6-308: Gesamtwert hat eine Rückfallfarbe und bleibt beim Drucken und im 
 });
 
 test('R6-309: Städte-Chips scrollen am Handy waagrecht und bleiben 44 px hoch', () => {
-  const rule = /@media \(max-width:900px\) \{ \.cities \{[^}]*\} \.cities button \{[^}]*\}/.exec(read('app.html'))[0];
+  const rule = /@media \(max-width:900px\) \{ \.cities \{[^}]*\} \.cities button \{[^}]*\}/.exec(read('app.css'))[0];
   for (const want of ['flex-wrap:nowrap', 'overflow-x:auto', 'white-space:nowrap', 'min-height:44px']) assert.ok(rule.includes(want), want);
 });
 
@@ -100,7 +100,7 @@ test('R6-310: jede ID, die app.js mit $() sucht, gibt es in app.html und en/app.
   for (const m of js.matchAll(/\[((?:'[\w-]+',?\s*)+)\]\.forEach\(id =>/g)) for (const [, id] of m[1].matchAll(/'([\w-]+)'/g)) used.add(id); // ['kids', …].forEach(id => $(id))
   assert.ok(used.size > 60, `nur ${used.size} IDs gefunden, Suchmuster veraltet?`);
   // Erst zur Laufzeit erzeugt: die Stelle muss es noch geben
-  const dynamic = ['cmpClose', 'linkFavs', 'nameSuggest', 'shareFallback'];
+  const dynamic = ['cmpClose', 'emptyActions', 'linkFavs', 'nameSuggest', 'shareFallback'];
   for (const id of dynamic) assert.match(made, new RegExp(`id="${id}"|\\.id = '${id}'`), `${id} wird nirgends erzeugt`);
   for (const m of js.matchAll(/\$\('([\w-]+-)' \+/g)) assert.ok(made.includes(`id="${m[1]}\${`), `${m[1]}… wird nirgends erzeugt`); // area-0, bd-0
   for (const page of ['app.html', 'en/app.html']) {
@@ -114,7 +114,9 @@ test('R6-311: LABELS, POI_COLORS und Übersetzungen decken alle CATEGORIES ab', 
   const { CATEGORIES } = require('../web/core.js');
   const keys = src => [...src.matchAll(/(?:^|[{,]\s*)(\w+):/g)].map(m => m[1]);
   const table = (file, name) => keys(new RegExp(`const ${name} = (\\{.*\\});`).exec(read(file))[1].replace(/'[^']*'/g, "''"));
-  for (const [file, name] of [['scoring.js', 'LABEL_TXT'], ['app.js', 'POI_COLORS'], ['app.js', 'CAT_T']]) {
+  // R6-242: Namen und Symbole stehen nur in core.js (keine Listen LABEL_TXT und CAT_T mehr)
+  for (const [k, c] of Object.entries(CATEGORIES)) assert.ok(c.label && c.short && c.icon, k);
+  for (const [file, name] of [['map-layers.js', 'POI_COLORS']]) {
     const have = table(file, name);
     assert.deepEqual(Object.keys(CATEGORIES).filter(k => !have.includes(k)), [], `${name} in ${file}`);
   }
@@ -175,4 +177,19 @@ test('R6-314: am Handy zieht ein Finger nicht die Karte, die Legende nennt zwei 
     assert.equal(calls.map.dragging, !mobile);
     assert.equal(/Mit zwei Fingern bewegen/.test(w.document.getElementById('mapLegend').textContent), mobile);
   }
+});
+
+test('R7-207: nach dem Theme-Wechsel zeichnet die Karte in den neuen Farben', { skip: !hasDom }, async () => {
+  let calls;
+  const w = bootApp({ beforeScripts: x => { calls = fakeLeaflet(x); } });
+  const root = w.document.documentElement;
+  let accent = '#d70466';
+  w.getComputedStyle = () => ({ getPropertyValue: n => (n === '--accent' ? accent : '') }); // jsdom löst keine CSS-Variablen auf
+  await search(w, 'Salzburg');
+  await until(() => calls.groups > 0);
+  const n = calls.groups;
+  accent = '#ee6074'; root.dataset.theme = 'dark';
+  await tick(20);
+  assert.ok(calls.groups > n, 'neu gezeichnet');
+  assert.deepEqual(w.errors, []);
 });

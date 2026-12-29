@@ -4,10 +4,18 @@ updates:
     directory: /
     schedule: { interval: monthly }
     commit-message: { prefix: "CI" }
+    labels: [dependencies]
+    open-pull-requests-limit: 5
+    # Alle Actions in einem PR je Monat statt eines PRs je Action
+    groups:
+      actions:
+        patterns: ["*"]
     # Neue Versionen erst nach 7 Tagen vorschlagen (Schutz vor kurz danach zurückgezogenen oder kompromittierten Releases)
     cooldown: { default-days: 7 }
   - package-ecosystem: npm
     directory: /tests
     schedule: { interval: monthly }
     commit-message: { prefix: "Tests" }
+    labels: [dependencies]
+    open-pull-requests-limit: 5
     cooldown: { default-days: 7 }

@@ -34,10 +34,13 @@ test('rowsToTags: leere Zellen und null fallen weg, Zahlen bleiben', () => {
   assert.deepEqual(C.rowsToTags(['lat', 'lon', 'name', 'wikidata'], [[1.5, 2, '', 1], [3, 4, null, '']]), [{ lat: 1.5, lon: 2, wikidata: 1 }, { lat: 3, lon: 4 }]);
 });
 
+// Zeile mit so vielen Spalten wie die Abfrage (Tabulator-getrennt, wie Overpass liefert)
+const row = (...v) => [...v, ...Array(C.FIELDS.length - v.length).fill('')].join('\t');
+
 test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen bleibt, falsche Spaltenzahl wird gezählt', () => {
   const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
-  const ok = ['41.9', '12.5', '', 'Bar A', 'bar', '', '', '', '', '', '', '', '', '', '', '', ''].join('\t');
-  const bad = ['41.9', '12.5', '', 'Bar\tB', 'bar', '', '', '', '', '', '', '', '', '', '', '', ''].join('\t');
+  const ok = row('41.9', '12.5', '', 'Bar A', 'bar');
+  const bad = row('41.9', '12.5', '', 'Bar\tB', 'bar'); // Tabulator im Namen: eine Spalte zu viel
   const r = C.parseOverpassCsv([head, ok, bad, ''].join('\n'));
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0][3], 'Bar A');
@@ -56,7 +59,7 @@ test('nominatimUrl: limit einstellbar, Standard 1', () => {
 
 test('parseOverpassCsv: CSV-Anführungszeichen von Overpass werden entfernt', () => {
   const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
-  const q = ['41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe', '', '', '', '', '', '', '', '', '', '', '', ''].join('\t');
+  const q = row('41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe');
   assert.equal(C.parseOverpassCsv(head + '\n' + q).rows[0][3], 'Café "De Amstel"');
   assert.equal(C.unquoteCsv('"Amstelveen, Busstation"'), 'Amstelveen, Busstation');
   assert.equal(C.unquoteCsv('Bar'), 'Bar');
@@ -71,18 +74,18 @@ test('normalizeRows: place nur für Viertel, Namen sauber, Rundung, bbox, wikida
     row({ lat: 41.9, lon: 12.5, place: 'quarter', name: '  Parione   Rione ' }),
     row({ lat: 41.9, lon: 12.5, place: 'islet', name: 'Isola' }), // ohne Kategorie → weg
     row({ lat: 43.0, lon: 12.5, amenity: 'bar', name: 'Weit weg' }), // außerhalb → weg
-    row({ lat: 41.95, lon: 12.45, amenity: 'parking', name: 'Parkhaus' }), // keine Kategorie → weg
+    row({ lat: 41.95, lon: 12.45, amenity: 'bench', name: 'Parkbank' }), // keine Kategorie → weg
     row({ lat: 41.8, lon: 12.39, amenity: 'bar', name: 'Am Rand' }), // innerhalb der Toleranz
   ], bbox);
   const iP = F.indexOf('place'), iN = F.indexOf('name'), iW = F.indexOf('wikidata');
   assert.equal(rows.length, 3);
   const navona = rows.find(r => r[iN] === 'Piazza Navona');
-  assert.equal(navona[iP], '', 'Platz verliert place, bleibt als Sehenswürdigkeit');
+  assert.equal(navona[iP], 'square', 'Platz behält place (R7-720), ist aber kein Viertel');
   assert.equal(navona[iW], 1);
   assert.deepEqual(navona.slice(0, 2), [41.9, 12.5]);
   assert.ok(rows.some(r => r[iN] === 'Parione Rione' && r[iP] === 'quarter'));
   assert.equal(stats.outside, 1);
-  assert.equal(stats.placeCleared, 2);
+  assert.equal(stats.placeCleared, 1);
 });
 
 test('buildCity + serialize: Pflichtfelder, eine Zeile pro Datensatz, wiederholbar', async () => {
@@ -132,7 +135,7 @@ test('Stadtseiten: kein Platz/keine Insel in den Top-5-Listen', async () => {
   for (const f of fs.readdirSync(dataDir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
     const d = (await import('../scripts/city-data.mjs')).expand(JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')));
     const iP = d.fields.indexOf('place'), iN = d.fields.indexOf('name');
-    const areaNames = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP])).map(r => r[iN]));
+    const areaNames = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP])).map(r => r[iN].replace(/([ -])kiez$/, '$1Kiez'))); // R6-374
     for (const list of Object.values(rankCity(d).top)) for (const { a } of list)
       assert.ok(areaNames.has(a.name), `${f}: „${a.name}“ ist kein Viertel laut PLACE_TYPES`);
   }
@@ -162,7 +165,7 @@ test('Stadtseiten: Canonical, hreflang, JSON-LD, og-Tags, CTA mit Stadt, Sprungm
   const html = B.renderPage('berlin.json', d, { cities: [{ slug: 'berlin', name: 'Berlin' }, { slug: 'rom', name: 'Rom' }] });
   assert.match(html, /<title>Wo übernachten in Berlin\?/);
   assert.match(html, /hreflang="de" href="https:\/\/staymatch\.pro\/staedte\/berlin"/);
-  assert.match(html, /property="og:image" content="https:\/\/staymatch\.pro\/media\/staedte\/berlin\.webp"/);
+  assert.match(html, /property="og:image" content="https:\/\/staymatch\.pro\/media\/og\/berlin\.jpg"/);
   assert.match(html, /name="twitter:card"/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const types = ld['@graph'].map(x => x['@type']);
@@ -171,7 +174,7 @@ test('Stadtseiten: Canonical, hreflang, JSON-LD, og-Tags, CTA mit Stadt, Sprungm
   assert.ok((html.match(/href="\/app\?c=Berlin"/g) || []).length >= 3, 'CTA oben, unten und als Leiste');
   assert.match(html, /href="\/staedte\/rom"/);
   assert.ok(!html.includes('href="/staedte/berlin"'), 'keine Selbstverlinkung');
-  assert.match(html, /id="daten"[\s\S]*abgerufen am \d\d\.\d\d\.\d{4}/);
+  assert.match(html, /id="daten"[\s\S]*abgerufen am <time datetime="\d{4}-\d\d-\d\d">\d{1,2}\. \S+ \d{4}<\/time>/);
   assert.match(html, /bis zu|ne_lat=/, 'Airbnb-Link mit Kartenausschnitt');
   assert.ok(!html.includes('Restaurants und Cafés'), 'Text passt zur Kategorie food');
 });
@@ -203,4 +206,17 @@ test('parseOverpassCsv: leere Felder bleiben an ihrer Stelle und fallen erst in 
 
 test('parseOverpassCsv: nur die Kopfzeile oder nichts ergibt keine Zeilen', () => {
   for (const text of ['', '@lat\t@lon', '@lat\t@lon\r\n']) assert.deepEqual(C.parseOverpassCsv(text), { rows: [], dropped: 0 });
+});
+
+test('Gleicher Inhalt behält den alten Zeitstempel, Änderungen und alte Stände nicht (R6-434)', async () => {
+  const D = await import('../scripts/city-data.mjs');
+  const F = ['lat', 'lon', 'name', 'place'];
+  const day = 864e5, now = Date.parse('2026-06-01');
+  const d = { v: D.VERSION, t: now - 10 * day, city: 'X', fields: F, source: 'a', ms: 5, rows: [['1.00000', '2.00000', 'A', 'suburb']].map((r) => [1, 2, r[2], r[3]]) };
+  const oldText = D.serialize(d);
+  const fresh = { ...d, t: now, source: 'b', ms: 9 };
+  assert.equal(D.serializeKeepingStamp(fresh, oldText, now), oldText);
+  assert.equal(D.serializeKeepingStamp({ ...fresh, rows: [[1, 2, 'B', 'suburb']] }, oldText, now), D.serialize({ ...fresh, rows: [[1, 2, 'B', 'suburb']] }));
+  assert.equal(D.serializeKeepingStamp(fresh, oldText, now + D.STAMP_DAYS * day), D.serialize(fresh), 'alter Stand wird neu gestempelt');
+  assert.equal(D.serializeKeepingStamp(fresh, '', now), D.serialize(fresh), 'neue Stadt');
 });
