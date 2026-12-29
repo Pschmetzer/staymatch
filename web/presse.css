@@ -1,0 +1,2 @@
+/* Presse-Seiten (ausgelagert: die CSP erlaubt kein <style>, R8-E1) */
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px}figcaption{font-size:14px;color:var(--muted);margin-top:6px}

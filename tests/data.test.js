@@ -69,7 +69,9 @@ test('Städte-Liste der App hat vorab geladene Daten', () => {
 
 test('Aliase aus scripts/cities.json zeigen alle auf die Datei der Stadt', () => {
   const list = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'cities.json'), 'utf8'));
-  for (const [key, aliases] of Object.entries(list)) {
+  for (const [key, { name, country, aliases }] of Object.entries(list)) {
+    assert.ok(name.de && name.en, `${key}: Anzeigename de/en fehlt`);
+    assert.match(country, /^[A-Z]{2}$/, `${key}: Ländercode fehlt`);
     const fetched = fs.existsSync(path.join(__dirname, '..', 'web', 'data', `${key}.json`)); // vorgemerkte Städte ohne Datei: nur die Form prüfen
     for (const a of aliases) {
       assert.equal(C.normCity(a), a, `Alias „${a}“ ist nicht in normCity-Form`);
@@ -106,6 +108,18 @@ test('sitemap.xml: jede Adresse hat eine Seite, canonical stimmt', () => {
     const html = fs.readFileSync(f, 'utf8');
     const m = /<link rel="canonical" href="([^"]+)"/.exec(html);
     if (m) assert.equal(m[1].replace(/\/$/, ''), u.href.replace(/\/$/, ''), `canonical von ${u.pathname}`);
+  }
+});
+
+// R6-487: Gegenrichtung zum Test oben. Dass jede indexierbare Seite in der Sitemap steht, prüft PR #195 (R6-356).
+test('sitemap.xml: keine noindex-Seite steht drin', () => {
+  const xml = fs.readFileSync(path.join(web, 'sitemap.xml'), 'utf8');
+  const noindex = fs.readdirSync(web, { recursive: true }).map(String).filter(f => f.endsWith('.html'))
+    .filter(f => /<meta name="robots"[^>]*noindex/.test(fs.readFileSync(path.join(web, f), 'utf8')));
+  assert.ok(noindex.length, 'keine noindex-Seite gefunden (404.html sollte eine sein)');
+  for (const f of noindex) {
+    const url = 'https://staymatch.pro/' + f.split(path.sep).join('/').replace(/\.html$/, '').replace(/(^|\/)index$/, '');
+    assert.ok(!xml.includes(`<loc>${url}</loc>`), `${f} ist noindex, steht aber als ${url} in der Sitemap`);
   }
 });
 

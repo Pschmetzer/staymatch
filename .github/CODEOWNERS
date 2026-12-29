@@ -3,3 +3,9 @@
 /.github/workflows/ @Pschmetzer
 /shared/ @Pschmetzer
 /web/data/ @Pschmetzer
+# Rechte der Erweiterung, Content-Security-Policy und Datenschutztexte
+/extension/manifest.json @Pschmetzer
+/web/vercel.json @Pschmetzer
+/PRIVACY.md @Pschmetzer
+/web/datenschutz.html @Pschmetzer
+/web/en/privacy.html @Pschmetzer

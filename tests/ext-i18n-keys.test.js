@@ -6,10 +6,11 @@ const path = require('node:path');
 const I = require('../extension/i18n.js');
 const { GERMAN } = require('./helpers/german-scan.js');
 const EXT = path.join(__dirname, '..', 'extension');
+require('../extension/cards-strings.js'); // eigenes Wörterbuch für cards.html und den Verweis im Popup
 const de = I.DICT.de, en = I.DICT.en;
 const ph = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 // Einträge, die auf Englisch dem Deutschen gleichen dürfen (Eigennamen, Symbole, Kürzel)
-const SAME_OK = /^search\.hotel\.(?:hotel|apart)$|^(popup\.import|rank\.lux\.am\.(sauna|concierge)|extras\.wish\.(monitor\.label|sauna\.(label|ok))|extras\.sub\.checkin)$/; // Lehnwörter, die auf Englisch gleich lauten
+const SAME_OK = /^extras\.land\.|^search\.hotel\.(?:hotel|apart)$|^(popup\.import|popup\.diff\.partner|rank\.lux\.am\.(sauna|concierge)|extras\.wish\.(monitor\.label|sauna\.(label|ok))|extras\.sub\.checkin)$|^cards\.mood\.head$/; // Lehnwörter, die auf Englisch gleich lauten
 
 test('de und en haben genau dieselben Schlüssel und Platzhalter', () => {
   assert.ok(Object.keys(de).length > 100, 'Wörterbuch gefüllt (' + Object.keys(de).length + ')');
@@ -33,7 +34,7 @@ test('Englisch enthält kein Deutsch und ist nicht bloß kopiert', () => {
 
 test('Jeder im Code benutzte Schlüssel existiert (de und en)', () => {
   const used = new Map();
-  for (const f of fs.readdirSync(EXT).filter(f => /\.(js|html)$/.test(f) && f !== 'strings.js' && f !== 'i18n.js')) {
+  for (const f of fs.readdirSync(EXT).filter(f => /\.(js|html)$/.test(f) && f !== 'strings.js' && f !== 'cards-strings.js' && f !== 'i18n.js')) {
     const s = fs.readFileSync(path.join(EXT, f), 'utf8');
     for (const m of s.matchAll(/\bt\(\s*['"`]([\w.\-]+)['"`]/g)) used.set(m[1], f);
     for (const m of s.matchAll(/data-i18n="([\w.\-]+)"/g)) used.set(m[1], f);
@@ -64,7 +65,7 @@ test('Spracherkennung: html lang vor Domain; Domain; UI-Sprache; Rückfall Deuts
 
 test('_locales: de und en mit Name und Kurzbeschreibung (max. 132 Zeichen); Manifest verweist darauf', () => {
   const mf = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-  assert.equal(mf.default_locale, 'de'); assert.equal(mf.name, '__MSG_extName__'); assert.equal(mf.description, '__MSG_extDesc__');
+  assert.equal(mf.default_locale, 'en'); // R6-476: Englisch ist Standard, Deutsch die Übersetzung assert.equal(mf.name, '__MSG_extName__'); assert.equal(mf.description, '__MSG_extDesc__');
   for (const l of ['de', 'en']) {
     const m = JSON.parse(fs.readFileSync(path.join(EXT, '_locales', l, 'messages.json'), 'utf8'));
     assert.ok(m.extName.message.length > 3 && m.extName.message.length <= 75); assert.ok(m.extDesc.message.length > 20 && m.extDesc.message.length <= 132, l);

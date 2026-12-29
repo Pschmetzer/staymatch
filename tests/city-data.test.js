@@ -34,13 +34,13 @@ test('rowsToTags: leere Zellen und null fallen weg, Zahlen bleiben', () => {
   assert.deepEqual(C.rowsToTags(['lat', 'lon', 'name', 'wikidata'], [[1.5, 2, '', 1], [3, 4, null, '']]), [{ lat: 1.5, lon: 2, wikidata: 1 }, { lat: 3, lon: 4 }]);
 });
 
-// Zeile mit so vielen Spalten wie die Abfrage
-const row = (...v) => [...v, ...Array(C.FIELDS.length - v.length).fill('')].join('|');
+// Zeile mit so vielen Spalten wie die Abfrage (Tabulator-getrennt, wie Overpass liefert)
+const row = (...v) => [...v, ...Array(C.FIELDS.length - v.length).fill('')].join('\t');
 
-test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen verwirft die Zeile und wird gezählt', () => {
-  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
+test('parseOverpassCsv: Kopfzeile weg, „|“ im Namen bleibt, falsche Spaltenzahl wird gezählt', () => {
+  const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
   const ok = row('41.9', '12.5', '', 'Bar A', 'bar');
-  const bad = row('41.9', '12.5', '', 'Bar | B', 'bar');
+  const bad = row('41.9', '12.5', '', 'Bar\tB', 'bar'); // Tabulator im Namen: eine Spalte zu viel
   const r = C.parseOverpassCsv([head, ok, bad, ''].join('\n'));
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0][3], 'Bar A');
@@ -58,7 +58,7 @@ test('nominatimUrl: limit einstellbar, Standard 1', () => {
 });
 
 test('parseOverpassCsv: CSV-Anführungszeichen von Overpass werden entfernt', () => {
-  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
+  const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
   const q = row('41.9', '12.5', '', '"Café ""De Amstel"""', 'cafe');
   assert.equal(C.parseOverpassCsv(head + '\n' + q).rows[0][3], 'Café "De Amstel"');
   assert.equal(C.unquoteCsv('"Amstelveen, Busstation"'), 'Amstelveen, Busstation');
@@ -74,7 +74,7 @@ test('normalizeRows: place nur für Viertel, Namen sauber, Rundung, bbox, wikida
     row({ lat: 41.9, lon: 12.5, place: 'quarter', name: '  Parione   Rione ' }),
     row({ lat: 41.9, lon: 12.5, place: 'islet', name: 'Isola' }), // ohne Kategorie → weg
     row({ lat: 43.0, lon: 12.5, amenity: 'bar', name: 'Weit weg' }), // außerhalb → weg
-    row({ lat: 41.95, lon: 12.45, amenity: 'parking', name: 'Parkhaus' }), // keine Kategorie → weg
+    row({ lat: 41.95, lon: 12.45, amenity: 'bench', name: 'Parkbank' }), // keine Kategorie → weg
     row({ lat: 41.8, lon: 12.39, amenity: 'bar', name: 'Am Rand' }), // innerhalb der Toleranz
   ], bbox);
   const iP = F.indexOf('place'), iN = F.indexOf('name'), iW = F.indexOf('wikidata');
@@ -135,7 +135,7 @@ test('Stadtseiten: kein Platz/keine Insel in den Top-5-Listen', async () => {
   for (const f of fs.readdirSync(dataDir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
     const d = (await import('../scripts/city-data.mjs')).expand(JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')));
     const iP = d.fields.indexOf('place'), iN = d.fields.indexOf('name');
-    const areaNames = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP])).map(r => r[iN]));
+    const areaNames = new Set(d.rows.filter(r => C.PLACE_TYPES.includes(r[iP])).map(r => r[iN].replace(/([ -])kiez$/, '$1Kiez'))); // R6-374
     for (const list of Object.values(rankCity(d).top)) for (const { a } of list)
       assert.ok(areaNames.has(a.name), `${f}: „${a.name}“ ist kein Viertel laut PLACE_TYPES`);
   }
@@ -165,7 +165,7 @@ test('Stadtseiten: Canonical, hreflang, JSON-LD, og-Tags, CTA mit Stadt, Sprungm
   const html = B.renderPage('berlin.json', d, { cities: [{ slug: 'berlin', name: 'Berlin' }, { slug: 'rom', name: 'Rom' }] });
   assert.match(html, /<title>Wo übernachten in Berlin\?/);
   assert.match(html, /hreflang="de" href="https:\/\/staymatch\.pro\/staedte\/berlin"/);
-  assert.match(html, /property="og:image" content="https:\/\/staymatch\.pro\/media\/staedte\/berlin\.webp"/);
+  assert.match(html, /property="og:image" content="https:\/\/staymatch\.pro\/media\/og\/berlin\.jpg"/);
   assert.match(html, /name="twitter:card"/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const types = ld['@graph'].map(x => x['@type']);
@@ -174,7 +174,7 @@ test('Stadtseiten: Canonical, hreflang, JSON-LD, og-Tags, CTA mit Stadt, Sprungm
   assert.ok((html.match(/href="\/app\?c=Berlin"/g) || []).length >= 3, 'CTA oben, unten und als Leiste');
   assert.match(html, /href="\/staedte\/rom"/);
   assert.ok(!html.includes('href="/staedte/berlin"'), 'keine Selbstverlinkung');
-  assert.match(html, /id="daten"[\s\S]*abgerufen am \d\d\.\d\d\.\d{4}/);
+  assert.match(html, /id="daten"[\s\S]*abgerufen am <time datetime="\d{4}-\d\d-\d\d">\d{1,2}\. \S+ \d{4}<\/time>/);
   assert.match(html, /bis zu|ne_lat=/, 'Airbnb-Link mit Kartenausschnitt');
   assert.ok(!html.includes('Restaurants und Cafés'), 'Text passt zur Kategorie food');
 });
@@ -185,20 +185,10 @@ test('Sitemap: lastmod der Stadtseiten = Datenstand', async () => {
   assert.match(xml, /<loc>https:\/\/staymatch\.pro\/staedte\/rom<\/loc><lastmod>2026-11-13<\/lastmod>/);
 });
 
-test('Vorabladen: Tab-Trenner, Namen mit „|“ bleiben erhalten', async () => {
-  const D = await import('../scripts/city-data.mjs');
-  const q = D.overpassQueryTab([52.4, 13.3, 52.6, 13.5]);
-  assert.ok(q.includes(';true;"\t")') && !q.includes(';true;"|")'));
-  const row = C.FIELDS.map((f, i) => (f === 'name' ? 'Bar | Café' : String(i))).join('\t');
-  const { rows, dropped } = D.parseOverpassTsv(`@lat\t@lon\n${row}\nzu\tkurz\n`);
-  assert.equal(rows.length, 1); assert.equal(dropped, 1);
-  assert.equal(rows[0][C.FIELDS.indexOf('name')], 'Bar | Café');
-});
-
 // R6-285: Zeilenenden und leere Felder
 test('parseOverpassCsv: \\r\\n hängt kein \\r an das letzte Feld, leere Zeilen zählen nicht als verworfen', () => {
-  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const row = C.FIELDS.map((f, i) => 'w' + i).join('|');
+  const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
+  const row = C.FIELDS.map((f, i) => 'w' + i).join('\t');
   const r = C.parseOverpassCsv([head, row, row, ''].join('\r\n'));
   assert.equal(r.dropped, 0);
   assert.equal(r.rows.length, 2);
@@ -206,16 +196,16 @@ test('parseOverpassCsv: \\r\\n hängt kein \\r an das letzte Feld, leere Zeilen 
 });
 
 test('parseOverpassCsv: leere Felder bleiben an ihrer Stelle und fallen erst in rowsToTags weg', () => {
-  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
+  const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
   const cells = C.FIELDS.map(f => f === 'lat' ? '50.1' : f === 'lon' ? '14.4' : '');
-  const r = C.parseOverpassCsv(head + '\n' + cells.join('|') + '\n');
+  const r = C.parseOverpassCsv(head + '\n' + cells.join('\t') + '\n');
   assert.equal(r.dropped, 0);
   assert.equal(r.rows[0].length, C.FIELDS.length);
   assert.deepEqual(C.rowsToTags(C.FIELDS, r.rows), [{ lat: '50.1', lon: '14.4' }]);
 });
 
 test('parseOverpassCsv: nur die Kopfzeile oder nichts ergibt keine Zeilen', () => {
-  for (const text of ['', '@lat|@lon', '@lat|@lon\r\n']) assert.deepEqual(C.parseOverpassCsv(text), { rows: [], dropped: 0 });
+  for (const text of ['', '@lat\t@lon', '@lat\t@lon\r\n']) assert.deepEqual(C.parseOverpassCsv(text), { rows: [], dropped: 0 });
 });
 
 test('Gleicher Inhalt behält den alten Zeitstempel, Änderungen und alte Stände nicht (R6-434)', async () => {

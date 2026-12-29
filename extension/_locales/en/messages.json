@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "StayMatch – Stay Shortlist",
+    "message": "StayMatch – Find the Right Stay",
     "description": "Extension name"
   },
   "extDesc": {
@@ -30,5 +30,9 @@
   "cmdCopy": {
     "message": "Search: copy top picks",
     "description": "Shortcut: copy"
+  },
+  "cmdFocus": {
+    "message": "Jump to the StayMatch panel and back",
+    "description": "Shortcut: focus"
   }
 }

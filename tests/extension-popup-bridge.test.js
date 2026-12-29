@@ -11,7 +11,7 @@ const manifest = JSON.parse(D.src('manifest.json'));
 
 test('Manifest: Inkognito aus, sensible Airbnb-Bereiche ausgeschlossen, Mindestversion, keine neuen Rechte', () => {
   assert.equal(manifest.incognito, 'not_allowed');
-  assert.deepEqual(manifest.permissions, ['storage']);
+  assert.deepEqual(manifest.permissions, ['storage', 'sidePanel', 'activeTab', 'contextMenus']);
   assert.ok(+manifest.minimum_chrome_version >= 102);
   const cs = manifest.content_scripts.find(c => c.js.includes('content-common.js'));
   for (const p of ['book', 'account-settings', 'hosting', 'messaging']) assert.ok(cs.exclude_matches.some(m => m.includes(`/${p}/`)), p);
@@ -19,12 +19,12 @@ test('Manifest: Inkognito aus, sensible Airbnb-Bereiche ausgeschlossen, Mindestv
 
 test('Brücke: nur bekannte Felder, Längen begrenzt, Fremdes verworfen', () => {
   const store = {};
-  const trip = { savedAt: 5, city: 'X'.repeat(500), nights: 4, budget: 900, checkin: '2026-05-01', evil: '<script>', people: [{ name: 'Lena', type: 'adult', secret: 1 }], wishes: ['quiet'], areas: [{ name: 'A', lat: 41.4, lon: 2.1, total: 80, min: 70, minName: 'Lena', extra: 'x' }] };
+  const trip = { savedAt: 5, city: 'X'.repeat(500), nights: 4, budget: 900, checkin: '2026-05-01', evil: '<script>', people: [{ name: 'Lena', type: 'party', secret: 1 }], wishes: ['quiet'], areas: [{ name: 'A', lat: 41.4, lon: 2.1, total: 80, min: 70, minName: 'Lena', extra: 'x' }] };
   const ctx = { localStorage: { getItem: () => JSON.stringify(trip) }, chrome: { storage: { local: { set: o => Object.assign(store, o) } } }, window: { addEventListener() {} }, document: { documentElement: { dataset: {} } } };
   vm.runInNewContext(D.src('bridge.js'), ctx);
   assert.equal(store.trip.city.length, 80);
   assert.equal(store.trip.evil, undefined);
-  assert.equal(JSON.stringify(store.trip.people), JSON.stringify([{ name: 'Lena', type: 'adult' }]));
+  assert.equal(JSON.stringify(store.trip.people), JSON.stringify([{ name: 'Lena', type: 'party' }]));
   assert.equal(store.trip.areas[0].extra, undefined);
   assert.equal(store.trip.areas[0].minName, 'Lena');
   // ungültige Zahl wird verworfen, kaputtes Objekt schreibt nichts

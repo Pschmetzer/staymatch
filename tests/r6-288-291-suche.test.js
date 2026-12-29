@@ -15,14 +15,14 @@ function boot(opt) {
   return w;
 }
 
-const row = (lat, lon, tags) => C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : tags[f] || '').join('|');
+const row = (lat, lon, tags) => C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? lon : tags[f] || '').join('\t');
 function cityCsv() {
   const r = [];
   for (const [name, lat] of [['Nordviertel', 50.01], ['Südviertel', 49.99]]) {
     r.push(row(lat, 10, { place: 'suburb', name }));
     for (let i = 0; i < 12; i++) r.push(row(lat + i * 0.0002, 10, { amenity: i % 2 ? 'bar' : 'restaurant', name: `${name} ${i}` }));
   }
-  return '@lat|@lon|' + C.FIELDS.slice(2).join('|') + '\n' + r.join('\n') + '\n';
+  return '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t') + '\n' + r.join('\n') + '\n';
 }
 const HIT = [{ lat: '50', lon: '10', boundingbox: ['49.95', '50.05', '9.95', '10.05'], display_name: 'Testhausen, Land', importance: 0.6 }];
 // state.busy: Overpass antwortet mit 429

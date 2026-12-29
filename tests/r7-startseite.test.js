@@ -19,11 +19,20 @@ try { ({ JSDOM } = require('jsdom')); } catch {}
 test('Keine Alt-Domain staymatch-tau in Seiten, Texten und XML unter web/', () => {
   // Bewusste Ausnahme: web/core.js (Kopie von shared/core.js) hält APP_URL und Bridge-Origins der Extension.
   const files = walk(web).filter((f) => /\.(html|txt|xml|json)$/.test(f) && !f.includes(`${path.sep}data${path.sep}`));
-  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').includes('staymatch-tau'), `${path.relative(root, f)} nennt noch staymatch-tau`);
+  // vercel.json darf sie nur als Host-Bedingung nennen (noindex, R7-264)
+  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').replaceAll('{"type": "host", "value": "staymatch-tau.vercel.app"}', '').includes('staymatch-tau'), `${path.relative(root, f)} nennt noch staymatch-tau`);
 });
 
 test('security.txt: Canonical zeigt auf staymatch.pro', () => {
   assert.match(read('.well-known/security.txt'), /^Canonical: https:\/\/staymatch\.pro\/\.well-known\/security\.txt$/m);
+});
+
+// R6-492: security.txt verfällt still. 60 Tage Vorlauf zum Verlängern (der wöchentliche CI-Lauf meldet es)
+test('security.txt: Expires liegt mindestens 60 Tage in der Zukunft', () => {
+  const m = /^Expires: (\S+)$/m.exec(read('.well-known/security.txt'));
+  assert.ok(m, 'Expires fehlt');
+  const days = (Date.parse(m[1]) - Date.now()) / 86400000;
+  assert.ok(days >= 60, `Expires ${m[1]}: nur noch ${Math.floor(days)} Tage, in web/.well-known/security.txt verlängern`);
 });
 
 test('Jeder Link mit target="_blank" hat rel="noopener"', () => {
@@ -131,16 +140,17 @@ test('CSP: Startseite und Stadtseiten ohne Fremddienste, nur /app mit Nominatim,
 
 test('CSP erlaubt jede Fremdadresse, die Viertel-Finder und Kern abfragen', () => {
   const csp = cspOf('/app');
-  const dir = (name) => (new RegExp(`${name} ([^;]+)`).exec(csp) || [, ''])[1].split(' ');
+  const dir = (name) => (new RegExp(`${name} ([^;]+)`).exec(csp) || ['', ''])[1].split(' ');
   const allowed = new Set([...dir('connect-src'), ...dir('img-src')]);
   // Nur Linkziele, keine Abfragen: Kartenquelle, Airbnb-Suche, alte App-Adresse der Extension
-  const linkOnly = new Set(['https://www.openstreetmap.org', 'https://www.google.com', 'https://www.airbnb.de', 'https://staymatch-tau.vercel.app', 'https://staymatch.pro']);
+  const linkOnly = new Set(['https://www.openstreetmap.org', 'https://www.google.com', 'https://www.airbnb.de', 'https://staymatch-tau.vercel.app', 'https://staymatch.pro', 'https://maps.apple.com',
+    'https://www.booking.com', 'https://www.vrbo.com', 'https://www.hostelworld.com']);
   const src = ['core.js', 'app.js', 'scoring.js'].map(read).join('\n');
   for (const h of new Set(src.match(/https:\/\/[a-z0-9.-]+/g))) if (!linkOnly.has(h)) assert.ok(allowed.has(h), `${h} fehlt in connect-src/img-src`);
 });
 
 test('vercel.json: Umleitungen zeigen auf vorhandene Seiten', () => {
-  for (const r of vercel.redirects) {
+  for (const r of vercel.redirects.filter((x) => !x.has)) { // Host-Weiterleitung (www) prüft infra.test.js
     const p = r.destination.split('#')[0].replace(/^\//, '');
     const f = p === '' ? 'index.html' : fs.existsSync(path.join(web, p)) ? p : p + '.html';
     assert.ok(fs.existsSync(path.join(web, f)), `${r.source} → ${r.destination}: Ziel fehlt`);
@@ -190,7 +200,7 @@ for (const file of Object.values(pages)) {
     form.elements.adults.value = '3';
     form.dispatchEvent(new w.Event('input', { bubbles: true }));
     const app = d.documentElement.lang === 'en' ? '/en/app' : '/app'; // EN-Startseite bleibt auf der englischen App (R7-230)
-    for (const a of links) assert.equal(a.getAttribute('href'), app + '?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3');
+    for (const a of links) assert.equal(a.getAttribute('href'), app + '?c=Lissabon&i=2099-05-01&o=2099-05-04&n=3' + (a.hasAttribute('data-focus') ? '#city' : ''));
     assert.match(d.getElementById('qnights').textContent, /3/);
   });
 
