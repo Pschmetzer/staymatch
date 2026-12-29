@@ -44,5 +44,6 @@
     ]
   },
   "skillListingBudgetFraction": 0.002,
-  "promptCacheTtl": "5m"
+  "promptCacheTtl": "5m",
+  "autoCompactWindow": 200000
 }
