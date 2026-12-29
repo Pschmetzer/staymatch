@@ -44,8 +44,8 @@
     const people = solo ? '' : `<ul>${SM.byScore(a, v.ppl).map(({ p, j, s }) => `<li>${SM.personBadge(p, j)}<span aria-hidden="true">${SM.typeIcon(p)} </span>${esc(p.name)}: ${s}</li>`).join('')}</ul>`;
     const cats = Object.keys(SM.CATEGORIES).filter(k => k !== 'transit' && k !== a.norm.noData && v.ppl.some(p => p.w[k]));
     const counts = cats.map(k => `<span aria-hidden="true">${SM.LABELS[k][0]}</span> ${a.counts[k]} ${SM.LABELS[k][1]}`);
-    counts.push(a.nearest.transit != null ? t('Bahn {m} m{mi}', { m: a.nearest.transit, mi: '' }) : t('keine Bahn im Umkreis von 1,5 km'));
-    counts.push(t('{km} km zum Zentrum{mi}', { km: (a.centerDist / 1000).toFixed(1).replace('.', lang() === 'en' ? '.' : ','), mi: '' }));
+    counts.push(a.nearest.transit != null ? t('Bahn {d}{mi}', { d: window.StayMatchI18n.dist(a.nearest.transit), mi: '' }) : t('keine Bahn im Umkreis von 1,5 km'));
+    counts.push(t('{d} zum Zentrum{mi}', { d: window.StayMatchI18n.far(a.centerDist), mi: '' }));
     const gap = SM.gapText(SM.gapToFirst(a, v.byTotal[0], v.ppl));
     return `<p><b>${esc(a.name)}</b> · ${esc(place)} · ${t('{n}/100', { n: a.group.total })}</p><p>${esc(reason(a, v))}</p>`
       + (gap ? `<p class="muted">${esc(gap)}</p>` : '') + people + `<p class="muted">${counts.join(' · ')}</p>`;
