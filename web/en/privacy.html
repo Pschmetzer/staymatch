@@ -16,14 +16,14 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/inter-4.001-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/legal.css?v=ca846175">
+<link rel="stylesheet" href="/legal.css?v=8c28131b">
 <script src="/theme-legal.js"></script>
 </head><body>
 <a class="skip" href="#inhalt">Skip to content</a>
 <header class="site"><nav aria-label="Main navigation"><a class="logo" href="/en"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></i>StayMatch</a><ul><li><a href="/en/app">Neighborhood finder</a></li><li><a href="/en/cities">Cities</a></li></ul></nav></header>
 <main id="inhalt">
 <h1>Privacy at StayMatch</h1>
-<p class="stand">As of 27 December 2026 · extension version 0.5.0 and the website staymatch.pro · This is an English summary of the <a href="/datenschutz" hreflang="de">German privacy policy</a>, which is authoritative.</p>
+<p class="stand">As of 30 December 2026 · extension version 0.5.0 and the website staymatch.pro · This is an English summary of the <a href="/datenschutz" hreflang="de">German privacy policy</a>, which is authoritative.</p>
 <p>StayMatch has no account, no server of its own with a database, and no tracking.</p>
 
 <h2 id="extension">Extension (Chrome, Edge, Brave)</h2>
@@ -34,7 +34,7 @@
 <li>Only if you ask for it (options → “Sync settings through my Chrome account”, off by default), the extension copies display settings such as language, theme and panel side to <code>chrome.storage.sync</code>. Chrome transfers them through your Google account. Listings, likes, notes and the trip are never synced. Turning it off deletes the copy.</li>
 <li>Optional price alert (<code>notifications</code> permission, only after your click): compares the price of a stay you saved with 👍 when you open it again yourself. Reading errors are kept locally only (the last 20, without addresses) and shown on the self-test page.</li>
 <li>None of this is sent to us or to third parties. You delete it in the popup → “Delete…” (history, cache, trip or everything), or by removing the extension. Apart from that, the data stays until you delete it. You can have old history deleted automatically (options: never, after 6 or after 12 months from the last visit; liked and booked stays are kept). The default is never. Your trip is also deleted after your check-out date, the next time the extension reads it.</li>
-<li>Images: the top 3 cards in the panel show preview images of the listings, and more photos of a listing load when you open the large view. Your browser loads them from Airbnb’s image server (<code>muscache.com</code>) without a referrer; Airbnb sees your IP address, as with any image. You can turn them off in the popup under “Photos in the panel”. Apart from these images, the popup makes no network requests except the version check described below.</li>
+<li>Images: the top 3 cards in the panel show preview images of the listings, and more photos of a listing load when you open the large view. Your browser loads them from Airbnb’s image server (<code>muscache.com</code>) without a referrer; Airbnb sees your IP address, as with any image. The popup also shows these preview images (up to 10) under “Recommendations”. You can turn them off in the popup under “Photos in the panel and popup”. Apart from these images, the extension makes no network requests except the version check described below.</li>
 <li>Permissions: <code>storage</code>, <code>sidePanel</code> (shows your picks in the browser side panel), <code>activeTab</code> (address and title of the tab when you open the popup, for “Save this page”), <code>contextMenus</code> (right-click “Save with StayMatch” on Airbnb links), access to Airbnb pages (to read the open page) and to the StayMatch website (to take over your trip). Only if you turn on the reminder in the options: <code>alarms</code> and <code>notifications</code>. A background service handles the toolbar badge, reminders and keyboard shortcuts; it makes no network requests.</li>
 <li>Version check: an extension loaded by hand (ZIP) fetches <code>staymatch.pro/version.json</code> at most once a week when you open the popup, without cookies or referrer and without sending anything along; the hosting keeps its usual server logs. You can switch it off in the popup; an installation from the Chrome Web Store does not check.</li>
 <li>The extension is not active in incognito windows and does not run on booking, account, hosting, messaging or payment pages.</li>

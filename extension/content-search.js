@@ -1101,9 +1101,6 @@
       // R7-701: Glossar; aufklappbar, damit es auch ohne Maus erreichbar ist
       h('details', { 'data-key': 'glossary' }, h('summary', { 'data-key': 'glossarysum' }, t('search.glossary')),
         h('dl', { class: 'glossary' }, GL.keys.map(k => { const e = GL.entry(k, I18n.lang()); return [h('dt', {}, h('b', {}, e.term)), h('dd', {}, e.text)]; }))),
-      // R7 E: Kennenlernen beim ersten Panel, danach nie wieder
-      !settings.onboarded ? h('div', { class: 'err muted', role: 'note' }, h('b', {}, t('search.onboard.head')), t('search.onboard.text'),
-        h('button', { onclick: async () => { const { settings: st = {} } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...st, onboarded: true } }); } }, t('search.onboard.ok'))) : null,
       lastView.help ? h('div', { class: 'muted' }, h('div', {}, t('search.paging')), h('div', {}, t('search.keys')),
         h('button', { onclick: async () => { lastView.help = false; renderSearch(); await chrome.storage.local.set({ hints: { off: true } }); } }, t('search.help.ok'))) : null,
       !trip ? h('div', { class: 'muted' }, t('search.tip.a'), h('a', { href: window.StayMatchCore.APP_URL, target: '_blank', rel: 'noopener' }, t('search.tip.b')), t('search.tip.c')) : null,

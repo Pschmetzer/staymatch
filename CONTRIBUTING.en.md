@@ -119,6 +119,16 @@ When an issue for a city patronage comes in with consent, add the entry to `scri
 
 `node scripts/bump-version.mjs 0.5.1` sets the version in `package.json`, `extension/manifest.json`, `web/index.html` and `web/en.html`, and turns "Unveröffentlicht" in [CHANGELOG.md](CHANGELOG.md) into the new version (including `web/feed.xml`). Check the CHANGELOG section, commit, then tag (`git tag v0.5.1 && git push origin v0.5.1`). The release workflow builds the ZIP and creates a release as a **draft**; publish it by hand on GitHub. Builds between two releases carry `version_name` with the short commit SHA in the manifest. The tag must match the manifest version.
 
+## Search engine verification (maintainers)
+
+Google Search Console and Bing Webmaster Tools show indexing errors of the domain only after verification. Once, with your own accounts:
+
+1. Google: in Search Console, add a property of type **Domain** for `staymatch.pro` and set the TXT record it shows at the DNS provider. No meta tag: DNS covers all subpages and protocols and survives changes to the site.
+2. Bing: in Webmaster Tools, import the site from Search Console (or confirm it with a DNS record).
+3. Submit `https://staymatch.pro/sitemap.xml` in both.
+
+Leave the TXT record in DNS, otherwise the verification lapses.
+
 ## Terms and data flow
 
 - **Neighbourhood** (German "Viertel"): part of a city that the app scores by the places nearby (cafés, stops, parks …).
@@ -136,8 +146,8 @@ No framework, no runtime dependencies, no server, no build step for users. Devel
 |---|---|
 | `shared/` | **Single source** for shared code: `core.js` (categories, types, distance, text normalisation, Overpass/Nominatim queries, decoding rows, detecting neighbourhoods, constants, domains), `i18n.js` (translation engine `t(key, vars)`; the German and English texts are in `extension/strings.js`) and `glossary.js` (terms of listings, multilingual). |
 | `web/` | Static web app (Vercel uploads only this folder). `scoring.js` = neighbourhood scoring; neighbourhood finder in `app.js`. It has its own translation file `web/i18n.js`. |
-| `extension/` | Chrome extension (MV3, loadable unpacked). Content scripts and their order: `extension/manifest.json`. |
-| `scripts/` | `sync-core.mjs`, `prefetch-cities.mjs` + `city-data.mjs` + `areas-extra.json` + `check-data.mjs` (city data), `build-city-pages.mjs` (city pages DE/EN, overviews, sitemap), `build-web.mjs` (minified `dist/`), `build-feed.mjs` (Atom feed), `dev-server.mjs`, `vor-push.mjs` (`npm run vor-push`, checks before pushing), ZIP build, deploy. |
+| `extension/` | Chrome extension (MV3, loadable unpacked). Content scripts in manifest order: `core.js`, `i18n.js`, `strings.js`, `glossary.js`, `parse.js`, `rank.js`, `hints.js`, `ferien.js`, `fakecheck.js`, `extras.js`, `font.js`, `pool.js`, `reminders.js`, `dom.js`, `ai.js`, `translate.js`, `prompts/common.js`, `prompts/pros-cons.js`, `prompts/reason-sentence.js`, `prompts/description-points.js`, `prompts/note-tags.js`, `prompts/warn-words.js`, `prompts/review-summary.js`, `prompts/house-rules.js`, `prompts/ask-listing.js`, `prompts/photo-check.js`, `prompts/alt-text.js`, `prompts/contradictions.js`, `content-common.js`, `games.js`, `content-search.js`, `content-listing.js`; `extension/manifest.json` is authoritative. `bridge.js` runs separately, only on the StayMatch site. |
+| `scripts/` | Build, data and check scripts, see [Scripts](#scripts). |
 | `tests/` | `node --test tests/*.test.js` |
 
 Rules:
@@ -148,3 +158,39 @@ Rules:
 4. **Domains** (Airbnb pages, StayMatch origin) must be the same in `shared/core.js` and `extension/manifest.json`; a test checks that.
 5. Before the pull request: `npm test && npm run check` (includes syntax, `sync-core --check`, city data and the ZIP build).
 6. **Types:** the data shapes (listing, neighbourhood, trip) are in `types/staymatch.d.ts`; `parse.js`, `rank.js` and `bridge.js` refer to them with JSDoc. `npm run check:types` checks this, and so does CI.
+
+## Scripts
+
+| Script | Task |
+|---|---|
+| `scripts/dev-server.mjs` | Local server with the headers from `web/vercel.json` (`npm run dev`). |
+| `scripts/sync-core.mjs` | Copies `shared/` to `web/` and `extension/`; `--check` only checks. |
+| `scripts/prefetch-cities.mjs`, `scripts/city-data.mjs` | Fetch and process city data. |
+| `scripts/cities.json`, `scripts/areas-extra.json` | List of the preloaded cities; additions and exclusions per neighbourhood. |
+| `scripts/check-data.mjs` | Check city data: schema, neighbourhood types, age, size (`npm run check:data`). |
+| `scripts/build-city-pages.mjs` | City pages (DE/EN), overviews and sitemap; `--check` = `npm run check:pages`. |
+| `scripts/build-app-en.mjs`, `scripts/i18n-html-en.json` | Generates `web/en/app.html` from `web/app.html` (`npm run check:appen`). |
+| `scripts/build-feed.mjs` | Atom feed from the CHANGELOG (`npm run feed`). |
+| `scripts/build-web.mjs` | Minified `dist/` (`npm run build:web`). |
+| `scripts/build-plugin-zip.sh`, `scripts/build-safari.sh` | Extension ZIP (`npm run build`); Safari project (macOS only). |
+| `scripts/check-syntax.mjs` | Syntax of all JavaScript files (`npm run check:js`). |
+| `scripts/bump-version.mjs` | Set the new version number everywhere and create the CHANGELOG heading. |
+| `scripts/check-test-deps.mjs` | Runs before `npm test`: stops when jsdom is missing (DOM tests would be skipped silently). |
+| `scripts/vor-push.mjs` | The command before pushing (`npm run vor-push`): only checks and tests for changed files. |
+| `scripts/check-airbnb-live.mjs` | Does the parser still read a real search page? By hand, not in CI. |
+| `scripts/deploy.sh` | Deployment to Vercel (project owner only). |
+| `scripts/og/` | Template for the preview image when sharing. |
+| `.github/scripts/check-html.mjs`, `check-domains.mjs`, `check-size.mjs`, `check-links.mjs` | HTML, manifest domains, size limits, links in Markdown. |
+| `.github/scripts/check-zip.mjs`, `check-vendor.mjs` | Content of the extension ZIP; version of the bundled Leaflet (needs network). |
+| `.github/scripts/e2e-smoke.mjs`, `gh-annotate.mjs` | Browser smoke test in CI; test reporter for GitHub annotations. |
+| `scripts/holidays.mjs`, `scripts/slope.mjs` | Generate school and public holiday data and the slope per neighbourhood. |
+| `scripts/info-pages.mjs`, `scripts/sync-city-texts.mjs` | Texts of the info pages; update the city lists in the texts. |
+| `scripts/nightly-cities.mjs`, `scripts/target-cities.json` | Pick the cities due for the nightly fetch. |
+| `scripts/boundaries.json`, `scripts/city-patrons.json` | Municipal boundaries per city; city patronages. |
+| `scripts/build-twins.mjs`, `scripts/weights-compare.mjs` | Generate `web/twins.json`; compare weights before and after. |
+| `scripts/build-bookmarklet.mjs`, `scripts/build-userscript.mjs`, `scripts/build-firefox.sh` | Build the bookmarklet, the userscript and the Firefox package. |
+| `scripts/airbnb-prices.mjs` | Generates `web/price-data.js`. |
+| `scripts/release-check.mjs` | Checks before a release. |
+| `scripts/store-images.mjs`, `scripts/store/`, `scripts/hero-video.mjs`, `scripts/handy/` | Store images and templates, landing page video, phone templates. |
+| `scripts/e2e-saved-search.mjs`, `scripts/e2e-firefox.mjs` | Browser checks by hand (`npm run e2e:search`, Firefox). |
+| `.github/scripts/anchors.mjs`, `.github/scripts/check-version.mjs`, `.github/scripts/e2e-csv.mjs` | Further CI checks. |

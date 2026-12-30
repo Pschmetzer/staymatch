@@ -28,12 +28,12 @@ test('R7-712: Sonntagsläden zählen nur Läden mit lesbaren Zeiten, je Ort einm
 });
 
 test('R7-712: „||“ in opening_hours verwirft die Zeile nicht', () => {
-  const head = '@lat|@lon|' + C.FIELDS.slice(2).join('|');
-  const row = C.FIELDS.map(f => f === 'lat' ? '41.3' : f === 'lon' ? '2.1' : f === 'opening_hours' ? 'Mo 10:00-12:00 || "nach Absprache"' : '').join('|');
+  const head = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t');
+  const row = C.FIELDS.map(f => f === 'lat' ? '41.3' : f === 'lon' ? '2.1' : f === 'opening_hours' ? 'Mo 10:00-12:00 || "nach Absprache"' : '').join('\t');
   const r = C.parseOverpassCsv(head + '\n' + row);
   assert.equal(r.dropped, 0);
   assert.equal(r.rows[0][C.FIELDS.indexOf('opening_hours')], 'Mo 10:00-12:00 || "nach Absprache"');
-  assert.equal(C.parseOverpassCsv(head + '\n' + row.replace('41.3|2.1|', '41.3|2.1|a|b|')).dropped, 1);
+  assert.equal(C.parseOverpassCsv(head + '\n' + row.replace('41.3\t2.1\t', '41.3\t2.1\ta\tb\t')).dropped, 1);
 });
 
 test('R7-713: Markt mit Öffnungstag im Zeitraum, sonst geschlossen oder unbekannt', () => {
@@ -97,7 +97,7 @@ test('R7-716: die App bietet die Sortierung nur mit importierten Orten an', { sk
 });
 
 test('R7-712 bis R7-720: die neuen Zeilen stehen nach einer Live-Suche auf der Karte', { skip: !hasDom && 'jsdom fehlt' }, async () => {
-  const row = (lat, tags) => C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? 10 : tags[f] || '').join('|');
+  const row = (lat, tags) => C.FIELDS.map(f => f === 'lat' ? lat : f === 'lon' ? 10 : tags[f] || '').join('\t');
   const rows = [];
   for (const [area, lat] of [['Nordviertel', 50.02], ['Südviertel', 49.98]]) {
     rows.push(row(lat, { place: 'suburb', name: area }));
@@ -109,7 +109,7 @@ test('R7-712 bis R7-720: die neuen Zeilen stehen nach einer Live-Suche auf der K
     rows.push(row(lat + 0.0011, { amenity: 'marketplace', name: 'Markthalle', opening_hours: 'Sa 08:00-14:00' }));
     rows.push(row(lat + 0.0012, { highway: 'pedestrian', name: 'Gasse' }), row(lat + 0.0013, { place: 'square', name: 'Domplatz' }));
   }
-  const csv = '@lat|@lon|' + C.FIELDS.slice(2).join('|') + '\n' + rows.join('\n') + '\n';
+  const csv = '@lat\t@lon\t' + C.FIELDS.slice(2).join('\t') + '\n' + rows.join('\n') + '\n';
   const hit = [{ lat: '50', lon: '10', boundingbox: ['49.95', '50.05', '9.95', '10.05'], display_name: 'Testhausen, Land', importance: 0.6 }];
   const w = bootApp({ fetch: async u => u.startsWith('https://nominatim.openstreetmap.org/') ? { ok: true, status: 200, json: async () => hit }
     : C.OVERPASS_SERVERS.includes(u) ? { ok: true, status: 200, text: async () => csv } : undefined });

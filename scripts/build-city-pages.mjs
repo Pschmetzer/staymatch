@@ -576,7 +576,7 @@ ${cards}
 }
 
 // Methodik-Seite /methodik und /en/methodology (R6-376): Gewichte, Umkreise und Datenstand, alles aus Code und Daten
-export const PRESET_EN = { daily: 'Everyday', party: 'Party', chill: 'Chill', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort' };
+export const PRESET_EN = { daily: 'Everyday', party: 'Party', chill: 'Chill', sights: 'Sightseeing', foodie: 'Foodie', family: 'Family', nature: 'Nature', shopping: 'Shopping', sport: 'Sport', culture: 'Culture', photos: 'Photo spots', romantic: 'Romance', nightowl: 'Night owl', earlybird: 'Early bird', backpacker: 'Backpacker', luxury: 'Luxury/Comfort', locals: 'Locals' };
 export const methodUrl = lang => (lang === 'de' ? `${BASE}/methodik` : `${BASE}/en/methodology`);
 export function renderMethod(lang, items) {
   const de = lang === 'de', url = methodUrl(lang);
@@ -606,7 +606,7 @@ export function renderMethod(lang, items) {
       `Bezugswert je Kategorie ist das 95. Perzentil der Viertel einer Stadt (bei Clubs mindestens 6, damit ein einzelner Club nicht schon als voll zählt). Bis dahin ist der Wert 0,9 × Wurzel(Summe / Bezugswert), darüber steigt er bis 1 beim höchsten Viertel.`,
       `ÖPNV zählt als Weg zur nächsten Station: voll bis 300 m, null ab 1200 m.`,
       `Ein Reisetyp bekommt den gewichteten Anteil seiner erfüllten Wünsche. Negative Gewichte ziehen davon etwas ab. Ergebnis: 0 bis 100.`,
-      `Die Stadtseiten zeigen nur Viertel mit mindestens 10 Orten (und mindestens 2 aus den gesuchten Kategorien), höchstens ${MAX_CENTER_M / 1000} km vom Zentrum.`,
+      `Die Stadtseiten zeigen nur Viertel mit genug Orten (je nach Stadtgröße mindestens 5 bis 20, und mindestens 2 aus den gesuchten Kategorien), höchstens ${MAX_CENTER_M / 1000} km vom Zentrum.`,
       `Im Viertel-Finder zählt für Gruppen zu 60 % die am wenigsten zufriedene Person und zu 40 % der Schnitt (änderbar; ab 10 Personen das Mittel der zwei niedrigsten Werte). Wünsche wie Ruhe oder ein Ankerpunkt können die Werte zusätzlich verschieben.`]],
     radii: ['radius', 'Umkreise'], weights: ['gewichte', 'Gewichte der Reisetypen'], state: ['stand', 'Datenstand'],
     plugin: ['plugin', 'Unterkünfte im Plugin', `<p>Die Punkte für einzelne Unterkünfte rechnet das Plugin anders, siehe <a href="/#rechnen">Wie wir rechnen</a>.</p>`],
@@ -618,7 +618,7 @@ export function renderMethod(lang, items) {
       `The reference per category is the 95th percentile of a city’s neighborhoods (at least 6 for clubs, so that a single club does not count as full). Up to it the value is 0.9 × square root(sum / reference); above it rises to 1 at the highest neighborhood.`,
       `Public transport counts as the distance to the nearest station: full up to 300 m, zero from 1,200 m.`,
       `A trip type gets the weighted share of its wishes that are met. Negative weights take something off. Result: 0 to 100.`,
-      `City pages only show neighborhoods with at least 10 places (and at least 2 from the wanted categories), at most ${MAX_CENTER_M / 1000} km from the center.`,
+      `City pages only show neighborhoods with enough places (at least 5 to 20 depending on city size, and at least 2 from the wanted categories), at most ${MAX_CENTER_M / 1000} km from the center.`,
       `In the neighborhood finder a group score is 60% the least satisfied person and 40% the average (adjustable; from 10 people, the mean of the two lowest). Wishes such as quiet or an anchor point can shift the values further.`]],
     radii: ['radius', 'Radii'], weights: ['gewichte', 'Weights per trip type'], state: ['stand', 'Data date'],
     plugin: ['plugin', 'Stays in the extension', `<p>The extension scores individual stays differently, see <a href="/en#rechnen">How we score</a>.</p>`],
@@ -634,7 +634,7 @@ export function renderMethod(lang, items) {
 <link rel="alternate" hreflang="x-default" href="${methodUrl('de')}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="StayMatch"><meta property="og:locale" content="${de ? 'de_DE' : 'en_US'}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${BASE}/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${BASE}/og${de ? '' : '-en'}.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#fbfaf8">

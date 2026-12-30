@@ -53,10 +53,10 @@ test('rankCity: derselbe Ort doppelt erfasst zählt einmal', async () => {
   assert.equal(r.top.party[0].a.counts.party, 10);
 });
 
-test('rankCity: keine zwei Empfehlungen unter 1200 m, nichts weiter als 6 km vom Zentrum, mindestens 10 Orte', async () => {
+test('rankCity: keine zwei Empfehlungen unter 1200 m, nichts weiter als 6 km vom Zentrum, genug Orte je nach Stadtgröße (I-644)', async () => {
   const rankCity = await load();
   const r = rankCity(city(district('Erst', 0, { bars: 14 }), district('Nachbar', 1100, { bars: 11 }),
-    district('Weit', 7000, { bars: 14 }), district('Leer', 3000, { bars: 9 }), district('Zweit', 4500, { bars: 10 })));
+    district('Weit', 7000, { bars: 14 }), district('Leer', 3000, { bars: 4 }), district('Zweit', 4500, { bars: 10 })));
   assert.deepEqual(names(r.top.party), ['Erst', 'Zweit']);
   assert.equal(r.areas, 5);
 });

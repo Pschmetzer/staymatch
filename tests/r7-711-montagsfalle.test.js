@@ -28,7 +28,7 @@ test('R7-711: nur Reisen mit Montag, nur Sehenswürdigkeiten mit Zeiten', () => 
 
 test('R7-711: „||“ in den Öffnungszeiten wirft den Ort nicht aus den Daten', () => {
   const v = C.FIELDS.map((f, i) => (i === 3 ? 'Museum' : f === 'opening_hours' ? 'Tu-Su 10:00-18:00 || "Termin"' : ''));
-  const r = C.parseOverpassCsv('kopf\n' + v.join('|'));
+  const r = C.parseOverpassCsv('kopf\n' + v.join('\t'));
   assert.equal(r.dropped, 0);
   assert.equal(r.rows[0][C.FIELDS.indexOf('opening_hours')], 'Tu-Su 10:00-18:00 || "Termin"');
 });
