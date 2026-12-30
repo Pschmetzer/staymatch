@@ -26,7 +26,8 @@ test('R5-30: älterer Cache bleibt als Rückfall liegen und wird mit Hinweis gez
 
 test('R5-30: Rückfallstand schreibt Favoriten nicht um, Hinweis bleibt beim Tippen', () => {
   assert.match(app, /if \(!staleNote\) migrateKeys\(state\.lastData\)/);
-  assert.match(app, /lastData\.staleNote/);
+  assert.match(app, /L\.staleNote \|\| age/);
+  assert.match(app, /saveForm\(\); markCity\(false\);\s+renderStale\(\);/);
 });
 
 const { bootApp, search, hasDom } = require('./helpers/app-dom.js');

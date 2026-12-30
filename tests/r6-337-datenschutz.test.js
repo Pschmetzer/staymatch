@@ -20,8 +20,8 @@ test('R6-337: Berechtigungen und Speicherschlüssel aus PRIVACY.md stehen im Plu
 
 test('R6-337: zentrale Sätze sind wortgleich', () => {
   const web = plain(htmlPlugin);
-  for (const s of ['Löschen: Popup → „Löschen…“ (Verlauf, Zwischenspeicher, Reise oder alles)', 'Das Popup lädt keine Bilder und stellt keine Netzwerkanfragen.',
-    'Im Inkognito-Fenster ist das Plugin nicht aktiv', 'Unter „Fotos im Panel“ (Popup, Standard an)', 'Standard ist „nie“.']) {
+  for (const s of ['Löschen: Popup → „Löschen…“ (Verlauf, Zwischenspeicher, Reise oder alles)', 'Auch das Popup zeigt unter „Empfehlungen“ diese Vorschaubilder',
+    'Im Inkognito-Fenster ist das Plugin nicht aktiv', 'Unter „Fotos im Panel und Popup“ (Popup, Standard an)', 'Standard ist „nie“.']) {
     assert.ok(plain(mdPlugin).includes(s), 'PRIVACY: ' + s);
     assert.ok(web.includes(s), 'Webseite: ' + s);
   }
@@ -30,6 +30,6 @@ test('R6-337: zentrale Sätze sind wortgleich', () => {
 
 test('R6-337: die englische Kurzfassung behauptet nichts Gegenteiliges', () => {
   const en = read('web/en/privacy.html');
-  for (const s of ['“Delete…”', '“Photos in the panel”', '<code>alarms</code>', '<code>notifications</code>', 'not active in incognito windows', 'The popup loads no images']) assert.ok(en.includes(s), s);
-  assert.doesNotMatch(en, /Delete all|no background script|no automatic deletion|preview images in the popup/);
+  for (const s of ['“Delete…”', '“Photos in the panel and popup”', '<code>alarms</code>', '<code>notifications</code>', 'not active in incognito windows', 'The popup also shows these preview images']) assert.ok(en.includes(s), s);
+  assert.doesNotMatch(en, /Delete all(?! local data)|no background script|no automatic deletion|popup loads no images/);
 });

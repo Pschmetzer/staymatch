@@ -28,7 +28,8 @@ test('Weiterleitungen: Quellen sind eindeutig, Ziele existieren (Seite oder Stad
 });
 
 test('Alte Vercel-Adresse bekommt noindex, staymatch.pro nicht (R7-264)', () => {
-  const robots = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  // Die Regel für /data/ und das ZIP (R6-380) ist eine zweite, ohne Host; hier zählt jede, die alle Seiten trifft
+  const robots = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag') && new RegExp(`^${r.source}$`).test('/'));
   assert.equal(robots.length, 1);
   assert.deepEqual(robots[0].has, [{ type: 'host', value: '.*\\.vercel\\.app' }], 'nie ohne Host-Bedingung, sonst fällt die ganze Seite aus Google');
   assert.equal(robots[0].source, '/(.*)');
@@ -131,7 +132,7 @@ test("CSP: script-src ohne 'unsafe-inline'; keine Seite hat Inline-Skript oder I
 });
 
 test('Vercel-Adressen: nur dort X-Robots-Tag noindex, keine Umleitung (Bridge und gespeicherte Daten bleiben)', () => {
-  const rules = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  const rules = vercel.headers.filter((r) => r.headers.some((h) => h.key === 'X-Robots-Tag') && new RegExp(`^${r.source}$`).test('/'));
   assert.equal(rules.length, 1);
   const host = new RegExp(`^${rules[0].has[0].value}$`);
   assert.equal(rules[0].has[0].type, 'host');

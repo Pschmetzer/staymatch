@@ -12,7 +12,7 @@ const { FIELDS } = require('../../shared/core.js');
 // und neue Felder dürfen die Testdaten nicht veralten lassen (Zeilen mit falscher Spaltenzahl werden verworfen).
 const [head, ...lines] = readFileSync(new URL('../../tests/fixtures/overpass-teststadt.csv', import.meta.url), 'utf8').trim().split('\n').map((l) => l.split('|'));
 const col = (f) => head.indexOf(head.includes(f) ? f : '@' + f);
-const csv = [FIELDS.map((f) => (f === 'lat' || f === 'lon' ? '@' + f : f)), ...lines.map((v) => FIELDS.map((f) => v[col(f)] ?? ''))].map((r) => r.join('|')).join('\n') + '\n';
+const csv = [FIELDS.map((f) => (f === 'lat' || f === 'lon' ? '@' + f : f)), ...lines.map((v) => FIELDS.map((f) => v[col(f)] ?? ''))].map((r) => r.join('\t')).join('\n') + '\n';
 const place = [{ lat: '10.01', lon: '20.01', display_name: 'Teststadt, Testland', name: 'Teststadt', addresstype: 'city', type: 'city', class: 'place', importance: 0.6, boundingbox: ['9.95', '10.07', '19.95', '20.07'] }];
 const PORT = 19400 + Math.floor(Math.random() * 500);
 const srv = spawn(process.execPath, ['scripts/dev-server.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });

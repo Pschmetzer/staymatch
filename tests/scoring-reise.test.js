@@ -113,8 +113,10 @@ test('Bewertung: nach der Reise wird gefragt, die Sterne werden gespeichert', do
   assert.equal(JSON.parse(w.localStorage.getItem('sm_visits'))[0].stars, 5);
   assert.match($('rateBox').textContent, /fließt leicht in die Wertung ein/);
   await search(w, 'Wien');
-  w.document.querySelector('#results a.btn').addEventListener('click', e => e.preventDefault());
-  w.document.querySelector('#results a.btn').click();
+  // ein anderes Viertel als das schon bewertete: dasselbe würde nur erneuert, nicht ergänzt
+  const link = [...w.document.querySelectorAll('#results article')].find(a => !/Neubau/.test(a.querySelector('h3').textContent)).querySelector('a.btn');
+  link.addEventListener('click', e => e.preventDefault());
+  link.click();
   assert.equal(JSON.parse(w.localStorage.getItem('sm_visits')).length, 2);
 });
 

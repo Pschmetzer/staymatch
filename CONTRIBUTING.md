@@ -148,7 +148,7 @@ Kein Framework, keine Laufzeit-Abhängigkeiten, kein Server, kein Build-Schritt 
 |---|---|
 | `shared/` | **Einzige Quelle** für gemeinsamen Code: `core.js` (Kategorien, Typen, Entfernung, Text-Normalisierung, Overpass-/Nominatim-Abfragen, Zeilen dekodieren, Viertel erkennen, Konstanten, Domains) `i18n.js` (Übersetzungs-Motor `t(key, vars)`; die deutschen und englischen Texte stehen in `extension/strings.js`) und `glossary.js` (Begriffe aus Inseraten, mehrsprachig). |
 | `web/` | Statische Web-App (Vercel lädt nur diesen Ordner hoch). `scoring.js` = Viertel-Bewertung; Viertel-Finder in `app.js`. Eigene Übersetzungsdatei `web/i18n.js`. |
-| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts in der Reihenfolge des Manifests (maßgeblich: `extension/manifest.json`): `core.js` → `i18n.js` → `strings.js` → `parse.js` → `rank.js` → `hints.js` → `extras.js` → `pool.js` → `reminders.js` → `content-common.js` → `content-search.js` → `content-listing.js`; `bridge.js` läuft getrennt nur auf der StayMatch-Seite. |
+| `extension/` | Chrome-Erweiterung (MV3, entpackt ladbar). Content-Scripts in der Reihenfolge des Manifests: `core.js`, `i18n.js`, `strings.js`, `glossary.js`, `parse.js`, `rank.js`, `hints.js`, `ferien.js`, `fakecheck.js`, `extras.js`, `font.js`, `pool.js`, `reminders.js`, `dom.js`, `ai.js`, `translate.js`, `prompts/common.js`, `prompts/pros-cons.js`, `prompts/reason-sentence.js`, `prompts/description-points.js`, `prompts/note-tags.js`, `prompts/warn-words.js`, `prompts/review-summary.js`, `prompts/house-rules.js`, `prompts/ask-listing.js`, `prompts/photo-check.js`, `prompts/alt-text.js`, `prompts/contradictions.js`, `content-common.js`, `games.js`, `content-search.js`, `content-listing.js`; maßgeblich bleibt `extension/manifest.json`. `bridge.js` läuft getrennt nur auf der StayMatch-Seite. |
 | `scripts/` | Bau-, Daten- und Prüfskripte, siehe [Skripte](#skripte). |
 | `tests/` | `node --test tests/*.test.js` |
 
@@ -185,3 +185,14 @@ Regeln:
 | `.github/scripts/check-html.mjs`, `check-domains.mjs`, `check-size.mjs`, `check-links.mjs` | HTML, Manifest-Domains, Größengrenzen, Links in Markdown. |
 | `.github/scripts/check-zip.mjs`, `check-vendor.mjs` | Inhalt des Plugin-ZIPs; Version des gebündelten Leaflet (braucht Netz). |
 | `.github/scripts/e2e-smoke.mjs`, `gh-annotate.mjs` | Browser-Rauchtest in der CI; Test-Reporter für GitHub-Annotationen. |
+| `scripts/holidays.mjs`, `scripts/slope.mjs` | Ferien- und Feiertagsdaten sowie Steigungen je Viertel erzeugen. |
+| `scripts/info-pages.mjs`, `scripts/sync-city-texts.mjs` | Texte der Infoseiten; Städtelisten in den Texten nachziehen. |
+| `scripts/nightly-cities.mjs`, `scripts/target-cities.json` | Fällige Städte für den nächtlichen Abruf wählen. |
+| `scripts/boundaries.json`, `scripts/city-patrons.json` | Gemeindegrenzen je Stadt; Stadt-Patenschaften. |
+| `scripts/build-twins.mjs`, `scripts/weights-compare.mjs` | `web/twins.json` erzeugen; Gewichte vorher und nachher vergleichen. |
+| `scripts/build-bookmarklet.mjs`, `scripts/build-userscript.mjs`, `scripts/build-firefox.sh` | Bookmarklet, Userscript und Firefox-Paket bauen. |
+| `scripts/airbnb-prices.mjs` | Erzeugt `web/price-data.js`. |
+| `scripts/release-check.mjs` | Prüfungen vor einem Release. |
+| `scripts/store-images.mjs`, `scripts/store/`, `scripts/hero-video.mjs`, `scripts/handy/` | Bilder und Vorlagen für den Store, Startseiten-Video, Handy-Vorlagen. |
+| `scripts/e2e-saved-search.mjs`, `scripts/e2e-firefox.mjs` | Browser-Prüfungen von Hand (`npm run e2e:search`, Firefox). |
+| `.github/scripts/anchors.mjs`, `.github/scripts/check-version.mjs`, `.github/scripts/e2e-csv.mjs` | Weitere Prüfungen der CI. |

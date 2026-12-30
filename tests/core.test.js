@@ -154,6 +154,9 @@ test('sync-core: neue Datei in shared/ wird ohne Listenpflege kopiert und geprü
   const script = path.join(dir, 'scripts', 'sync-core.mjs');
   fs.copyFileSync(path.join(__dirname, '..', 'scripts', 'sync-core.mjs'), script);
   fs.writeFileSync(path.join(dir, 'shared', 'neu.js'), '// neu\n');
+  // sync-core braucht außerdem die Gewichte samt Block in core.js und die Ferientabellen
+  for (const f of ['core.js', 'weights.json']) fs.copyFileSync(path.join(__dirname, '..', 'shared', f), path.join(dir, 'shared', f));
+  fs.mkdirSync(path.join(dir, 'web', 'data', 'ferien'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'shared', 'i18n.js'), '// i18n\n');
   assert.equal(spawnSync(process.execPath, [script, '--check']).status, 1);
   execFileSync(process.execPath, [script], { stdio: 'pipe' });

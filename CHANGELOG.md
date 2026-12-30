@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionsschema: `x.y.z` wie in `extension/manifest.json` (Plugin). Die Web-App wird laufend ausgeliefert und hat keine eigene Version. Das Datum hinter einer Version ist der Tag, an dem sie im Repo stand; bei „Unveröffentlicht“ der Stand des Abschnitts. Aus dieser Datei entsteht `web/feed.xml` (`node scripts/build-feed.mjs`).
 
+## [Unveröffentlicht] - 2026-12-30
+
+### Fehler behoben
+- Viertel-Finder: Die Suche zeigt wieder Viertel (ein doppelt deklarierter Name hatte die Seite lahmgelegt), und nach frisch geladenen Daten erscheint nicht mehr „Fehler: geo is not defined“.
+- Plugin: Das Kennenlern-Kästchen beim ersten Panel erscheint nicht mehr doppelt.
+- Plugin: Der Reisetyp „Locals“ aus dem Viertel-Finder kommt jetzt im Plugin an.
+- Methodik: Das Vorschaubild beim Teilen wird wieder gefunden, und die Mindestzahl an Orten je Viertel stimmt.
+- Datenschutz: Die Webseite nennt jetzt auch die Vorschaubilder im Popup, die Freundes-Datei, den Partner-Geschmack und die KI-Funktionen wie PRIVACY.md.
+
 ## [Unveröffentlicht] - 2026-12-29
 
 ### Frist auch im Wunsch-Link (IDEEN 792)

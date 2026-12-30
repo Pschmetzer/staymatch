@@ -108,7 +108,8 @@ test('neue Stadt: ein Lauf ergänzt Seite, Sitemap, Datalist, Kachel, 404-Liste 
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   fs.cpSync(path.join(root, 'web'), path.join(tmp, 'web'), { recursive: true, filter: src => !src.startsWith(path.join(root, 'web', 'data') + path.sep) });
   fs.mkdirSync(path.join(tmp, 'scripts'));
-  fs.copyFileSync(gen, path.join(tmp, 'scripts', 'build-city-pages.mjs'));
+  fs.cpSync(path.dirname(gen), path.join(tmp, 'scripts'), { recursive: true }); // der Generator importiert weitere Skripte
+  fs.cpSync(path.join(root, 'extension'), path.join(tmp, 'extension'), { recursive: true });
   fs.copyFileSync(path.join(root, 'PRIVACY.md'), path.join(tmp, 'PRIVACY.md'));
   const d = JSON.parse(fs.readFileSync(path.join(root, 'web', 'data', 'salzburg.json'), 'utf8'));
   fs.writeFileSync(path.join(tmp, 'web', 'data', 'salzburg.json'), JSON.stringify(d));

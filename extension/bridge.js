@@ -8,7 +8,7 @@
   const list = (v, max, fn) => Array.isArray(v) ? v.slice(0, max).map(fn).filter(x => x !== undefined) : undefined;
   // R7-84: nur bekannte Typen und Wünsche. Die Listen stehen hier, weil die Brücke ohne core.js und rank.js läuft;
   // tests/r7-bridge-listen.test.js hält sie gleich mit PRESETS (shared/core.js) und WISHES/REVIEW_WISHES (rank.js).
-  const TYPES = ['party', 'chill', 'sights', 'foodie', 'family', 'nature', 'shopping', 'sport', 'culture', 'photos', 'daily', 'romantic', 'nightowl', 'earlybird', 'backpacker', 'luxury'];
+  const TYPES = ['party', 'chill', 'sights', 'foodie', 'family', 'nature', 'shopping', 'sport', 'culture', 'photos', 'daily', 'romantic', 'nightowl', 'earlybird', 'backpacker', 'luxury', 'locals'];
   const WISHES = ['whole', 'trusted', 'reviews', 'luxury', 'private', 'quiet', 'clean', 'wifi', 'aircon', 'stairs', 'bed', 'asListed'];
   const type = v => TYPES.includes(v) ? v : '';
   // Orte für die Unterkunftsseite: nur Koordinaten [lat, lon] (mit Namen [lat, lon, name]), begrenzt

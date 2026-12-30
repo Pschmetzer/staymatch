@@ -433,13 +433,8 @@ function syncPeople(list) {
 function budgetNums() {
   return SM.budgetSplit(budgetVal(), $('budgetMode').value, SM.nights($('checkin').value, $('checkout').value), heads());
 }
-const LUX_ROOM_NIGHT = 150; // darunter ist Hotel-Stil pro Nacht und Zimmer meist knapp (Schätzung)
-// Mit Luxus-Wunsch blendet die Airbnb-Suche Unterkünfte unter dem halben Budget aus
-// Zwei je Schlafzimmer; Kinder zählen mit (Babys nicht, sie sind für Airbnb keine Gäste)
-const bedroomsFor = (adults, kids = guests().k) => Math.max(1, Math.ceil((adults + kids) / 2));
 // Gäste und Budget, wie sie in die Ansicht eingehen: Kopfzeile und Airbnb-Links lesen nur state.lastView.stay, nicht das Formular
 const stayNow = () => ({ ...guests(), budget: budgetNums() });
-const luxMinNight = perNight => wishes.includes('luxury') ? Math.round(perNight / 2) : 0;
 function updateBudget() {
   guestWarn();
   window.SMBudgetSync?.(); // Schieberegler (app-budget.js) folgt dem Feld, auch wenn der Code es setzt
@@ -871,7 +866,7 @@ async function showData(signal, city, ready, cacheKey) {
   await resolveAnchor(true, signal);
   if (signal.aborted) throw new DOMException('Abgebrochen', 'AbortError');
   await compute(); // bei großen Städten rechnet ein Worker; erst danach gibt es lastView
-  if (state.lastView) store.set('sm_last', { city: normCity(city), key: cacheKey, geo: cacheKey ? geo : null });
+  if (state.lastView) store.set('sm_last', { city: normCity(city), key: cacheKey, geo: cacheKey ? state.lastData.geo : null });
   // Auf dem Handy liegt das Ergebnis unter dem Formular: Formular einklappen und dorthin scrollen
   const anchored = $('results').querySelector('article.linked'); // R6-274: dann bleibt die Seite beim verlinkten Viertel
   if (matchMedia('(max-width:900px)').matches && state.lastView) {
