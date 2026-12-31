@@ -20,7 +20,7 @@ fi
 
 # Kein Platzhalter-Impressum veröffentlichen. Nur im Notfall: SKIP_IMPRESSUM_CHECK=1
 if [ -z "$SKIP_IMPRESSUM_CHECK" ] && grep -q 'TODO Nutzer' web/impressum.html; then
-  echo "Abbruch: web/impressum.html enthält noch „TODO Nutzer“. Impressum ausfüllen (im Notfall: SKIP_IMPRESSUM_CHECK=1)." >&2; exit 1
+  echo 'Abbruch: web/impressum.html enthält noch „TODO Nutzer“. Impressum ausfüllen (im Notfall: SKIP_IMPRESSUM_CHECK=1).' >&2; exit 1
 fi
 
 # CI dieses Commits muss grün sein (lokal fehlen oft die DOM-Tests). Nur im Notfall: SKIP_CI_CHECK=1
