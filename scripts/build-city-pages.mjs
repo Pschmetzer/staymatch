@@ -666,7 +666,15 @@ ${sec(text.plugin)}
 export function renderInfo(lang, page, ctx = {}) {
   const de = lang === 'de', p = page[lang];
   const deUrl = `${BASE}/${page.de.slug}`, enUrlInfo = `${BASE}/en/${page.en.slug}`, url = de ? deUrl : enUrlInfo;
-  const ld = page.ld ? `\n<script type="application/ld+json">${JSON.stringify(page.ld(lang, url)).replace(/</g, '\\u003c')}</script>` : '';
+  // Ohne eigenes ld: WebPage mit Brotkrümeln; nur, was auf der Seite steht (Überschrift, Beschreibung, Sprache).
+  const defaultLd = () => ({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': `${url}#seite`, url, name: p.h1, description: p.desc, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: 'StayMatch', url: `${BASE}/` }, breadcrumb: { '@id': `${url}#krumen` } },
+      { '@type': 'BreadcrumbList', '@id': `${url}#krumen`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'StayMatch', item: de ? `${BASE}/` : `${BASE}/en` }, { '@type': 'ListItem', position: 2, name: p.h1, item: url }] },
+    ],
+  });
+  const ld = `\n<script type="application/ld+json">${JSON.stringify(page.ld ? page.ld(lang, url) : defaultLd()).replace(/</g, '\\u003c')}</script>`;
   return `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.title)}</title>
